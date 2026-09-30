@@ -102,14 +102,49 @@ export function csrfGuard(request: NextRequest, traceId: string): NextResponse |
     {
       error: {
         code: `csrf_${result.reason}`,
-        // Deliberately vague. Telling a cross-origin caller precisely which
-        // check it failed helps only the caller.
-        message: 'Request rejected.',
+        /*
+         * Still vague about *which* check failed, and deliberately so: naming
+         * the failing check tells a cross-origin caller how to pass it, and
+         * that is the only party the vagueness costs anything.
+         *
+         * What it used to cost the legitimate operator was everything. "Request
+         * rejected." is not a sentence anyone can act on, and the overwhelmingly
+         * common cause of a genuine failure here is not an attack — it is a
+         * stale double-submit cookie: a tab left open overnight, cookies
+         * cleared, Safari's ITP expiring them at seven days. The fix is to
+         * reload the page, which re-issues the token, and the UI never said so.
+         *
+         * Naming the recovery reveals nothing. An attacker already knows to
+         * retry; what they cannot get is a token from an origin they do not
+         * control, and reloading does not give them one. The check itself is
+         * untouched (§5.14).
+         */
+        message: 'This page has been open too long to submit safely. Reload and try again.',
         traceId,
       },
     },
     { status: 403 },
   );
+}
+
+/**
+ * Serialise a throttle the *upstream provider* applied, rather than one we did.
+ *
+ * Distinct from {@link rateLimitGuard}, which enforces our own budget before a
+ * request costs anything. This one exists because the auth provider can refuse
+ * independently, and its refusal used to arrive as a 403 — which carries no
+ * `Retry-After`, so every client had to guess, and the sign-in form's
+ * "try again in N minutes" branch could never fire.
+ *
+ * Both paths go through `rateLimitedResponse`, so 429 is still shaped in one
+ * place (§5.12).
+ */
+export function providerRateLimitedResponse(
+  traceId: string,
+  retryAfterSeconds: number,
+): NextResponse {
+  const mapped = rateLimitedResponse(traceId, retryAfterSeconds);
+  return NextResponse.json(mapped.body, { status: mapped.status, headers: mapped.headers });
 }
 
 /**

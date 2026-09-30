@@ -31,7 +31,15 @@
   padding-block-start: max(var(--space-6), env(safe-area-inset-top));
   padding-block-end: max(var(--space-6), env(safe-area-inset-bottom));
 
-  background: var(--color-bg-base);
+  /*
+   * `--color-bg-base` never existed — in any tier, at any point. The whole
+   * declaration was therefore invalid at computed-value time and the sign-in
+   * shell painted with no background at all, showing whatever `body` had.
+   *
+   * It survived because nothing validated `var()` names against the token set;
+   * the build only checked JSON against JSON. It does both now.
+   */
+  background: var(--color-surface);
 }
 
 .auth-card {

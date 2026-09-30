@@ -22,6 +22,17 @@ export type AuthClientError = {
   /** Set on 403 when re-authenticating would help (§5.4). */
   readonly stepUpRequired?: boolean;
   readonly retryAfterSeconds?: number;
+  /**
+   * The server's correlation id (§5.12: "every error response carries a stable
+   * machine-readable `code`, a human `message`, and a `traceId`").
+   *
+   * Dropped in an earlier version of this function, which meant the one failure
+   * where the message is deliberately contentless — the 500, which says nothing
+   * beyond "the details are in the server log" — gave the operator no way to
+   * find that log entry. `ErrorState` has a slot for it and `app/error.tsx`
+   * fills it; this path is the one that was silently not.
+   */
+  readonly traceId?: string;
 };
 
 /**
@@ -71,7 +82,18 @@ async function toClientError(response: Response): Promise<AuthClientError> {
     if (typeof body !== 'object' || body === null || !('error' in body)) return fallback;
 
     const error = (body as { error: Record<string, unknown> }).error;
-    const retryAfter = response.headers.get('Retry-After');
+    /*
+     * `Retry-After` is allowed to be either delta-seconds or an HTTP-date
+     * (RFC 9110 §10.2.3). We only ever emit the former, but a proxy in front of
+     * this app may not, and `Number('Wed, 21 Oct 2026 07:28:00 GMT')` is `NaN`
+     * — which used to reach the form as "Try again in NaN minute(s)". Anything
+     * that does not parse as a positive count is simply absent, and the caller
+     * falls back to the message.
+     */
+    const retryAfterHeader = response.headers.get('Retry-After');
+    const retryAfterParsed = retryAfterHeader === null ? Number.NaN : Number(retryAfterHeader);
+    const retryAfter =
+      Number.isFinite(retryAfterParsed) && retryAfterParsed > 0 ? retryAfterParsed : null;
 
     return {
       code: typeof error['code'] === 'string' ? error['code'] : fallback.code,
@@ -80,7 +102,8 @@ async function toClientError(response: Response): Promise<AuthClientError> {
       ...(typeof error['stepUpRequired'] === 'boolean'
         ? { stepUpRequired: error['stepUpRequired'] }
         : {}),
-      ...(retryAfter === null ? {} : { retryAfterSeconds: Number(retryAfter) }),
+      ...(typeof error['traceId'] === 'string' ? { traceId: error['traceId'] } : {}),
+      ...(retryAfter === null ? {} : { retryAfterSeconds: retryAfter }),
     };
   } catch {
     // A non-JSON body — a proxy error page, most likely.

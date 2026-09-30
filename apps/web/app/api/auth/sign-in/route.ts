@@ -15,12 +15,17 @@ import { signInRequestSchema, visiblePermissions } from '@naitikos/api';
 
 import { createServerSupabase } from '../../../../lib/supabase/clients';
 import { createWritableCookieAccessor } from '../../../../lib/supabase/next-cookies';
-import { createSupabaseAuthProvider } from '../../../../lib/auth/supabase-auth-provider';
+import {
+  createSupabaseAuthProvider,
+  PROVIDER_RATE_LIMITED_CODE,
+  PROVIDER_RATE_LIMIT_FALLBACK_SECONDS,
+} from '../../../../lib/auth/supabase-auth-provider';
 import { getAllowlist, getDb } from '../../../../lib/auth/session';
 import { DEFAULT_AUTHENTICATED_PATH } from '../../../../lib/auth/routes';
 import {
   csrfGuard,
   errorResponse,
+  providerRateLimitedResponse,
   rateLimitGuard,
   resetRateLimit,
   traceIdFor,
@@ -80,6 +85,18 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         occurredAt: now,
         traceId,
       });
+
+      /*
+       * A provider-side throttle is a 429, not whatever `toHttpError` would
+       * make of the domain error carrying it. Translated here rather than in
+       * the adapter because status codes are transport's business (§5.2), and
+       * because `DomainError` has no rate-limited variant by design — see
+       * `PROVIDER_RATE_LIMITED_CODE`.
+       */
+      if (identity.error.code === PROVIDER_RATE_LIMITED_CODE) {
+        return providerRateLimitedResponse(traceId, PROVIDER_RATE_LIMIT_FALLBACK_SECONDS);
+      }
+
       return errorResponse(identity.error, traceId);
     }
 
@@ -98,6 +115,39 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       // it must be torn down — otherwise a rejected account holds a valid
       // cookie that middleware would wave through.
       await provider.signOut();
+
+      /*
+       * An unverified address, said out loud — and only here.
+       *
+       * `resolveActor` collapses "unverified" into "not permitted" on purpose,
+       * and that collapse is right everywhere it runs: distinguishing the two
+       * tells an unauthenticated caller that the address they guessed exists.
+       *
+       * This branch is the one place the argument does not apply. Reaching it
+       * required `signInWithPassword` to have *succeeded* a few lines above, so
+       * the caller has already proved they hold this account's password.
+       * Telling them their inbox has a confirmation link in it discloses
+       * nothing they could not learn by reading that inbox, and withholding it
+       * leaves the operator staring at "This account is not permitted" with no
+       * idea that a single click fixes it.
+       *
+       * Still a 403, still signed out, still no account created or elevated.
+       * The refusal is unchanged; only the sentence is.
+       */
+      if (!identity.value.emailVerified) {
+        return errorResponse(
+          {
+            kind: 'forbidden',
+            code: 'forbidden_email_unverified',
+            message:
+              'Your email address has not been confirmed yet. Open the confirmation link we sent you, then sign in again.',
+            reason: 'not_allowlisted',
+            stepUpRequired: false,
+          },
+          traceId,
+        );
+      }
+
       return errorResponse(state.error, traceId);
     }
 

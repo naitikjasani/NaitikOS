@@ -70,6 +70,31 @@ export const passwordSchema = z
   .max(128, 'Use at most 128 characters.');
 
 /**
+ * A password being *presented*, not *chosen*.
+ *
+ * The distinction is the whole point. {@link passwordSchema} is a policy: it
+ * decides what a new password may be, and it belongs on registration and on
+ * change-password. Applying it to sign-in produces a specific, damaging
+ * failure: someone who types a wrong eight-character password is told "Use at
+ * least 12 characters" — a policy statement dressed up as a credential
+ * verdict — and the request never leaves the browser, so they cannot discover
+ * that the password is simply wrong. They go looking for a password-length
+ * problem that does not exist. §5.12: the failure state has to be true.
+ *
+ * It is also not a security control. Refusing to *send* a short password does
+ * not protect anything; the server still verifies the credential, still rate
+ * limits (§5.14), and still returns the same non-enumerating message. The only
+ * thing the length check bought on this path was a misleading sentence.
+ *
+ * The 128 cap survives, because that one *is* a control: an unbounded password
+ * field is a cheap CPU-exhaustion vector on the hashing endpoint.
+ */
+export const passwordPresenceSchema = z
+  .string()
+  .min(1, 'Enter your password.')
+  .max(128, 'Use at most 128 characters.');
+
+/**
  * A post-sign-in destination.
  *
  * **Relative paths only.** This is an open-redirect guard and it is written as
@@ -90,9 +115,16 @@ export const redirectPathSchema = z
  * Requests
  * ====================================================================== */
 
+/**
+ * Sign-in validates *presence*, not policy — see {@link passwordPresenceSchema}.
+ *
+ * The email is still fully validated, because a malformed address is a typo the
+ * user can see and fix, and reporting it costs nothing. A password is opaque to
+ * its owner; there is nothing to see and nothing to fix.
+ */
 export const signInRequestSchema = z.object({
   email: emailSchema,
-  password: passwordSchema,
+  password: passwordPresenceSchema,
   redirectTo: redirectPathSchema.optional(),
 });
 export type SignInRequest = z.infer<typeof signInRequestSchema>;
@@ -103,9 +135,15 @@ export type SignInRequest = z.infer<typeof signInRequestSchema>;
  * No email: the caller is already authenticated and the server knows who they
  * are. Accepting an address here would let a step-up prompt be used to probe
  * which addresses exist.
+ *
+ * Presence, not policy, for the same reason as sign-in: this is a credential
+ * being presented. Worse here, in fact — step-up interrupts an export or a
+ * decryption the operator is halfway through, and "Use at least 12 characters"
+ * at that moment reads as though the *system* has changed its mind about the
+ * password they have been using for a year.
  */
 export const stepUpRequestSchema = z.object({
-  password: passwordSchema,
+  password: passwordPresenceSchema,
 });
 export type StepUpRequest = z.infer<typeof stepUpRequestSchema>;
 

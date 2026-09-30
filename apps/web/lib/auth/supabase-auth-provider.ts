@@ -12,7 +12,36 @@ import type { AuthError, User } from '@supabase/supabase-js';
 import type { Result } from '@naitikos/shared';
 import { err, ok } from '@naitikos/shared';
 import type { AuthProvider, DomainError, PasswordCredentials, ProviderIdentity } from '@naitikos/core';
-import { forbiddenError, unauthenticatedError, validationError } from '@naitikos/core';
+import { preconditionFailedError, unauthenticatedError, validationError } from '@naitikos/core';
+
+/**
+ * The code a provider-side throttle carries out of this adapter.
+ *
+ * It exists because `DomainError` is a closed union (§5.12) with no
+ * rate-limited variant, and adding one is an ADR-sized decision rather than a
+ * convenience — 429 is a transport concern that `packages/api` already models
+ * with `rateLimitedResponse`, deliberately outside the domain so a unit test
+ * cannot rate-limit the domain.
+ *
+ * So the adapter reports "the provider refused on a precondition" and names the
+ * precondition, and the sign-in handler recognises this code and serialises it
+ * as the 429 it actually is. The alternative — which is what this file did
+ * before — was to call it `forbidden_insufficient_permission`, a 403 that
+ * carries no `Retry-After`, tells the operator they lack a permission they
+ * were never missing, and silently disables the client's "try again in N
+ * minutes" branch.
+ */
+export const PROVIDER_RATE_LIMITED_CODE = 'provider_rate_limited';
+
+/**
+ * How long to tell a throttled caller to wait, when the provider will not say.
+ *
+ * Supabase returns a 429 with no `Retry-After`, so this is a guess and is
+ * written down as one. Sixty seconds is the conservative direction: too long
+ * wastes a minute, too short invites the client to spend the operator's next
+ * attempt on another rejection.
+ */
+export const PROVIDER_RATE_LIMIT_FALLBACK_SECONDS = 60;
 
 /**
  * Map a Supabase user to a provider identity.
@@ -58,21 +87,41 @@ function toIdentity(user: User, strategy: ProviderIdentity['strategy']): Provide
  * make the sign-in form an account-enumeration oracle, and with a single valid
  * address the one thing worth not confirming is which address it is.
  *
- * Rate limiting is passed through as-is, because a client that is being
- * throttled by the provider needs to know that rather than retry.
+ * Rate limiting is passed through as a precondition failure carrying
+ * {@link PROVIDER_RATE_LIMITED_CODE}, because a client that is being throttled
+ * by the provider needs to know that rather than retry.
  */
 function toDomainError(error: AuthError): DomainError {
   if (error.status === 429) {
-    return forbiddenError('insufficient_permission', 'Too many attempts. Try again shortly.');
+    return preconditionFailedError(
+      'provider_rate_limit',
+      'The sign-in provider is throttling requests.',
+      PROVIDER_RATE_LIMITED_CODE,
+    );
   }
 
   if (error.status === 400 || error.status === 401) {
     return unauthenticatedError('invalid_token', 'Those credentials are not valid.');
   }
 
-  // Anything else is a genuine provider fault. The message is the provider's
-  // and is developer-facing only; it never contains user content.
-  return validationError('auth_provider_error', error.message);
+  /*
+   * Anything else is a genuine provider fault, and the provider's own sentence
+   * does not go in it.
+   *
+   * `message` is declared developer-facing (`domain-error.ts`) — and this one
+   * travels: the handler serialises it into the error body and the sign-in form
+   * renders it verbatim, so "Database error querying schema" or "AuthApiError:
+   * Invalid API key" appeared under the password box. That is an internals leak
+   * (§5.14's reconnaissance argument) and, more immediately, it is unreadable:
+   * it names no cause the operator recognises and no action they can take.
+   *
+   * The fixed sentence below says the two true things — it is not you, and
+   * waiting is the move. `error.status` would be the useful diagnostic and it
+   * belongs in the log, not here; §5.13 keeps auth-path logging out of this
+   * adapter entirely, because everything in reach of this function is one call
+   * away from a credential.
+   */
+  return validationError('auth_provider_error', 'The sign-in service is not responding. Try again in a moment.');
 }
 
 export function createSupabaseAuthProvider(client: SupabaseClient): AuthProvider {
