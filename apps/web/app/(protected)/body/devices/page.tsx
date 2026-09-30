@@ -7,13 +7,14 @@ import { PageContainer } from '@/components/shell';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { loadDevices } from '@/lib/platform/devices';
 import { DevicesScreen } from '@/features/devices';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
 
 export const metadata = { title: 'Devices · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function DevicesPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:write');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Devices" permission="observation:write" />;
 
   const board = await loadDevices(getDb());
 
@@ -24,7 +25,7 @@ export default async function DevicesPage(): Promise<ReactNode> {
     >
       {board.ok ?
         <DevicesScreen board={board.value} />
-      : <ErrorState title="Could not read the device data" description={board.error.message} />}
+      : <ErrorState title="Could not read the device data" description="Nothing was synced, paired or disconnected — this page only reads. Whatever your devices have already sent is still in the record." />}
     </PageContainer>
   );
 }

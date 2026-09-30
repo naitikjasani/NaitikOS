@@ -13,13 +13,15 @@ import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadAiSettings } from '@/lib/platform/settings';
 import { AiSettingsScreen } from '@/features/settings';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
+import { ErrorState } from '@naitikos/design-system';
 
 export const metadata = { title: 'AI · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function AiSettingsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('settings:write');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="AI" permission="settings:write" />;
 
   const settings = await loadAiSettings(getDb(), DEFAULT_PROFILE_ZONE);
 
@@ -31,7 +33,7 @@ export default async function AiSettingsPage(): Promise<ReactNode> {
       {settings.ok ? (
         <AiSettingsScreen settings={settings.value} />
       ) : (
-        <p>Could not load AI settings: {settings.error.message}</p>
+        <ErrorState title="Could not read the AI settings" description="Nothing was written and no preference was reset. Whatever is already configured remains in force exactly as it was — this is the screen that failed, not the setting." />
       )}
     </PageContainer>
   );

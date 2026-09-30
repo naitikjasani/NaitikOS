@@ -15,6 +15,8 @@ import { AppointmentPrepScreen } from '@/features/health';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadAppointmentPreparation } from '@/lib/platform/health';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
+import { ErrorState } from '@naitikos/design-system';
 
 export const metadata = { title: 'Preparing · Ekayu' };
 export const dynamic = 'force-dynamic';
@@ -25,7 +27,7 @@ export default async function AppointmentPrepPage({
   readonly params: Promise<{ readonly id: string }>;
 }): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Preparing" permission="observation:read" />;
 
   const { id } = await params;
   const preparation = await loadAppointmentPreparation(getDb(), id, DEFAULT_PROFILE_ZONE);
@@ -33,7 +35,7 @@ export default async function AppointmentPrepPage({
   return (
     <PageContainer title="Preparing" description="Questions your record suggests are worth asking.">
       {!preparation.ok ? (
-        <p>Could not prepare: {preparation.error.message}</p>
+        <ErrorState title="Could not prepare for this appointment" description="The questions here are generated from your record each time and never stored, so nothing has been lost. The appointment itself is unchanged and still scheduled." />
       ) : preparation.value === null ? (
         <p>No such appointment.</p>
       ) : (

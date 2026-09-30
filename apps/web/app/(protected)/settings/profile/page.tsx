@@ -14,13 +14,14 @@ import { createMindRepository } from '@naitikos/db';
 import { PageContainer } from '@/components/shell';
 import { CrisisPlanScreen } from '@/features/registers';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
 
 export const metadata = { title: 'Profile · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function ProfilePage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('settings:write');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Crisis plan" permission="settings:write" />;
 
   const plan = await createMindRepository(getDb()).activeCrisisPlan();
 

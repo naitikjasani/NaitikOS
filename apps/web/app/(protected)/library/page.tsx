@@ -7,13 +7,14 @@ import { PageContainer } from '@/components/shell';
 import { LibraryOverviewScreen } from '@/features/library';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { loadLibraryOverview } from '@/lib/platform/library';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
 
 export const metadata = { title: 'Library · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function LibraryPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Library" permission="observation:read" />;
 
   const board = await loadLibraryOverview(getDb());
 

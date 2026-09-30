@@ -7,13 +7,15 @@ import { ReviewsScreen } from '@/features/reviews';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadReviews } from '@/lib/platform/reviews';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
+import { ErrorState } from '@naitikos/design-system';
 
 export const metadata = { title: 'Reviews · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function ReviewsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Reviews" permission="observation:read" />;
 
   const board = await loadReviews(getDb(), DEFAULT_PROFILE_ZONE);
 
@@ -25,7 +27,7 @@ export default async function ReviewsPage(): Promise<ReactNode> {
       {board.ok ? (
         <ReviewsScreen board={board.value} zone={DEFAULT_PROFILE_ZONE} />
       ) : (
-        <p>Could not load reviews: {board.error.message}</p>
+        <ErrorState title="Could not read your reviews" description="Every review you have written is still stored exactly as you left it. This is the index over them that failed, not the writing." />
       )}
     </PageContainer>
   );

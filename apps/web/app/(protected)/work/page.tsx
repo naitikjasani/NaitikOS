@@ -8,13 +8,14 @@ import { WorkOverviewScreen } from '@/features/work';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadWorkOverview } from '@/lib/platform/work';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
 
 export const metadata = { title: 'Work · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function WorkPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Work" permission="observation:read" />;
 
   const overview = await loadWorkOverview(getDb(), DEFAULT_PROFILE_ZONE);
 

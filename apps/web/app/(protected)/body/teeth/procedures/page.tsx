@@ -7,13 +7,15 @@ import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadTeeth } from '@/lib/platform/teeth';
 import { ProceduresScreen } from '@/features/teeth';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
+import { ErrorState } from '@naitikos/design-system';
 
 export const metadata = { title: 'Procedures · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function ProceduresPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Procedures" permission="observation:read" />;
 
   const overview = await loadTeeth(getDb(), DEFAULT_PROFILE_ZONE);
 
@@ -25,7 +27,7 @@ export default async function ProceduresPage(): Promise<ReactNode> {
       {overview.ok ? (
         <ProceduresScreen overview={overview.value} zone={DEFAULT_PROFILE_ZONE} />
       ) : (
-        <p>Could not load procedures: {overview.error.message}</p>
+        <ErrorState title="Could not read the procedure history" description="Every procedure, its date and which tooth it was on are still recorded and unchanged. This is the list that failed to read." />
       )}
     </PageContainer>
   );

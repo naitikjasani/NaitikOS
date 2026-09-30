@@ -57,6 +57,7 @@ import { Card, CardBody, Inline, Stack, Text } from '@naitikos/design-system';
 import { PageContainer } from '@/components/shell';
 import { LocalDataScreen } from '@/features/settings';
 import { requireServerPermission } from '@/lib/auth/session';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
 
 export const metadata = { title: 'Privacy · Ekayu' };
 
@@ -82,7 +83,7 @@ const TIERS = [
 
 export default async function PrivacyPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('settings:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Privacy" permission="settings:read" />;
 
   return (
     <PageContainer

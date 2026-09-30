@@ -8,6 +8,7 @@ import { PageContainer } from '@/components/shell';
 import { ThreadScreen } from '@/features/ask';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { loadThread } from '@/lib/platform/enquiry';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
 
 export const metadata = { title: 'Enquiry · Ekayu' };
 export const dynamic = 'force-dynamic';
@@ -18,7 +19,7 @@ export default async function ThreadPage({
   readonly params: Promise<{ readonly threadId: string }>;
 }): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Enquiry" permission="observation:read" />;
 
   const { threadId } = await params;
   const detail = await loadThread(getDb(), threadId);
@@ -26,7 +27,7 @@ export default async function ThreadPage({
   if (!detail.ok) {
     return (
       <PageContainer title="Enquiry">
-        <ErrorState title="Could not read the thread" description={detail.error.message} />
+        <ErrorState title="Could not read the thread" description="Your question and everything answered to it are stored and unchanged. No model was called by this attempt, so nothing was sent anywhere — this failed while reading the thread back." />
       </PageContainer>
     );
   }

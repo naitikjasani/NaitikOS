@@ -9,12 +9,16 @@
  */
 
 import type { ReactNode } from 'react';
+import { Suspense } from 'react';
 
 import { PageContainer } from '@/components/shell';
 import { LifeTimelineScreen } from '@/features/timeline';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { loadLifeTimeline } from '@/lib/platform/life-timeline';
 import { isTimelineScale, type TimelineScale } from '@naitikos/core';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
+import { LoadingState } from '@naitikos/design-system';
+import { BudgetedRead } from '@/app/(protected)/_lib/BudgetedRead';
 
 export const metadata = { title: 'Life timeline · Ekayu' };
 export const dynamic = 'force-dynamic';
@@ -25,7 +29,7 @@ export default async function LifeTimelinePage({
   readonly searchParams: Promise<Record<string, string | readonly string[] | undefined>>;
 }): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Life timeline" permission="observation:read" />;
 
   const params = await searchParams;
   const raw = params['scale'];
@@ -36,18 +40,23 @@ export default async function LifeTimelinePage({
   const scale: TimelineScale =
     typeof candidate === 'string' && isTimelineScale(candidate) ? candidate : 'decade';
 
-  const timeline = await loadLifeTimeline(getDb(), scale);
+  const db = getDb();
 
   return (
     <PageContainer
       title="Life timeline"
       description="Eras, chapters and the handful of things you would name if asked what happened."
     >
-      {timeline.ok ? (
-        <LifeTimelineScreen timeline={timeline.value} scale={scale} />
-      ) : (
-        <p>Could not load the timeline: {timeline.error.message}</p>
-      )}
+      <Suspense fallback={<LoadingState rows={6} label="Assembling the life timeline" />}>
+        <BudgetedRead
+          label="timeline.life"
+          read={() => loadLifeTimeline(db, scale)}
+          title="Could not assemble the life timeline"
+          description="The timeline is merged from records across every pillar each time it is opened; nothing of it is stored here and nothing was changed. One of those reads did not come back."
+        >
+          {(timeline) => <LifeTimelineScreen timeline={timeline} scale={scale} />}
+        </BudgetedRead>
+      </Suspense>
     </PageContainer>
   );
 }

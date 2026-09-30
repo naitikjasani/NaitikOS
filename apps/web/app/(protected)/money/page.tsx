@@ -14,13 +14,14 @@ import { MoneyOverviewScreen } from '@/features/money';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadMoneyOverview } from '@/lib/platform/money';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
 
 export const metadata = { title: 'Money · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function MoneyPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Money" permission="observation:read" />;
 
   const overview = await loadMoneyOverview(getDb(), DEFAULT_PROFILE_ZONE);
 

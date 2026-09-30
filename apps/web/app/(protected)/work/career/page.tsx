@@ -14,6 +14,8 @@ import { CareerScreen } from '@/features/work';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadCareer } from '@/lib/platform/work';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
+import { ErrorState } from '@naitikos/design-system';
 
 export const metadata = { title: 'Career log · Ekayu' };
 export const dynamic = 'force-dynamic';
@@ -26,7 +28,7 @@ export default async function CareerPage({
   readonly searchParams: Promise<Record<string, string | readonly string[] | undefined>>;
 }): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Career log" permission="observation:read" />;
 
   const params = await searchParams;
   const dayKeyParam = (name: string): string | undefined => {
@@ -48,7 +50,7 @@ export default async function CareerPage({
       {board.ok ? (
         <CareerScreen board={board.value} zone={DEFAULT_PROFILE_ZONE} />
       ) : (
-        <p>Could not load the career log: {board.error.message}</p>
+        <ErrorState title="Could not read the career log" description="Every line you have written is still in the log, and the log is append-only, so a failed read cannot shorten it. Reloading usually resolves it." />
       )}
     </PageContainer>
   );

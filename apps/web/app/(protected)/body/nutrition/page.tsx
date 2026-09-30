@@ -7,13 +7,15 @@ import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadNutritionOverview } from '@/lib/platform/nutrition';
 import { NutritionOverviewScreen } from '@/features/nutrition';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
+import { ErrorState } from '@naitikos/design-system';
 
 export const metadata = { title: 'Nutrition · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function NutritionPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Nutrition" permission="observation:read" />;
 
   const overview = await loadNutritionOverview(getDb(), DEFAULT_PROFILE_ZONE);
 
@@ -22,7 +24,7 @@ export default async function NutritionPage(): Promise<ReactNode> {
       {overview.ok ? (
         <NutritionOverviewScreen overview={overview.value} />
       ) : (
-        <p>Could not load Nutrition: {overview.error.message}</p>
+        <ErrorState title="Could not read the Nutrition overview" description="Everything logged is still logged and your targets are unchanged. This page only reads; what you see missing here is missing from the view, not from the record." />
       )}
     </PageContainer>
   );

@@ -20,12 +20,16 @@
  */
 
 import type { ReactNode } from 'react';
+import { Suspense } from 'react';
 
 import { PageContainer } from '@/components/shell';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadConsultationPack } from '@/lib/platform/consultation-pack';
 import { ConsultationPackScreen } from '@/features/health';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
+import { LoadingState } from '@naitikos/design-system';
+import { BudgetedRead } from '@/app/(protected)/_lib/BudgetedRead';
 
 export const metadata = { title: 'Consultation pack · Ekayu' };
 export const dynamic = 'force-dynamic';
@@ -36,24 +40,36 @@ export default async function ConsultationPackPage({
   readonly searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<ReactNode> {
   const authorized = await requireServerPermission('medical:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Consultation pack" permission="medical:read" />;
 
   const params = await searchParams;
   const raw = params['specialty'];
   const specialty = typeof raw === 'string' ? raw : 'general';
 
-  const pack = await loadConsultationPack(getDb(), { specialty, zone: DEFAULT_PROFILE_ZONE });
+  const db = getDb();
 
   return (
     <PageContainer
       title="Consultation pack"
       description="Everything on record for a specialty and window, ordered so the relevant part leads — and a page of questions."
     >
-      {pack.ok ? (
-        <ConsultationPackScreen pack={pack.value} />
-      ) : (
-        <p>Could not assemble the pack: {pack.error.message}</p>
-      )}
+      {/*
+        The widest read in the application after the export: conditions,
+        medications, labs, procedures and symptoms, assembled into one document.
+        It is also the one most likely to be opened in a waiting room on a phone
+        — which is exactly where a five-minute hang is unaffordable, and why this
+        one is budgeted and streamed rather than awaited in the page body.
+      */}
+      <Suspense fallback={<LoadingState rows={8} label="Assembling the consultation pack" />}>
+        <BudgetedRead
+          label="timeline.medical.pack"
+          read={() => loadConsultationPack(db, { specialty, zone: DEFAULT_PROFILE_ZONE })}
+          title="Could not assemble the consultation pack"
+          description="The pack is built fresh from your record each time and is never stored, so there is nothing here to lose. Every condition, medication, lab and symptom it draws on is intact — reloading usually assembles it."
+        >
+          {(pack) => <ConsultationPackScreen pack={pack} />}
+        </BudgetedRead>
+      </Suspense>
     </PageContainer>
   );
 }

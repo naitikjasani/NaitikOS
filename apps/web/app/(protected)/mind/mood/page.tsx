@@ -7,13 +7,14 @@ import { PageContainer } from '@/components/shell';
 import { MoodScreen } from '@/features/mind';
 import { requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
 
 export const metadata = { title: 'Mood · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function MoodPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Mood and energy" permission="observation:read" />;
 
   return (
     <PageContainer

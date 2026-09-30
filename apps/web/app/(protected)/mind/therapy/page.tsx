@@ -17,13 +17,14 @@ import { PageContainer } from '@/components/shell';
 import { TherapyScreen } from '@/features/mind';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { loadTherapyBoard } from '@/lib/platform/therapy';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
 
 export const metadata = { title: 'Therapy · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function TherapyPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('journal:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Therapy" permission="journal:read" />;
 
   const board = await loadTherapyBoard(getDb(), {
     nowIso: isoFromMillis(systemClock.nowMillis()),

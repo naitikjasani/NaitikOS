@@ -7,13 +7,15 @@ import { BudgetsScreen } from '@/features/money';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadBudgets } from '@/lib/platform/money';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
+import { ErrorState } from '@naitikos/design-system';
 
 export const metadata = { title: 'Budgets · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function BudgetsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Budgets" permission="observation:read" />;
 
   const board = await loadBudgets(getDb(), DEFAULT_PROFILE_ZONE);
 
@@ -25,7 +27,7 @@ export default async function BudgetsPage(): Promise<ReactNode> {
       {board.ok ? (
         <BudgetsScreen board={board.value} />
       ) : (
-        <p>Could not load budgets: {board.error.message}</p>
+        <ErrorState title="Could not read your budgets" description="No budget was changed and nothing was reset for the period. This is the read that failed, not the budget behind it." />
       )}
     </PageContainer>
   );

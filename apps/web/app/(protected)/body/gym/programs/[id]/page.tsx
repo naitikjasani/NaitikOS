@@ -9,6 +9,7 @@ import { ProgramDetailScreen } from '@/features/gym';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadProgram } from '@/lib/platform/programs';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
 
 export const metadata = { title: 'Program · Ekayu' };
 export const dynamic = 'force-dynamic';
@@ -19,7 +20,7 @@ export default async function ProgramPage({
   readonly params: Promise<{ readonly id: string }>;
 }): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Program" permission="observation:read" />;
 
   const { id } = await params;
   const detail = await loadProgram(getDb(), DEFAULT_PROFILE_ZONE, id);
@@ -27,7 +28,7 @@ export default async function ProgramPage({
   if (!detail.ok) {
     return (
       <PageContainer title="Program">
-        <ErrorState title="Could not read the program" description={detail.error.message} />
+        <ErrorState title="Could not read the program" description="The program, its blocks and the sets logged against it are all still stored. This failed while reading them back, and changed nothing." />
       </PageContainer>
     );
   }

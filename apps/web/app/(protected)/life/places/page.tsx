@@ -8,13 +8,14 @@ import { PlacesScreen } from '@/features/social';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadPlaces } from '@/lib/platform/social';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
 
 export const metadata = { title: 'Places · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function PlacesPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Places" permission="observation:read" />;
 
   const board = await loadPlaces(getDb(), DEFAULT_PROFILE_ZONE);
 
@@ -25,7 +26,7 @@ export default async function PlacesPage(): Promise<ReactNode> {
     >
       {board.ok ?
         <PlacesScreen board={board.value} />
-      : <ErrorState title="Could not read the record" description={board.error.message} />}
+      : <ErrorState title="Could not read the places record" description="Nothing was added, merged or removed. Every place and every visit already recorded is unchanged — this is a read that failed." />}
     </PageContainer>
   );
 }

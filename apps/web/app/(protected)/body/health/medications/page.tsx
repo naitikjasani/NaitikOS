@@ -19,6 +19,7 @@ import { PageContainer } from '@/components/shell';
 import { MedicationScreen } from '@/features/mind';
 import { requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
 
 export const metadata = { title: 'Medications · Ekayu' };
 export const dynamic = 'force-dynamic';
@@ -28,7 +29,7 @@ export default async function MedicationsPage(): Promise<ReactNode> {
    * not the two §4.7 surfaces — and §5.4 splits the permissions so a narrower
    * grant reaches the lens and not this. */
   const authorized = await requireServerPermission('medical:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Medications" permission="medical:read" />;
 
   const now = isoFromMillis(systemClock.nowMillis());
 

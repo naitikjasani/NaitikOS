@@ -6,13 +6,15 @@ import { PageContainer } from '@/components/shell';
 import { SubscriptionsScreen } from '@/features/money';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { loadSubscriptions } from '@/lib/platform/money';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
+import { ErrorState } from '@naitikos/design-system';
 
 export const metadata = { title: 'Subscriptions · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function SubscriptionsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Subscriptions" permission="observation:read" />;
 
   const board = await loadSubscriptions(getDb());
 
@@ -24,7 +26,7 @@ export default async function SubscriptionsPage(): Promise<ReactNode> {
       {board.ok ? (
         <SubscriptionsScreen board={board.value} />
       ) : (
-        <p>Could not load subscriptions: {board.error.message}</p>
+        <ErrorState title="Could not read your subscriptions" description="No subscription was renewed, cancelled or repriced by this. The register is unchanged and only this view of it failed." />
       )}
     </PageContainer>
   );

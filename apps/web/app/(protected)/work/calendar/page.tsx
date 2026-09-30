@@ -7,13 +7,15 @@ import { CalendarScreen } from '@/features/work';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadCalendar } from '@/lib/platform/learning';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
+import { ErrorState } from '@naitikos/design-system';
 
 export const metadata = { title: 'Calendar · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function CalendarPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Calendar" permission="observation:read" />;
 
   const board = await loadCalendar(getDb(), DEFAULT_PROFILE_ZONE);
 
@@ -25,7 +27,7 @@ export default async function CalendarPage(): Promise<ReactNode> {
       {board.ok ? (
         <CalendarScreen board={board.value} zone={DEFAULT_PROFILE_ZONE} />
       ) : (
-        <p>Could not load the calendar: {board.error.message}</p>
+        <ErrorState title="Could not read the calendar" description="Nothing was scheduled, moved or cancelled. This failed while reading the entries, and reloading usually resolves it." />
       )}
     </PageContainer>
   );

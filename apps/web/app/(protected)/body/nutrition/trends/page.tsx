@@ -7,13 +7,15 @@ import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { NUTRITION_TREND_DAYS, loadNutritionTrends } from '@/lib/platform/nutrition';
 import { TrendsScreen } from '@/features/nutrition';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
+import { ErrorState } from '@naitikos/design-system';
 
 export const metadata = { title: 'Nutrition trends · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function NutritionTrendsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Trends" permission="observation:read" />;
 
   const trends = await loadNutritionTrends(getDb(), DEFAULT_PROFILE_ZONE);
 
@@ -22,7 +24,7 @@ export default async function NutritionTrendsPage(): Promise<ReactNode> {
       {trends.ok ? (
         <TrendsScreen series={trends.value.series} phase={trends.value.phase} windowDays={NUTRITION_TREND_DAYS} />
       ) : (
-        <p>Could not load trends: {trends.error.message}</p>
+        <ErrorState title="Could not read the nutrition trends" description="Nothing on this page is stored — every figure is computed from your log when you open it, and the log is intact. §8.9 holds: a trend that could not be read is shown as missing rather than estimated." />
       )}
     </PageContainer>
   );

@@ -20,13 +20,15 @@ import { PageContainer } from '@/components/shell';
 import { LearningScreen } from '@/features/work';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { loadLearning } from '@/lib/platform/learning';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
+import { ErrorState } from '@naitikos/design-system';
 
 export const metadata = { title: 'Reading queue · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function LearningQueuePage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Reading queue" permission="observation:read" />;
 
   const board = await loadLearning(getDb());
 
@@ -38,7 +40,7 @@ export default async function LearningQueuePage(): Promise<ReactNode> {
       {board.ok ? (
         <LearningScreen board={board.value} />
       ) : (
-        <p>Could not load the queue: {board.error.message}</p>
+        <ErrorState title="Could not read the reading queue" description="Nothing was started, finished or put down. The queue is exactly as you left it; this is the read that did not come back." />
       )}
     </PageContainer>
   );

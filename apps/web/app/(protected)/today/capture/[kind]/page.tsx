@@ -30,6 +30,7 @@ import { notFound, redirect } from 'next/navigation';
 
 import { requireServerPermission } from '@/lib/auth/session';
 import { CAPTURE_PARAM, entranceFor } from '@/lib/capture/entrances';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,7 +43,7 @@ export default async function CaptureEntrancePage({
    * read-only grant reaching a capture sheet would offer an action it could not
    * complete — the failure arriving after the operator had typed the number. */
   const authorized = await requireServerPermission('observation:write');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Capture" permission="observation:write" />;
 
   const { kind } = await params;
   const entrance = entranceFor(kind);

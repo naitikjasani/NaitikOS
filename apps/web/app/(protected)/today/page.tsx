@@ -23,13 +23,14 @@ import type { ReactNode } from 'react';
 import { Suspense } from 'react';
 import { Card, CardBody, ErrorState, LoadingState, Stack, Text } from '@naitikos/design-system';
 import { dayKeyInZone, systemClock, isoFromMillis } from '@naitikos/core';
-import { createConsoleLogger, createDailyCloseRepository, createMetricRepository } from '@naitikos/db';
+import { createDailyCloseRepository, createMetricRepository } from '@naitikos/db';
 
 import { PageContainer } from '@/components/shell';
 import { NowPanel, SignalCard, type CloseState } from '@/features/today';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadInsights, topFinding } from '@/lib/platform/insights';
+import { withinBudget } from '@/app/(protected)/_lib/read-budget';
 
 export const metadata = { title: 'Today · Ekayu' };
 export const dynamic = 'force-dynamic';
@@ -37,72 +38,16 @@ export const dynamic = 'force-dynamic';
 /** §1.5's window. Ninety days, and the gate is 25 of 30 during validation. */
 const COMPOUNDING_WINDOW_DAYS = 90;
 
-/**
- * How long any one read on this page may take before the page gives up on it.
+/*
+ * The eight-second read ceiling now lives in `_lib/read-budget.ts`.
  *
- * Eight seconds. Every query this page issues completes in under 100 ms
- * against the hosted database — measured, repeatedly — so eight seconds is two
- * orders of magnitude of headroom and still fast enough that a person waiting
- * has not yet decided the application is broken.
- *
- * The number exists because of what happened without it. A read hung, the
- * `Promise.all` below had no way to give up, and the request sat until
- * **Vercel's own 300-second limit** killed the function. The operator saw a
- * skeleton for five minutes and then nothing — no error, no explanation, and
- * no way to tell it apart from a page that simply had nothing to show.
- *
- * A page that cannot fail cannot tell you it failed. This is the smaller,
- * honest failure that replaces the silent one.
+ * It was written here, for the incident recorded in that file's doc comment,
+ * and it stayed here while seventy-two other server-reading pages had no
+ * ceiling at all. Moving it out is the whole point of the sweep: the helper is
+ * unchanged, this page's three call sites are unchanged, and the pages that
+ * needed it most — the consultation pack, the timelines, the insight battery —
+ * can now import the same one rather than each growing a variant of it.
  */
-const READ_BUDGET_MS = 8_000;
-
-/** §5.13's structured logger. `console` is lint-forbidden, and rightly. */
-const pageLogger = createConsoleLogger();
-
-/**
- * Resolve `work`, or give up after {@link READ_BUDGET_MS}.
- *
- * Returns `null` on timeout rather than throwing, because the caller's job is
- * to render what it *does* have. §8.9: a missing figure is shown as missing,
- * and a read that took too long is a missing figure with a reason.
- *
- * The timer is cleared on both paths — an unresolved timer keeps the serverless
- * invocation alive after the response has been sent, which is how a page that
- * looks fine still bills for eight seconds.
- */
-async function withinBudget<T>(label: string, work: Promise<T>): Promise<T | null> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const started = systemClock.nowMillis();
-
-  try {
-    return await Promise.race([
-      work,
-      new Promise<null>((resolve) => {
-        timer = setTimeout(() => {
-          /* Named, so the next occurrence says which read was slow rather than
-           * leaving the whole page under suspicion. Through the logger rather
-           * than `console`: §5.13 requires structured output, and the lint rule
-           * enforcing it is why a journal entry has never reached a hosting
-           * provider's log aggregator. */
-          pageLogger.error(`read exceeded its budget: ${label}`, {
-            component: 'today.page',
-            identifiers: { label, budgetMs: String(READ_BUDGET_MS) },
-          });
-          resolve(null);
-        }, READ_BUDGET_MS);
-      }),
-    ]);
-  } finally {
-    if (timer !== undefined) clearTimeout(timer);
-    const elapsed = systemClock.nowMillis() - started;
-    if (elapsed > 1_000) {
-      pageLogger.warn(`slow read: ${label}`, {
-        component: 'today.page',
-        identifiers: { label, elapsedMs: String(elapsed) },
-      });
-    }
-  }
-}
 
 async function TodaySummary(): Promise<ReactNode> {
   /*
@@ -114,10 +59,22 @@ async function TodaySummary(): Promise<ReactNode> {
    */
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) {
-    // The layout has already redirected anyone who could hit this, so reaching
-    // it means a permission was revoked mid-session. Rendering nothing is
-    // correct: the shell is still there, and the next navigation redirects.
-    return null;
+    /*
+     * The layout has already redirected anyone who could hit this, so reaching
+     * it means a permission was revoked mid-session. The shell is still there
+     * and the next navigation redirects — but saying nothing was the same
+     * mistake the registry branch below documents, and it was made here too.
+     *
+     * An `ErrorState` rather than `_lib/access`'s `PermissionRevoked`, because
+     * this component already renders inside the page's `PageContainer` and that
+     * one brings its own.
+     */
+    return (
+      <ErrorState
+        title="Today is not available to your session"
+        description="You are signed in, but this session is not permitted to read observations. Nothing has been changed or lost — the check runs before anything is read. Signing in again re-resolves what you are allowed to see."
+      />
+    );
   }
 
   const db = getDb();

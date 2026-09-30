@@ -7,13 +7,15 @@ import { PageContainer } from '@/components/shell';
 import { HealthOverviewScreen } from '@/features/health';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { loadHealthOverview } from '@/lib/platform/health';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
+import { ErrorState } from '@naitikos/design-system';
 
 export const metadata = { title: 'Health · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function HealthPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Health" permission="observation:read" />;
 
   const overview = await loadHealthOverview(getDb());
 
@@ -25,7 +27,7 @@ export default async function HealthPage(): Promise<ReactNode> {
       {overview.ok ? (
         <HealthOverviewScreen overview={overview.value} nowIso={isoFromMillis(systemClock.nowMillis())} />
       ) : (
-        <p>Could not load Health: {overview.error.message}</p>
+        <ErrorState title="Could not read the Health overview" description="Conditions, medications, labs, symptoms and appointments are all still on record. This page gathers them rather than storing anything of its own, and the gathering is what failed." />
       )}
     </PageContainer>
   );

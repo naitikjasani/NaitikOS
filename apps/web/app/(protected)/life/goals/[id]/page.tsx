@@ -7,6 +7,8 @@ import { GoalDetailScreen } from '@/features/goals';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadGoal } from '@/lib/platform/goals';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
+import { ErrorState } from '@naitikos/design-system';
 
 export const metadata = { title: 'Goal · Ekayu' };
 export const dynamic = 'force-dynamic';
@@ -17,7 +19,7 @@ export default async function GoalPage({
   readonly params: Promise<{ readonly id: string }>;
 }): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Goal" permission="observation:read" />;
 
   const { id } = await params;
   const detail = await loadGoal(getDb(), id, DEFAULT_PROFILE_ZONE);
@@ -28,7 +30,7 @@ export default async function GoalPage({
       description="What it is measured against, and where the line goes."
     >
       {!detail.ok ? (
-        <p>Could not load it: {detail.error.message}</p>
+        <ErrorState title="Could not read this goal" description="The target, the trajectory and the evidence behind it are all still recorded. This view failed to read them and changed nothing." />
       ) : detail.value === null ? (
         <p>No such goal.</p>
       ) : (

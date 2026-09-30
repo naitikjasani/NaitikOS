@@ -13,31 +13,42 @@
  */
 
 import type { ReactNode } from 'react';
-import { ErrorState } from '@naitikos/design-system';
+import { Suspense } from 'react';
+import { LoadingState } from '@naitikos/design-system';
 
 import { PageContainer } from '@/components/shell';
 import { PhotoCompareScreen } from '@/features/skin';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadPhotoComparison } from '@/lib/platform/skin';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
+import { BudgetedRead } from '@/app/(protected)/_lib/BudgetedRead';
 
 export const metadata = { title: 'Compare photos · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function PhotoComparePage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('media:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Compare" permission="media:read" />;
 
-  const view = await loadPhotoComparison(getDb(), { zone: DEFAULT_PROFILE_ZONE });
+  const db = getDb();
 
   return (
     <PageContainer
       title="Compare"
       description="Two photos from one series, with how each was taken stated next to it. If they were taken differently, that is the finding — not whatever you think you can see."
     >
-      {view.ok ?
-        <PhotoCompareScreen view={view.value} />
-      : <ErrorState title="Could not read the photo series" description={view.error.message} />}
+      {/* A signed URL per photograph, minted on every render. */}
+      <Suspense fallback={<LoadingState rows={4} label="Loading the photo series" />}>
+        <BudgetedRead
+          label="body.skin.photos.compare"
+          read={() => loadPhotoComparison(db, { zone: DEFAULT_PROFILE_ZONE })}
+          title="Could not read the photo series"
+          description="Both photographs are still stored. The comparison is assembled fresh each time rather than saved, so there is nothing here to lose — what failed was fetching the images to line them up."
+        >
+          {(view) => <PhotoCompareScreen view={view} />}
+        </BudgetedRead>
+      </Suspense>
     </PageContainer>
   );
 }

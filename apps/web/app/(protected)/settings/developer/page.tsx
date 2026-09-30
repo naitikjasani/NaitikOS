@@ -30,6 +30,8 @@
 import type { ReactNode } from 'react';
 import { dayKeyInZone, isoFromMillis, roleHasPermission, systemClock } from '@naitikos/core';
 
+import { ErrorState } from '@naitikos/design-system';
+
 import { PageContainer } from '@/components/shell';
 import { DiagnosticsScreen } from '@/features/settings';
 import { DeveloperScreen } from '@/features/validation';
@@ -37,6 +39,7 @@ import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadDeveloperDiagnostics } from '@/lib/platform/diagnostics';
 import { loadValidationReport } from '@/lib/platform/validation';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
 
 export const metadata = { title: 'Developer · Ekayu' };
 export const dynamic = 'force-dynamic';
@@ -65,10 +68,10 @@ export default async function DeveloperPage(): Promise<ReactNode> {
    * a job's status.
    */
   const authorized = await requireServerPermission('settings:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Developer" permission="settings:read" />;
 
   const forValidation = await requireServerPermission('observation:read');
-  if (!forValidation.ok) return null;
+  if (!forValidation.ok) return <PermissionRevoked title="Developer" permission="observation:read" />;
 
   const zone = DEFAULT_PROFILE_ZONE;
   const db = getDb();
@@ -98,17 +101,29 @@ export default async function DeveloperPage(): Promise<ReactNode> {
       {diagnostics.ok ?
         <DiagnosticsScreen diagnostics={diagnostics.value} canTrigger={canTrigger} />
         /*
-         * A plain sentence rather than an ErrorState, matching the treatment
-         * below: this page failing is a maintenance signal, not something the
-         * operator needs recovering from. The half that did load still renders —
+         * `ErrorState` rather than a bare sentence carrying `error.message`.
+         * The reasoning that put a plain `<p>` here — that this is a
+         * maintenance signal rather than something to recover from — did not
+         * survive the message: a `DomainError.message` is developer-facing by
+         * declaration (§5.13) and unstyled text reads as broken rather than as
+         * degraded. What the old comment was right about is kept: only the half
+         * that failed is replaced. The half that did load still renders —
          * a diagnostics page that goes blank because one of its five reads
          * failed is least useful exactly when it is most needed.
          */
-      : <p>Diagnostics are unavailable: {diagnostics.error.message}</p>}
+      : <ErrorState
+          title="Diagnostics are unavailable"
+          description="The nightly job, the schema ledger, the flags and the database check could not be read. Nothing on this page writes, so nothing is in an unknown state because of it — and the other half of the page still shows what it found."
+        />
+      }
 
       {report.ok ?
         <DeveloperScreen report={report.value} />
-      : <p>Telemetry is unavailable: {report.error.message}</p>}
+      : <ErrorState
+          title="Telemetry is unavailable"
+          description="§1.4's counter-metrics could not be read. The events behind them are still being recorded in `app_event` — this is the view over them that failed, not the collection."
+        />
+      }
     </PageContainer>
   );
 }

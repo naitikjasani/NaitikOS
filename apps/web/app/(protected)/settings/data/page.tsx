@@ -14,12 +14,13 @@ import { Card, CardBody, Inline, Stack, Text } from '@naitikos/design-system';
 
 import { PageContainer } from '@/components/shell';
 import { requireServerPermission } from '@/lib/auth/session';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
 
 export const metadata = { title: 'Data · Ekayu' };
 
 export default async function DataPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('settings:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Data" permission="settings:read" />;
 
   return (
     <PageContainer title="Data" description="Getting the record out, and reading what has changed in it.">

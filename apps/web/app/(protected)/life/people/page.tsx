@@ -8,13 +8,14 @@ import { PeopleScreen } from '@/features/social';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadPeople } from '@/lib/platform/social';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
 
 export const metadata = { title: 'People · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function PeoplePage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="People" permission="observation:read" />;
 
   const board = await loadPeople(getDb(), DEFAULT_PROFILE_ZONE);
 
@@ -25,7 +26,7 @@ export default async function PeoplePage(): Promise<ReactNode> {
     >
       {board.ok ?
         <PeopleScreen board={board.value} zone={DEFAULT_PROFILE_ZONE} />
-      : <ErrorState title="Could not read the record" description={board.error.message} />}
+      : <ErrorState title="Could not read the people record" description="No contact and no interaction was altered. What is recorded is still recorded; only this view of it failed to load." />}
     </PageContainer>
   );
 }

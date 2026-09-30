@@ -16,13 +16,15 @@ import { PageContainer } from '@/components/shell';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { loadNotificationPreferences } from '@/lib/platform/settings';
 import { NotificationsSettingsScreen } from '@/features/settings';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
+import { ErrorState } from '@naitikos/design-system';
 
 export const metadata = { title: 'Notifications · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function NotificationsSettingsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('settings:write');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Notifications" permission="settings:write" />;
 
   const stored = await loadNotificationPreferences(getDb());
 
@@ -34,7 +36,7 @@ export default async function NotificationsSettingsPage(): Promise<ReactNode> {
       {stored.ok ? (
         <NotificationsSettingsScreen stored={stored.value} />
       ) : (
-        <p>Could not load notification preferences: {stored.error.message}</p>
+        <ErrorState title="Could not read the notification preferences" description="Nothing was switched on or off. The schedule already stored is still the one in effect; only this view of it failed to load." />
       )}
     </PageContainer>
   );

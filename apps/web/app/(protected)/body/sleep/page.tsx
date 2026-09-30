@@ -7,13 +7,15 @@ import { SleepScreen } from '@/features/sleep';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadSleep } from '@/lib/platform/sleep';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
+import { ErrorState } from '@naitikos/design-system';
 
 export const metadata = { title: 'Sleep · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function SleepPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Sleep" permission="observation:read" />;
 
   const board = await loadSleep(getDb(), DEFAULT_PROFILE_ZONE);
 
@@ -25,7 +27,7 @@ export default async function SleepPage(): Promise<ReactNode> {
       {board.ok ? (
         <SleepScreen board={board.value} zone={DEFAULT_PROFILE_ZONE} />
       ) : (
-        <p>Could not load sleep: {board.error.message}</p>
+        <ErrorState title="Could not read your sleep record" description="Every night already recorded is still recorded — duration, timing, quality and disturbances are untouched. This is a read that failed, and reloading usually resolves it." />
       )}
     </PageContainer>
   );

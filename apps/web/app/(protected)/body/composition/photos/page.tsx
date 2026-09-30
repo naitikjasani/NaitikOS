@@ -14,12 +14,16 @@
  */
 
 import type { ReactNode } from 'react';
+import { Suspense } from 'react';
 
 import { PageContainer } from '@/components/shell';
 import { PhysiqueGalleryScreen } from '@/features/composition';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadPhysiqueGallery } from '@/lib/platform/physique';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
+import { LoadingState } from '@naitikos/design-system';
+import { BudgetedRead } from '@/app/(protected)/_lib/BudgetedRead';
 
 export const metadata = { title: 'Physique photos · Ekayu' };
 export const dynamic = 'force-dynamic';
@@ -30,16 +34,13 @@ export default async function PhysiquePhotosPage({
   readonly searchParams: Promise<Record<string, string | readonly string[] | undefined>>;
 }): Promise<ReactNode> {
   const authorized = await requireServerPermission('media:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Physique photos" permission="media:read" />;
 
   const params = await searchParams;
   const raw = params['include'];
   const include = Array.isArray(raw) ? raw[0] : raw;
 
-  const gallery = await loadPhysiqueGallery(getDb(), {
-    zone: DEFAULT_PROFILE_ZONE,
-    includeNonCompliant: include === 'all',
-  });
+  const db = getDb();
 
   return (
     <PageContainer
@@ -47,11 +48,23 @@ export default async function PhysiquePhotosPage({
       description="What the record knows about each photograph — and, honestly, what it cannot show you."
       width="wide"
     >
-      {gallery.ok ? (
-        <PhysiqueGalleryScreen gallery={gallery.value} />
-      ) : (
-        <p>Could not load the gallery: {gallery.error.message}</p>
-      )}
+      {/* One signed URL is minted per image, so this read grows linearly with
+          the gallery and is the slowest thing in Body. */}
+      <Suspense fallback={<LoadingState rows={6} label="Loading the gallery" />}>
+        <BudgetedRead
+          label="body.composition.photos"
+          read={() =>
+            loadPhysiqueGallery(db, {
+              zone: DEFAULT_PROFILE_ZONE,
+              includeNonCompliant: include === 'all',
+            })
+          }
+          title="Could not read the photo gallery"
+          description="Every photograph is still stored, along with what the record knows about the conditions each was taken in. What failed was minting the short-lived links the browser needs to fetch them — no image was altered or removed."
+        >
+          {(gallery) => <PhysiqueGalleryScreen gallery={gallery} />}
+        </BudgetedRead>
+      </Suspense>
     </PageContainer>
   );
 }

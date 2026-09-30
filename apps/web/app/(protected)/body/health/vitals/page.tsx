@@ -8,13 +8,15 @@ import { VitalsScreen } from '@/features/health';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { HEALTH_WINDOW_DAYS, createHealthRepository } from '@/lib/platform/health';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
+import { ErrorState } from '@naitikos/design-system';
 
 export const metadata = { title: 'Vitals · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function VitalsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Vitals" permission="observation:read" />;
 
   const nowMillis = systemClock.nowMillis();
   const vitals = await createHealthRepository(getDb()).vitalsBetween(
@@ -27,7 +29,7 @@ export default async function VitalsPage(): Promise<ReactNode> {
       {vitals.ok ? (
         <VitalsScreen readings={pairReadings(vitals.value)} zone={DEFAULT_PROFILE_ZONE} />
       ) : (
-        <p>Could not load vitals: {vitals.error.message}</p>
+        <ErrorState title="Could not read your vitals" description="Every reading is still stored exactly as it was entered, and nothing on this page is derived or recalculated. §8.9 applies — a value that could not be read is missing, not zero." />
       )}
     </PageContainer>
   );

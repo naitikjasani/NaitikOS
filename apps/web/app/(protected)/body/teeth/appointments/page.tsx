@@ -8,13 +8,15 @@ import { DentalAppointmentsScreen } from '@/features/teeth';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadTeeth } from '@/lib/platform/teeth';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
+import { ErrorState } from '@naitikos/design-system';
 
 export const metadata = { title: 'Dental appointments · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function DentalAppointmentsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Dental appointments" permission="observation:read" />;
 
   const overview = await loadTeeth(getDb(), DEFAULT_PROFILE_ZONE);
 
@@ -23,7 +25,7 @@ export default async function DentalAppointmentsPage(): Promise<ReactNode> {
       {overview.ok ? (
         <DentalAppointmentsScreen overview={overview.value} nowIso={isoFromMillis(systemClock.nowMillis())} />
       ) : (
-        <p>Could not load appointments: {overview.error.message}</p>
+        <ErrorState title="Could not read your dental appointments" description="Nothing was booked or cancelled. What is scheduled is still scheduled — only this view of it failed to load." />
       )}
     </PageContainer>
   );

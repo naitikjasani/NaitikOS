@@ -7,6 +7,8 @@ import { PageContainer } from '@/components/shell';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { loadFoodDetail } from '@/lib/platform/nutrition';
 import { FoodDetailScreen } from '@/features/nutrition';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
+import { ErrorState } from '@naitikos/design-system';
 
 export const metadata = { title: 'Food · Ekayu' };
 export const dynamic = 'force-dynamic';
@@ -17,7 +19,7 @@ export default async function FoodDetailPage({
   readonly params: Promise<{ readonly id: string }>;
 }): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Food" permission="observation:read" />;
 
   const { id } = await params;
   const detail = await loadFoodDetail(getDb(), id);
@@ -29,7 +31,7 @@ export default async function FoodDetailPage({
       {detail.ok && detail.value !== null ? (
         <FoodDetailScreen detail={detail.value} />
       ) : (
-        <p>Could not load the food{detail.ok ? '.' : `: ${detail.error.message}`}</p>
+        <ErrorState title="Could not read this food" description="Every version of it is still stored, and meals already logged keep the numbers they were eaten with regardless of this page. The read is what failed." />
       )}
     </PageContainer>
   );

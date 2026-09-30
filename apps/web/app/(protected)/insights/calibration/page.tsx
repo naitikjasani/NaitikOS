@@ -8,31 +8,40 @@
  */
 
 import type { ReactNode } from 'react';
+import { Suspense } from 'react';
 
 import { PageContainer } from '@/components/shell';
 import { CalibrationScreen } from '@/features/insights';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { loadCalibration } from '@/lib/platform/predictions';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
+import { LoadingState } from '@naitikos/design-system';
+import { BudgetedRead } from '@/app/(protected)/_lib/BudgetedRead';
 
 export const metadata = { title: 'Calibration · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function CalibrationPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Calibration" permission="observation:read" />;
 
-  const board = await loadCalibration(getDb());
+  const db = getDb();
 
   return (
     <PageContainer
       title="Calibration"
       description="What the engine predicted, what actually happened, and how often it was right."
     >
-      {board.ok ? (
-        <CalibrationScreen board={board.value} />
-      ) : (
-        <p>Could not load the calibration record: {board.error.message}</p>
-      )}
+      <Suspense fallback={<LoadingState rows={4} label="Loading the calibration record" />}>
+        <BudgetedRead
+          label="insights.calibration"
+          read={() => loadCalibration(db)}
+          title="Could not read the calibration record"
+          description="Which past findings proved out is stored alongside the findings themselves, and neither was altered — this is a read that failed. No detector runs from this page, so nothing has been recalculated."
+        >
+          {(board) => <CalibrationScreen board={board} />}
+        </BudgetedRead>
+      </Suspense>
     </PageContainer>
   );
 }

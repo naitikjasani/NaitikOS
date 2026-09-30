@@ -16,6 +16,7 @@ import type { ReactNode } from 'react';
 import { PageContainer } from '@/components/shell';
 import { JournalEntryScreen } from '@/features/mind';
 import { requireServerPermission } from '@/lib/auth/session';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
 
 export const metadata = { title: 'Entry · Ekayu' };
 export const dynamic = 'force-dynamic';
@@ -26,7 +27,7 @@ export default async function JournalEntryPage({
   readonly params: Promise<{ readonly id: string }>;
 }): Promise<ReactNode> {
   const authorized = await requireServerPermission('journal:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Entry" permission="journal:read" />;
 
   const { id } = await params;
   return (

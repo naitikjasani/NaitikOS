@@ -7,13 +7,15 @@ import { ExerciseLibraryScreen } from '@/features/library';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadExerciseLibrary } from '@/lib/platform/library';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
+import { ErrorState } from '@naitikos/design-system';
 
 export const metadata = { title: 'Exercise library · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function ExerciseLibraryPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Exercises" permission="observation:read" />;
 
   const board = await loadExerciseLibrary(getDb(), DEFAULT_PROFILE_ZONE);
 
@@ -25,7 +27,7 @@ export default async function ExerciseLibraryPage(): Promise<ReactNode> {
       {board.ok ? (
         <ExerciseLibraryScreen board={board.value} />
       ) : (
-        <p>Could not load the exercise library: {board.error.message}</p>
+        <ErrorState title="Could not read the exercise library" description="The catalogue is unchanged, and workouts logged against it are unaffected by a failure to list it. This is a read that failed." />
       )}
     </PageContainer>
   );

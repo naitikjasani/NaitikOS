@@ -6,13 +6,14 @@ import { PageContainer } from '@/components/shell';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { loadThreads } from '@/lib/platform/enquiry';
 import { AskScreen, ThreadListScreen } from '@/features/ask';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
 
 export const metadata = { title: 'Ask · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function AskPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Ask" permission="observation:read" />;
 
   /*
    * The thread list is server-rendered above the (client) Ask box. It has data

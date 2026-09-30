@@ -13,13 +13,15 @@ import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadLogSurface } from '@/lib/platform/nutrition';
 import { MealLogScreen } from '@/features/nutrition';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
+import { ErrorState } from '@naitikos/design-system';
 
 export const metadata = { title: 'Log a meal · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function MealLogPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:write');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Log a meal" permission="observation:write" />;
 
   const surface = await loadLogSurface(getDb(), DEFAULT_PROFILE_ZONE);
 
@@ -28,7 +30,7 @@ export default async function MealLogPage(): Promise<ReactNode> {
       {surface.ok ? (
         <MealLogScreen surface={surface.value} zone={DEFAULT_PROFILE_ZONE} />
       ) : (
-        <p>Could not load the picker: {surface.error.message}</p>
+        <ErrorState title="Could not open the meal picker" description="Nothing has been logged and nothing was lost — this failed before anything could be entered. Your foods and saved meals are all still there." />
       )}
     </PageContainer>
   );

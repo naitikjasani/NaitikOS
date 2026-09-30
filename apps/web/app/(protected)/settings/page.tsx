@@ -17,6 +17,7 @@ import { Card, CardBody, Inline, Stack, Text } from '@naitikos/design-system';
 
 import { PageContainer } from '@/components/shell';
 import { requireServerPermission } from '@/lib/auth/session';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
 
 export const metadata = { title: 'Settings · Ekayu' };
 
@@ -70,7 +71,7 @@ const SECTIONS = [
 
 export default async function SettingsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('settings:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Settings" permission="settings:read" />;
 
   return (
     <PageContainer title="Settings" description="What each surface decides, and where it is.">

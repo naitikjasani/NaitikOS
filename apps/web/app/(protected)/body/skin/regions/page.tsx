@@ -9,13 +9,14 @@ import { SkinRegionsScreen } from '@/features/skin';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadSkinRegions } from '@/lib/platform/skin';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
 
 export const metadata = { title: 'Skin regions · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function SkinRegionsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Regions" permission="observation:read" />;
 
   const toDayKey = dayKeyInZone(isoFromMillis(systemClock.nowMillis()), DEFAULT_PROFILE_ZONE);
   const view = await loadSkinRegions(getDb(), { toDayKey });
@@ -27,7 +28,7 @@ export default async function SkinRegionsPage(): Promise<ReactNode> {
     >
       {view.ok ?
         <SkinRegionsScreen view={view.value} />
-      : <ErrorState title="Could not read the skin log" description={view.error.message} />}
+      : <ErrorState title="Could not read the skin log" description="Every observation and photograph you have recorded is still stored, and nothing was written. This is a read that failed, and reloading usually resolves it." />}
     </PageContainer>
   );
 }

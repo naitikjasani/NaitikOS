@@ -16,6 +16,8 @@ import { ReviewDetailScreen } from '@/features/reviews';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadReview } from '@/lib/platform/reviews';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
+import { ErrorState } from '@naitikos/design-system';
 
 export const metadata = { title: 'Review · Ekayu' };
 export const dynamic = 'force-dynamic';
@@ -26,7 +28,7 @@ export default async function ReviewPage({
   readonly params: Promise<{ readonly id: string }>;
 }): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Review" permission="observation:read" />;
 
   const { id } = await params;
   const detail = await loadReview(getDb(), id, DEFAULT_PROFILE_ZONE);
@@ -34,7 +36,7 @@ export default async function ReviewPage({
   if (!detail.ok) {
     return (
       <PageContainer title="Review">
-        <p>Could not load that review: {detail.error.message}</p>
+        <ErrorState title="Could not read this review" description="It is still stored exactly as you wrote it — opening a review does not edit it. This failed while reading it back." />
       </PageContainer>
     );
   }

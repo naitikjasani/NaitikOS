@@ -1,32 +1,41 @@
 /** `/money/transactions` — §3.2, §4.9. */
 
 import type { ReactNode } from 'react';
+import { Suspense } from 'react';
 
 import { PageContainer } from '@/components/shell';
 import { TransactionsScreen } from '@/features/money';
 import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadTransactions } from '@/lib/platform/money';
+import { PermissionRevoked } from '@/app/(protected)/_lib/access';
+import { LoadingState } from '@naitikos/design-system';
+import { BudgetedRead } from '@/app/(protected)/_lib/BudgetedRead';
 
 export const metadata = { title: 'Transactions · Ekayu' };
 export const dynamic = 'force-dynamic';
 
 export default async function TransactionsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
-  if (!authorized.ok) return null;
+  if (!authorized.ok) return <PermissionRevoked title="Transactions" permission="observation:read" />;
 
-  const board = await loadTransactions(getDb(), DEFAULT_PROFILE_ZONE);
+  const db = getDb();
 
   return (
     <PageContainer
       title="Transactions"
       description="Import over entry (§4.9). Re-importing a statement is a no-op, not a double count."
     >
-      {board.ok ? (
-        <TransactionsScreen board={board.value} zone={DEFAULT_PROFILE_ZONE} />
-      ) : (
-        <p>Could not load transactions: {board.error.message}</p>
-      )}
+      <Suspense fallback={<LoadingState rows={8} label="Loading transactions" />}>
+        <BudgetedRead
+          label="money.transactions"
+          read={() => loadTransactions(db, DEFAULT_PROFILE_ZONE)}
+          title="Could not read your transactions"
+          description="Every transaction is still recorded, unchanged. Nothing is imported, matched or recategorised by loading this page — the read is what failed."
+        >
+          {(board) => <TransactionsScreen board={board} zone={DEFAULT_PROFILE_ZONE} />}
+        </BudgetedRead>
+      </Suspense>
     </PageContainer>
   );
 }
