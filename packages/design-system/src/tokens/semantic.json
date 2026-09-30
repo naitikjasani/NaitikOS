@@ -14,26 +14,55 @@
 
   "dark": {
     "color": {
+      "$comment_surfaces": [
+        "Four surfaces on an even ~3.4pp perceptual ladder (\u00a78.7). This is the",
+        "whole elevation system in dark mode: 'elevation is conveyed by",
+        "lightness, not shadow, since shadows are near-invisible on dark",
+        "surfaces.'",
+        "",
+        "`surface-sunken` was `pure.black`, which \u00a78.7 forbids by name \u2014 'pure",
+        "black causes OLED smearing on scroll and excessive contrast fatigue'.",
+        "It backs every form input and every table header, so the single",
+        "largest expanse of it is a screen full of fields. It is now",
+        "`neutral.975`, 14% lightness with chroma, which no OLED pixel switches",
+        "off for."
+      ],
       "surface": "{color.neutral.950}",
       "surface-raised": "{color.neutral.900}",
       "surface-overlay": "{color.neutral.850}",
-      "surface-sunken": "{color.pure.black}",
-
-      "$comment_elevation": "In dark mode elevation is conveyed by LIGHTNESS, not shadow (§8.7) — shadows are near-invisible on dark surfaces.",
+      "surface-sunken": "{color.neutral.975}",
 
       "text-primary": "{color.neutral.50}",
       "text-secondary": "{color.neutral.300}",
-      "text-tertiary": "{color.neutral.400}",
-      "text-inverse": "{color.neutral.950}",
-      "text-on-accent": "{color.pure.white}",
+      "text-tertiary": "{color.neutral.450}",
+      "text-inverse": "{color.neutral.975}",
 
-      "border-subtle": "{color.neutral.850}",
-      "border-default": "{color.neutral.800}",
-      "border-strong": "{color.neutral.650}",
+      "$comment_on_accent": [
+        "Near-black, not white \u2014 and this is what unlocks the accent below.",
+        "",
+        "With white text the accent fill is capped at the lightness where white",
+        "still clears 4.5:1, which at this chroma is 57.6%. That is a muddy",
+        "indigo on a 16.8% surface and it sat 0.05 above the AA floor. Flipping",
+        "the label to near-black lets the fill go to `accent.400`, which is",
+        "7.2:1 against the surface and 7.5:1 under its own label.",
+        "",
+        "It also fixes the destructive button, which nobody had measured:",
+        "`critical.400` is a light red in dark mode, and white on it was",
+        "2.6:1 \u2014 a failing contrast on the one control whose consequences are",
+        "irreversible."
+      ],
+      "text-on-accent": "{color.neutral.975}",
 
-      "accent": "{color.accent.650}",
-      "accent-hover": "{color.accent.500}",
-      "accent-active": "{color.accent.700}",
+      "$comment_border_subtle": "Was `neutral.850` \u2014 the same step as `surface-overlay`, which is what `--card-bg-raised` resolves to. A raised card therefore painted its border in exactly its own fill colour and had no border at all in dark mode. The contrast suite never saw it: it tests text-on-surface and non-text-on-*base*-surface, and nothing asserted that a border is distinguishable from the surface it sits on.",
+      "border-subtle": "{color.neutral.800}",
+      "border-default": "{color.neutral.700}",
+      "$comment_border_strong": "Was `neutral.650`, which measured 2.2:1 against `surface-overlay` \u2014 a 'strong' border that WCAG 1.4.11 would not accept as a border at all. The suite only tested it against `surface`, where it scraped 3.01:1.",
+      "border-strong": "{color.neutral.550}",
+
+      "$comment_accent": "Hover LIGHTENS on dark and DARKENS on light, because on each theme that is the direction that moves away from the background. Both directions keep the label above 4.5:1, which the old scheme did not: dark hover was `accent.500` under white text, 3.72:1.",
+      "accent": "{color.accent.400}",
+      "accent-hover": "{color.accent.300}",
+      "accent-active": "{color.accent.500}",
       "accent-subtle": "{color.accent.800}",
 
       "positive": "{color.positive.400}",
@@ -42,18 +71,25 @@
 
       "focus-ring": "{color.accent.400}",
 
-      "$comment_data": "Chart series. NEVER coloured by valence (§8.2). Dark uses a distinct ramp rather than the light palette inverted, because saturated hues that read correctly on white vibrate unpleasantly on dark (§8.7).",
-      "data-1": "{color.data.1}",
-      "data-2": "{color.data.2}",
-      "data-3": "{color.data.3}",
-      "data-4": "{color.data.4}",
-      "data-5": "{color.data.5}",
-      "data-6": "{color.data.6}",
-      "data-7": "{color.data.7}",
-      "data-8": "{color.data.8}",
+      "$comment_data": "Chart series. NEVER coloured by valence (\u00a78.2). Dark uses a distinct ramp rather than the light palette inverted, because saturated hues that read correctly on white vibrate unpleasantly on dark (\u00a78.7).",
+      "data-1": "{color.dataSeries.1}",
+      "data-2": "{color.dataSeries.2}",
+      "data-3": "{color.dataSeries.3}",
+      "data-4": "{color.dataSeries.4}",
+      "data-5": "{color.dataSeries.5}",
+      "data-6": "{color.dataSeries.6}",
+      "data-7": "{color.dataSeries.7}",
+      "data-8": "{color.dataSeries.8}",
       "data-grid": "{color.neutral.850}",
       "data-axis": "{color.neutral.600}",
       "data-annotation": "{color.neutral.400}"
+    },
+
+    "$comment_elevation": "\u00a78.7: shadows are near-invisible on dark surfaces, so dark mode has none at all. The surface ladder above is the elevation system. Emitting `none` here rather than omitting the token means a component writes one `box-shadow` declaration and never branches on the theme.",
+    "elevation": {
+      "flat": "{shadow.none}",
+      "raised": "{shadow.none}",
+      "overlay": "{shadow.none}"
     }
   },
 
@@ -66,17 +102,18 @@
 
       "text-primary": "{color.neutral.950}",
       "text-secondary": "{color.neutral.700}",
-      "text-tertiary": "{color.neutral.550}",
+      "$comment_tertiary": "`neutral.600`, not `550`. On the regraded ramp 550 is 59% lightness and measures 3.89:1 on `surface` \u2014 under the 4.5:1 \u00a78.13 asks of text that is glanced at rather than read.",
+      "text-tertiary": "{color.neutral.600}",
       "text-inverse": "{color.neutral.50}",
       "text-on-accent": "{color.pure.white}",
 
       "border-subtle": "{color.neutral.200}",
       "border-default": "{color.neutral.300}",
-      "border-strong": "{color.neutral.450}",
+      "border-strong": "{color.neutral.550}",
 
       "accent": "{color.accent.600}",
-      "accent-hover": "{color.accent.500}",
-      "accent-active": "{color.accent.700}",
+      "accent-hover": "{color.accent.700}",
+      "accent-active": "{color.accent.800}",
       "accent-subtle": "{color.accent.300}",
 
       "positive": "{color.positive.600}",
@@ -85,17 +122,24 @@
 
       "focus-ring": "{color.accent.600}",
 
-      "data-1": "{color.dataLight.1}",
-      "data-2": "{color.dataLight.2}",
-      "data-3": "{color.dataLight.3}",
-      "data-4": "{color.dataLight.4}",
-      "data-5": "{color.dataLight.5}",
-      "data-6": "{color.dataLight.6}",
-      "data-7": "{color.dataLight.7}",
-      "data-8": "{color.dataLight.8}",
+      "data-1": "{color.dataSeriesLight.1}",
+      "data-2": "{color.dataSeriesLight.2}",
+      "data-3": "{color.dataSeriesLight.3}",
+      "data-4": "{color.dataSeriesLight.4}",
+      "data-5": "{color.dataSeriesLight.5}",
+      "data-6": "{color.dataSeriesLight.6}",
+      "data-7": "{color.dataSeriesLight.7}",
+      "data-8": "{color.dataSeriesLight.8}",
       "data-grid": "{color.neutral.200}",
       "data-axis": "{color.neutral.400}",
       "data-annotation": "{color.neutral.500}"
+    },
+
+    "$comment_elevation": "Light mode is where shadow does the work, because its surfaces are all within 4pp of white and lightness has nowhere left to go (\u00a78.8).",
+    "elevation": {
+      "flat": "{shadow.none}",
+      "raised": "{shadow.raised}",
+      "overlay": "{shadow.overlay}"
     }
   },
 

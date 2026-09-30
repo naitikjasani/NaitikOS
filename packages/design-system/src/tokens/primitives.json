@@ -1,85 +1,128 @@
 {
   "$comment": [
-    "TIER 1 — PRIMITIVES. Raw values with no meaning attached.",
-    "Blueprint §8.1: a component may ONLY reference tier 3. Nothing in the",
+    "TIER 1 \u2014 PRIMITIVES. Raw values with no meaning attached.",
+    "Blueprint \u00a78.1: a component may ONLY reference tier 3. Nothing in the",
     "application imports from this file; tier 2 maps these into meaning.",
     "",
-    "Colour is OKLCH throughout (§8.1): perceptually uniform lightness means a",
+    "Colour is OKLCH throughout (\u00a78.1): perceptually uniform lightness means a",
     "programmatically generated dark theme is actually legible, and contrast",
     "ratios behave predictably rather than needing per-colour hand-tuning."
   ],
-
   "color": {
-    "$comment": "Neutral is hue 250 at very low chroma — a hair cool, never clinical grey.",
+    "$comment": [
+      "Neutral \u2014 a deep blue-slate, hue 255, with chroma that RISES as",
+      "lightness falls: 0.004 at the top of the ramp, peaking at 0.020 through",
+      "the 700\u2013800 range, easing back to 0.016 at the very bottom.",
+      "",
+      "The rise is the grading move. A flat 0.003\u20130.014 at hue 250 \u2014 what this",
+      "ramp used to be \u2014 reads as dead grey, because a dark surface needs more",
+      "chroma than a light one to carry any colour at all: the eye discounts",
+      "saturation as luminance drops. The easing-back below 20% lightness is",
+      "not a compromise, it is the same effect from the other side \u2014 held at",
+      "0.020 the darkest steps tip from slate into visible navy, and a tinted",
+      "background is a background that competes with data.",
+      "",
+      "Hue 255 rather than 250 because the accent is indigo at 265; a neutral",
+      "five degrees nearer it reads as the same family rather than as a",
+      "second, colder one. It is still far from any hue that could be mistaken",
+      "for valence (\u00a78.2).",
+      "",
+      "The ladder is perceptually even \u2014 roughly 3pp steps at the dark end",
+      "where the four dark surfaces live and need to be told apart, 6\u20137.5pp",
+      "through the middle, closing up again at the top. It previously jumped",
+      "15.7pp from 300 to 400 and then 6pp from 400 to 450, and 600/650 were",
+      "0.7pp apart \u2014 two token names for one visible colour.",
+      "",
+      "975 is new. It exists because the dark `surface-sunken` was",
+      "`pure.black`, which \u00a78.7 forbids by name."
+    ],
     "neutral": {
-      "50": "oklch(98.2% 0.003 250)",
-      "100": "oklch(96.1% 0.004 250)",
-      "200": "oklch(92.4% 0.006 250)",
-      "300": "oklch(86.5% 0.008 250)",
-      "400": "oklch(70.8% 0.012 250)",
-      "450": "oklch(64.8% 0.014 250)",
-      "500": "oklch(58.4% 0.014 250)",
-      "550": "oklch(54.9% 0.014 250)",
-      "600": "oklch(48.6% 0.014 250)",
-      "650": "oklch(47.9% 0.013 250)",
-      "700": "oklch(38.2% 0.013 250)",
-      "800": "oklch(27.9% 0.012 250)",
-      "850": "oklch(22.4% 0.011 250)",
-      "900": "oklch(18.3% 0.010 250)",
-      "950": "oklch(14.8% 0.009 250)"
+      "50": "oklch(98.2% 0.004 255)",
+      "100": "oklch(95.9% 0.005 255)",
+      "200": "oklch(91.5% 0.007 255)",
+      "300": "oklch(85.0% 0.009 255)",
+      "400": "oklch(77.5% 0.012 255)",
+      "450": "oklch(71.5% 0.014 255)",
+      "500": "oklch(65.5% 0.016 255)",
+      "550": "oklch(59.0% 0.017 255)",
+      "600": "oklch(52.0% 0.018 255)",
+      "650": "oklch(45.0% 0.019 255)",
+      "700": "oklch(37.5% 0.020 255)",
+      "800": "oklch(30.0% 0.020 255)",
+      "850": "oklch(24.2% 0.019 255)",
+      "900": "oklch(20.4% 0.018 255)",
+      "950": "oklch(16.8% 0.017 255)",
+      "975": "oklch(14.0% 0.016 255)"
     },
-
-    "$comment_accent": "Indigo. Interactive affordances only — never data (§8.2).",
+    "$comment_accent": "Indigo. Interactive affordances only \u2014 never data (\u00a78.2).",
     "accent": {
       "300": "oklch(80.1% 0.098 265)",
       "400": "oklch(70.4% 0.147 265)",
       "500": "oklch(62.2% 0.188 265)",
       "600": "oklch(54.8% 0.210 265)",
-      "650": "oklch(57.6% 0.210 265)",
       "700": "oklch(47.6% 0.190 265)",
       "800": "oklch(39.2% 0.152 265)"
     },
-
+    "$comment_accent_650": [
+      "There used to be an `accent.650` at 57.6% \u2014 LIGHTER than `accent.600` at",
+      "54.8%, which inverted the one rule a numbered ramp has to keep. It",
+      "existed for a single caller, the dark theme's `--color-accent`, because",
+      "57.6% is the lightest indigo that still clears 4.5:1 under white text.",
+      "",
+      "Dark mode no longer needs it: `text-on-accent` is near-black in dark",
+      "(\u00a78.7 \u2014 see semantic.json), so the dark accent can be `accent.400` and",
+      "be genuinely bright against a 16.8% surface instead of hugging a",
+      "contrast floor. The step is gone rather than renamed, because a step",
+      "whose only justification was a constraint that no longer applies is a",
+      "step nobody will know when to use."
+    ],
     "positive": {
       "400": "oklch(74.2% 0.132 152)",
       "500": "oklch(65.1% 0.148 152)",
       "600": "oklch(56.8% 0.145 152)"
     },
-
+    "$comment_caution": [
+      "`caution.600` moved from 65.7% to 63.5%. At 65.7% it measured 2.86:1",
+      "against the light `surface-sunken` \u2014 below the 3:1 WCAG 1.4.11 needs",
+      "for a non-text indicator, and unnoticed because the contrast suite only",
+      "ever tested non-text roles against `surface`. Chroma drops with it",
+      "(0.136 \u2192 0.134) only to stay inside the sRGB gamut at hue 76, which is",
+      "narrow there; an out-of-gamut token is silently clamped, so the colour",
+      "on screen stops being the colour the contrast suite measured."
+    ],
     "caution": {
       "400": "oklch(82.1% 0.126 76)",
       "500": "oklch(75.6% 0.141 76)",
-      "600": "oklch(65.7% 0.136 76)"
+      "600": "oklch(63.5% 0.134 76)"
     },
-
     "critical": {
       "400": "oklch(70.3% 0.176 25)",
       "500": "oklch(62.1% 0.203 25)",
       "600": "oklch(54.7% 0.208 25)"
     },
-
-    "$comment_data": [
+    "$comment_data_orig": [
       "Categorical data-visualisation palette. ADOPTED, NOT AUTHORED.",
       "",
-      "Blueprint §8.9 designates the dataviz methodology as binding for this",
+      "Blueprint \u00a78.9 designates the dataviz methodology as binding for this",
       "palette specifically: 'its palette must be adopted rather than",
       "reinvented.' These are its validated slot values, in its slot order.",
       "",
-      "An earlier revision authored a ramp here by hand — six hues spaced at",
+      "An earlier revision authored a ramp here by hand \u2014 six hues spaced at",
       "near-constant lightness. It looked principled and it failed the",
       "validator in both modes: constant lightness is precisely what collapses",
       "under colour-vision deficiency, because a CVD reader has lost the hue",
-      "axis and lightness is the only one left. Worst adjacent pair was ΔE 3.4",
+      "axis and lightness is the only one left. Worst adjacent pair was \u0394E 3.4",
       "under deuteranopia against a target of 8.",
       "",
       "Do not retune these by eye. Run:",
       "  node <dataviz>/scripts/validate_palette.js \"<hex,...>\" --mode dark --surface '#080b0e'",
       "",
-      "Slot order is fixed and assigned by entity, never by rank (§8.2: colour",
+      "Slot order is fixed and assigned by entity, never by rank (\u00a78.2: colour",
       "never encodes valence, and a filter that removes a series must not",
       "repaint the survivors)."
     ],
-    "data": {
+    "$comment_dataSeries": "Named `dataSeries`, not `data`, and the distinction is load-bearing. The tier-2 tokens are `color.data-1`\u2026`data-8`, and the generator flattens both `data.1` and `data-1` to the same `--color-data-1`. Both landed in `:root`, the tier-2 one won, and it read `var(--color-data-1)` \u2014 a property referencing itself, which is a cycle and invalid at computed-value time. Every chart series in the dark theme rendered with no colour. The reference validator passed throughout, because the name it pointed at did exist.",
+    "dataSeries": {
       "1": "#3987e5",
       "2": "#d95926",
       "3": "#199e70",
@@ -89,19 +132,18 @@
       "7": "#9085e9",
       "8": "#e66767"
     },
-
     "$comment_data_light": [
-      "The same eight hues stepped for the light surface — not the dark ramp",
-      "reused, and not an inversion of it (§8.7).",
+      "The same eight hues stepped for the light surface \u2014 not the dark ramp",
+      "reused, and not an inversion of it (\u00a78.7).",
       "",
       "Three slots (aqua, yellow, magenta) sit below 3:1 on the light surface.",
       "The validator flags this as a WARN with the relief rule attached: those",
-      "series must carry visible direct labels or the data table. §8.9(6)",
+      "series must carry visible direct labels or the data table. \u00a78.9(6)",
       "already requires the table on every chart, so the relief is satisfied by",
-      "construction — but a chart that hides the table and relies on colour",
+      "construction \u2014 but a chart that hides the table and relies on colour",
       "alone for those three would be non-compliant."
     ],
-    "dataLight": {
+    "dataSeriesLight": {
       "1": "#2a78d6",
       "2": "#eb6834",
       "3": "#1baf7a",
@@ -111,15 +153,13 @@
       "7": "#4a3aa7",
       "8": "#e34948"
     },
-
     "pure": {
       "white": "oklch(100% 0 0)",
       "black": "oklch(0% 0 0)",
       "transparent": "transparent"
     }
   },
-
-  "$comment_space": "4px base grid (§8.4). Every margin, padding, and gap references a token; arbitrary values fail lint.",
+  "$comment_space": "4px base grid (\u00a78.4). Every margin, padding, and gap references a token; arbitrary values fail lint.",
   "space": {
     "0": "0rem",
     "px": "0.0625rem",
@@ -136,14 +176,12 @@
     "20": "5rem",
     "24": "6rem"
   },
-
-  "$comment_font": "Two families (§8.3). Interface is Inter; long-form is a serif, because a visual mode-switch between recording data and writing reflectively is a genuine cognitive cue.",
+  "$comment_font": "Two families (\u00a78.3). Interface is Inter; long-form is a serif, because a visual mode-switch between recording data and writing reflectively is a genuine cognitive cue.",
   "fontFamily": {
     "sans": "'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif",
     "serif": "'Source Serif 4 Variable', 'Source Serif 4', Georgia, serif",
     "mono": "'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SF Mono', monospace"
   },
-
   "fontSize": {
     "12": "0.75rem",
     "13": "0.8125rem",
@@ -154,7 +192,6 @@
     "32": "2rem",
     "36": "2.25rem"
   },
-
   "lineHeight": {
     "16": "1rem",
     "20": "1.25rem",
@@ -164,44 +201,70 @@
     "36": "2.25rem",
     "40": "2.5rem"
   },
-
   "fontWeight": {
     "regular": "400",
     "medium": "500",
     "semibold": "600"
   },
-
   "letterSpacing": {
     "tight": "-0.02em",
     "snug": "-0.01em",
     "normal": "0em",
     "wide": "0.01em"
   },
-
+  "$comment_radius": "`xs` is the sub-cell corner \u2014 the adherence grid's 8px cells, where `sm` at 6px would round a square into a dot.",
   "radius": {
     "none": "0rem",
+    "xs": "0.125rem",
     "sm": "0.375rem",
     "md": "0.625rem",
     "lg": "0.875rem",
     "xl": "1.25rem",
     "full": "9999px"
   },
-
-  "$comment_duration": "Motion is functional (§8.6) — causality, continuity, state change. Never delight for its own sake.",
+  "$comment_borderWidth": "Border widths, in rem so they scale with the user's root font size. A raw `1px` border does not, so at 200% zoom it thins to a hairline against text that has doubled (\u00a78.13). `shell.css` worked this out locally and defined its own `--hairline`; these are that idea, promoted to tier 1 so `components.css` can stop writing `1px` 39 times.",
+  "borderWidth": {
+    "hairline": "0.0625rem",
+    "emphasis": "0.125rem"
+  },
+  "$comment_shadow": [
+    "Elevation, LIGHT MODE ONLY. \u00a78.7: 'elevation is conveyed by lightness,",
+    "not shadow, since shadows are near-invisible on dark surfaces.' The dark",
+    "theme maps every one of these to `none` and uses the surface ladder",
+    "instead \u2014 which is what the regraded ramp above exists to provide.",
+    "",
+    "Before this block there were zero shadow tokens and exactly one piece of",
+    "elevation in the product: a hardcoded two-layer `box-shadow` on",
+    "`.nos-card--raised` written in literal `rgb(0 0 0 / 6%)`. \u00a78.1 calls a",
+    "literal in a component a bug, and it was also the wrong colour \u2014 a",
+    "neutral-black shadow on a blue-slate surface greys the surface it falls",
+    "on. These are tinted with the ramp's own hue instead.",
+    "",
+    "Two layers each, deliberately: a tight contact shadow that anchors the",
+    "element to the surface, and a wide ambient one that gives it height. One",
+    "layer can do either but not both, and a single wide blur reads as a",
+    "smudge rather than as depth."
+  ],
+  "shadow": {
+    "none": "none",
+    "raised": "0 1px 2px rgb(10 15 22 / 5%), 0 4px 12px rgb(10 15 22 / 7%)",
+    "overlay": "0 2px 6px rgb(10 15 22 / 8%), 0 16px 40px rgb(10 15 22 / 12%)"
+  },
+  "$comment_duration": "Motion is functional (\u00a78.6) \u2014 causality, continuity, state change. Never delight for its own sake.",
   "duration": {
     "instant": "100ms",
     "fast": "150ms",
     "normal": "250ms",
-    "slow": "400ms"
+    "slow": "400ms",
+    "$comment_rotation": "Off the 100/150/250/400 scale on purpose, and the only value that is. That scale measures a TRANSITION \u2014 how long a thing takes to become another thing. A spinner is a continuous loop with no start and no end state, and spun at 400ms it reads as agitation rather than as work in progress. 900ms is one unhurried revolution. It lives here as a token so it is one number rather than a literal in a keyframe.",
+    "rotation": "900ms"
   },
-
   "easing": {
     "out": "cubic-bezier(0.16, 1, 0.3, 1)",
     "in": "cubic-bezier(0.7, 0, 0.84, 0)",
     "inOut": "cubic-bezier(0.87, 0, 0.13, 1)"
   },
-
-  "$comment_size": "44px minimum touch target (§8.13) — non-negotiable for logging a set with sweaty hands.",
+  "$comment_size": "44px minimum touch target (\u00a78.13) \u2014 non-negotiable for logging a set with sweaty hands.",
   "size": {
     "touchTarget": "2.75rem",
     "icon-16": "1rem",
@@ -209,7 +272,6 @@
     "icon-24": "1.5rem",
     "icon-32": "2rem"
   },
-
   "zIndex": {
     "base": "0",
     "raised": "10",

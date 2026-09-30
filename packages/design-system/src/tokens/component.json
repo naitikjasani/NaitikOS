@@ -14,13 +14,32 @@
   ],
 
   "component": {
+    "$comment_card": [
+      "\u00a78.8: four variants, and no more. Each one gets exactly one fill and",
+      "one shadow token here, so the variant set is enumerable from this file",
+      "and a fifth variant cannot be smuggled in as a class in a feature.",
+      "",
+      "`bg-raised` is `surface-overlay` rather than `surface-raised`, and that",
+      "single reference is the whole cross-theme elevation story (\u00a78.7): in",
+      "dark it steps the fill one rung up the lightness ladder and the shadow",
+      "resolves to `none`; in light `surface-overlay` is already white, so the",
+      "fill does not move and the shadow does the lifting instead. The",
+      "component writes both declarations unconditionally and never asks which",
+      "theme it is in."
+    ],
     "card": {
       "bg": "{color.surface-raised}",
+      "bg-raised": "{color.surface-overlay}",
       "bg-interactive-hover": "{color.surface-overlay}",
       "border": "{color.border-subtle}",
       "border-outlined": "{color.border-default}",
+      "border-width": "{borderWidth.hairline}",
       "radius": "{radius.lg}",
-      "padding": "{layout.card-padding}"
+      "padding": "{layout.card-padding}",
+      "gap": "{space.3}",
+      "shadow": "{elevation.flat}",
+      "shadow-raised": "{elevation.raised}",
+      "shadow-interactive-hover": "{elevation.raised}"
     },
 
     "button": {
@@ -57,6 +76,7 @@
       "border": "{color.border-default}",
       "radius": "{radius.xl}",
       "padding": "{space.6}",
+      "shadow": "{elevation.overlay}",
       "backdrop": "{color.surface-sunken}"
     },
 
@@ -65,6 +85,7 @@
       "border": "{color.border-default}",
       "radius": "{radius.xl}",
       "padding": "{space.5}",
+      "shadow": "{elevation.overlay}",
       "handle": "{color.border-strong}"
     },
 
@@ -73,7 +94,8 @@
       "border": "{color.border-default}",
       "text": "{color.text-primary}",
       "radius": "{radius.md}",
-      "padding": "{space.4}"
+      "padding": "{space.4}",
+      "shadow": "{elevation.raised}"
     },
 
     "$comment_metric": "Metric values are text-primary in EVERY state. §8.2: 'health data is never coloured by valence. A mood of 2 is not red.' Deviation is communicated by position against a baseline, not by alarm colour.",
@@ -116,6 +138,7 @@
     "listbox": {
       "bg": "{color.surface-overlay}",
       "border": "{color.border-default}",
+      "shadow": "{elevation.overlay}",
       "option-text": "{color.text-primary}",
       "option-bg-active": "{color.accent-subtle}",
       "empty-text": "{color.text-tertiary}"

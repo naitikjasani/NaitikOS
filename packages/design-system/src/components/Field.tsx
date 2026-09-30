@@ -8,6 +8,7 @@ import {
   type InputHTMLAttributes,
   type KeyboardEvent,
   type ReactNode,
+  type Ref,
   type TextareaHTMLAttributes,
 } from 'react';
 
@@ -31,7 +32,11 @@ import { Text } from '../primitives/Text';
  *     `inputmode="decimal"`. §8.10: "Getting this wrong adds two seconds to
  *     every entry, forty times a week, forever."
  *   - **Inline validation on blur, never on keystroke.** Validating while
- *     someone types is hostile, so `error` is only rendered once `touched`.
+ *     someone types is hostile, so `error` is only rendered once the field has
+ *     been blurred — or once the form explicitly reveals it on submit. See
+ *     {@link useTouchedError}; this rule was documented here for a milestone
+ *     and implemented nowhere, which is the worst of both, because a call site
+ *     reading this comment would reasonably assume the timing was handled.
  *   - **Units are displayed, always** — and are a display concern only. Values
  *     are stored canonically (§6.2).
  */
@@ -39,6 +44,81 @@ import { Text } from '../primitives/Text';
 /* =========================================================================
  * The shared shell
  * ====================================================================== */
+
+/**
+ * The blur gate, §8.10: "Inline validation on blur, never on keystroke."
+ *
+ * ## Why a hook rather than state inside `FieldShell`
+ *
+ * `FieldShell` renders the message, but it is not the only thing that has to
+ * know whether the message is visible: the control itself carries
+ * `aria-invalid` and an `aria-describedby` that points at the error element.
+ * Those props are computed by the field component *before* `FieldShell`
+ * renders, so state living inside the shell could not reach them, and the
+ * result would be a screen reader announcing "invalid" and then hunting for a
+ * description that is not in the DOM.
+ *
+ * So the state lives here, one hook, called identically by every field. The
+ * shell is still where the decision is *enforced* — `onFieldBlur` is a required
+ * prop, so a new field type that forgets the gate does not compile.
+ *
+ * ## Why `revealError` exists
+ *
+ * Blur alone is not sufficient. A user who submits an empty form with the
+ * keyboard has touched nothing, and "the errors are hidden because you never
+ * focused the field" is not a defensible outcome. So a form flips
+ * `revealError` on submit and every field shows what it has. Passing `false`
+ * explicitly re-hides them, which is what a form does when it starts a fresh
+ * attempt.
+ *
+ * `undefined` — the default, and what every existing call site passes by
+ * omission — means "gate on blur", which is the behaviour §8.10 asks for.
+ */
+/**
+ * The rule itself, pulled out as a pure function.
+ *
+ * Exported only so it can be asserted directly: this package has no DOM
+ * environment and no Testing Library (see `vitest.config.ts`, which restricts
+ * the suite to `.ts` and argues why), so the alternative to testing the rule
+ * here is not testing it anywhere. It is not part of the public component API
+ * and `index.ts` does not re-export it.
+ */
+export function isFieldErrorVisible(touched: boolean, revealError: boolean | undefined): boolean {
+  return revealError ?? touched;
+}
+
+function useTouchedError(
+  error: string | undefined,
+  revealError: boolean | undefined,
+): { readonly error: string | undefined; readonly onFieldBlur: () => void } {
+  const [touched, setTouched] = useState(false);
+
+  const visible = isFieldErrorVisible(touched, revealError);
+
+  return {
+    error: visible ? error : undefined,
+    onFieldBlur: () => {
+      setTouched(true);
+    },
+  };
+}
+
+/**
+ * Opt-in escape from the blur gate, mixed into every field's props.
+ *
+ * Named on its own type so the three-line doc comment is written once rather
+ * than eleven times, and so a reader can see at a glance which fields honour
+ * the contract.
+ */
+type RevealErrorProp = {
+  /**
+   * Show `error` regardless of whether the field has been blurred.
+   *
+   * A form sets this to `true` on submit and `false` when it begins a new
+   * attempt. Omit it and the field gates on blur (§8.10).
+   */
+  readonly revealError?: boolean;
+};
 
 type FieldShellProps = {
   readonly id: string;
@@ -49,6 +129,16 @@ type FieldShellProps = {
   readonly required?: boolean;
   readonly children: ReactNode;
   readonly className?: string;
+  /**
+   * Required, not optional.
+   *
+   * The shell is the only element every field type has in common, and React's
+   * `onBlur` bubbles, so one handler here catches a blur from any control
+   * inside — including the composite ones, where the "field" is four buttons
+   * and an input. Making it required means the blur gate cannot be quietly
+   * skipped by the next field type someone adds; the compiler asks for it.
+   */
+  readonly onFieldBlur: () => void;
 };
 
 /**
@@ -68,12 +158,20 @@ function FieldShell({
   required = false,
   children,
   className,
+  onFieldBlur,
 }: FieldShellProps): ReactNode {
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
 
   return (
-    <div className={cn('nos-field', error !== undefined && 'nos-field--invalid', className)}>
+    <div
+      className={cn('nos-field', error !== undefined && 'nos-field--invalid', className)}
+      // Blur bubbles in React, so this catches the control regardless of how
+      // many elements the field is made of. No `onFocus` counterpart: a field
+      // that has been corrected should not re-hide its message mid-edit, or the
+      // error flickers on every focus change.
+      onBlur={onFieldBlur}
+    >
       <label htmlFor={id} className={cn('nos-field__label', labelHidden && 'nos-visually-hidden')}>
         {label}
         {required && (
@@ -106,11 +204,22 @@ function FieldShell({
   );
 }
 
-/** The aria wiring every control repeats. */
-function describedBy(id: string, hint?: string, error?: string): string | undefined {
-  const ids = [hint !== undefined && error === undefined ? `${id}-hint` : null, error !== undefined ? `${id}-error` : null].filter(
-    (value): value is string => value !== null,
-  );
+/**
+ * The aria wiring every control repeats.
+ *
+ * `extra` appends ids the field does not own — in practice a form-level error
+ * banner. It is a parameter rather than something the call site assembles
+ * because `aria-describedby` is a single space-separated attribute: a caller
+ * that sets it directly through the props spread silently *replaces* the hint
+ * and error references instead of adding to them, which is a regression no
+ * sighted reviewer can see.
+ */
+function describedBy(id: string, hint?: string, error?: string, extra?: string): string | undefined {
+  const ids = [
+    hint !== undefined && error === undefined ? `${id}-hint` : null,
+    error !== undefined ? `${id}-error` : null,
+    extra === undefined || extra === '' ? null : extra,
+  ].filter((value): value is string => value !== null);
   return ids.length > 0 ? ids.join(' ') : undefined;
 }
 
@@ -124,27 +233,57 @@ export type TextFieldProps = {
   readonly hint?: string;
   readonly error?: string;
   readonly iconStart?: IconName;
+  /**
+   * A control that sits inside the input, at the trailing edge.
+   *
+   * A password reveal toggle, in practice. It goes here rather than beside the
+   * field because a button outside the input is a button that does not move
+   * with the input at 200% zoom (§8.13) and reads, to a screen reader, as an
+   * unrelated control that happens to follow a password box.
+   *
+   * It reuses `nos-input-wrap__clear` — the library's existing trailing-control
+   * position, which already has the `:has()` rule that stops a long value
+   * running underneath it. The class name predates this second use of the slot.
+   */
+  readonly trailingAction?: ReactNode;
   readonly className?: string;
-} & Omit<InputHTMLAttributes<HTMLInputElement>, 'className'>;
+  /**
+   * Ids of elements outside this field that also describe the control.
+   *
+   * The case this exists for is a form-level error banner: a screen-reader user
+   * who tabs back into the field after the announcement has passed should hear
+   * why the form refused them. Appended to the field's own hint and error
+   * references rather than replacing them — see {@link describedBy}.
+   */
+  readonly extraDescribedBy?: string;
+  /** Forwarded to the input, so a form can move focus to its first invalid field (§8.13). */
+  readonly ref?: Ref<HTMLInputElement>;
+} & RevealErrorProp &
+  Omit<InputHTMLAttributes<HTMLInputElement>, 'className'>;
 
 export function TextField({
   label,
   labelHidden,
+  error: providedError,
+  revealError,
   hint,
-  error,
   iconStart,
+  trailingAction,
   className,
+  extraDescribedBy,
   id: providedId,
   required,
   ...rest
 }: TextFieldProps): ReactNode {
   const generatedId = useId();
   const id = providedId ?? generatedId;
+  const { error, onFieldBlur } = useTouchedError(providedError, revealError);
 
   return (
     <FieldShell
       id={id}
       label={label}
+      onFieldBlur={onFieldBlur}
       {...(labelHidden === undefined ? {} : { labelHidden })}
       {...(hint === undefined ? {} : { hint })}
       {...(error === undefined ? {} : { error })}
@@ -159,10 +298,13 @@ export function TextField({
           id={id}
           className={cn('nos-input', iconStart !== undefined && 'nos-input--with-icon')}
           aria-invalid={error !== undefined || undefined}
-          aria-describedby={describedBy(id, hint, error)}
+          aria-describedby={describedBy(id, hint, error, extraDescribedBy)}
           required={required}
           {...rest}
         />
+        {trailingAction !== undefined && (
+          <span className="nos-input-wrap__clear">{trailingAction}</span>
+        )}
       </div>
     </FieldShell>
   );
@@ -186,7 +328,7 @@ export type NumberFieldProps = {
   readonly labelHidden?: boolean;
   readonly disabled?: boolean;
   readonly className?: string;
-};
+} & RevealErrorProp;
 
 /**
  * A numeric input with steppers.
@@ -205,17 +347,20 @@ export function NumberField({
   max,
   unit,
   hint,
-  error,
+  error: providedError,
+  revealError,
   labelHidden,
   disabled = false,
   className,
 }: NumberFieldProps): ReactNode {
   const id = useId();
+  const { error, onFieldBlur } = useTouchedError(providedError, revealError);
 
   return (
     <FieldShell
       id={id}
       label={label}
+      onFieldBlur={onFieldBlur}
       {...(labelHidden === undefined ? {} : { labelHidden })}
       {...(hint === undefined ? {} : { hint })}
       {...(error === undefined ? {} : { error })}
@@ -397,7 +542,7 @@ export type QuantityFieldProps = {
   readonly labelHidden?: boolean;
   readonly disabled?: boolean;
   readonly className?: string;
-};
+} & RevealErrorProp;
 
 export function QuantityField({
   label,
@@ -411,18 +556,21 @@ export function QuantityField({
   max,
   lastValue,
   hint,
-  error,
+  error: providedError,
+  revealError,
   labelHidden,
   disabled = false,
   className,
 }: QuantityFieldProps): ReactNode {
   const id = useId();
   const canChooseUnit = units !== undefined && units.length > 1 && onUnitChange !== undefined;
+  const { error, onFieldBlur } = useTouchedError(providedError, revealError);
 
   return (
     <FieldShell
       id={id}
       label={label}
+      onFieldBlur={onFieldBlur}
       {...(labelHidden === undefined ? {} : { labelHidden })}
       {...(hint === undefined ? {} : { hint })}
       {...(error === undefined ? {} : { error })}
@@ -600,12 +748,14 @@ export type TextAreaFieldProps = {
   /** Render in the long-form serif (§8.3) — journal entries and reviews. */
   readonly serif?: boolean;
   readonly className?: string;
-} & Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'className'>;
+} & RevealErrorProp &
+  Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'className'>;
 
 export function TextAreaField({
   label,
   hint,
-  error,
+  error: providedError,
+  revealError,
   labelHidden,
   serif = false,
   className,
@@ -616,11 +766,13 @@ export function TextAreaField({
 }: TextAreaFieldProps): ReactNode {
   const generatedId = useId();
   const id = providedId ?? generatedId;
+  const { error, onFieldBlur } = useTouchedError(providedError, revealError);
 
   return (
     <FieldShell
       id={id}
       label={label}
+      onFieldBlur={onFieldBlur}
       {...(labelHidden === undefined ? {} : { labelHidden })}
       {...(hint === undefined ? {} : { hint })}
       {...(error === undefined ? {} : { error })}
@@ -773,7 +925,8 @@ export function DateField({
   min,
   max,
   hint,
-  error,
+  error: providedError,
+  revealError,
   className,
   ...rest
 }: {
@@ -786,13 +939,16 @@ export function DateField({
   readonly hint?: string;
   readonly error?: string;
   readonly className?: string;
-} & Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'className' | 'type'>): ReactNode {
+} & RevealErrorProp &
+  Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'className' | 'type'>): ReactNode {
   const id = useId();
+  const { error, onFieldBlur } = useTouchedError(providedError, revealError);
 
   return (
     <FieldShell
       id={id}
       label={label}
+      onFieldBlur={onFieldBlur}
       {...(hint === undefined ? {} : { hint })}
       {...(error === undefined ? {} : { error })}
       {...(className === undefined ? {} : { className })}
@@ -949,7 +1105,7 @@ export type SelectFieldProps = {
   readonly disabled?: boolean;
   readonly required?: boolean;
   readonly className?: string;
-};
+} & RevealErrorProp;
 
 /**
  * A select.
@@ -973,7 +1129,8 @@ export function SelectField({
   placeholder,
   lastValue,
   hint,
-  error,
+  error: providedError,
+  revealError,
   labelHidden,
   disabled = false,
   required,
@@ -981,11 +1138,13 @@ export function SelectField({
 }: SelectFieldProps): ReactNode {
   const id = useId();
   const lastOption = options.find((option) => option.value === lastValue);
+  const { error, onFieldBlur } = useTouchedError(providedError, revealError);
 
   return (
     <FieldShell
       id={id}
       label={label}
+      onFieldBlur={onFieldBlur}
       {...(labelHidden === undefined ? {} : { labelHidden })}
       {...(hint === undefined ? {} : { hint })}
       {...(error === undefined ? {} : { error })}
@@ -1059,7 +1218,7 @@ export type ComboboxFieldProps = {
   readonly labelHidden?: boolean;
   readonly disabled?: boolean;
   readonly className?: string;
-};
+} & RevealErrorProp;
 
 /**
  * A text input that filters a list.
@@ -1090,13 +1249,15 @@ export function ComboboxField({
   placeholder,
   lastValue,
   hint,
-  error,
+  error: providedError,
+  revealError,
   labelHidden,
   disabled = false,
   className,
 }: ComboboxFieldProps): ReactNode {
   const id = useId();
   const listId = `${id}-list`;
+  const { error, onFieldBlur } = useTouchedError(providedError, revealError);
 
   const labelFor = (candidate: string): string =>
     options.find((option) => option.value === candidate)?.label ?? candidate;
@@ -1161,6 +1322,7 @@ export function ComboboxField({
     <FieldShell
       id={id}
       label={label}
+      onFieldBlur={onFieldBlur}
       {...(labelHidden === undefined ? {} : { labelHidden })}
       {...(hint === undefined ? {} : { hint })}
       {...(error === undefined ? {} : { error })}
@@ -1296,7 +1458,8 @@ export function TimeField({
   onValueChange,
   lastValue,
   hint,
-  error,
+  error: providedError,
+  revealError,
   labelHidden,
   disabled = false,
   className,
@@ -1312,13 +1475,15 @@ export function TimeField({
   readonly labelHidden?: boolean;
   readonly disabled?: boolean;
   readonly className?: string;
-}): ReactNode {
+} & RevealErrorProp): ReactNode {
   const id = useId();
+  const { error, onFieldBlur } = useTouchedError(providedError, revealError);
 
   return (
     <FieldShell
       id={id}
       label={label}
+      onFieldBlur={onFieldBlur}
       {...(labelHidden === undefined ? {} : { labelHidden })}
       {...(hint === undefined ? {} : { hint })}
       {...(error === undefined ? {} : { error })}
@@ -1365,7 +1530,7 @@ export type TagFieldProps = {
   readonly labelHidden?: boolean;
   readonly disabled?: boolean;
   readonly className?: string;
-};
+} & RevealErrorProp;
 
 /**
  * A set of short free-text labels.
@@ -1391,13 +1556,15 @@ export function TagField({
   suggestions,
   placeholder,
   hint,
-  error,
+  error: providedError,
+  revealError,
   labelHidden,
   disabled = false,
   className,
 }: TagFieldProps): ReactNode {
   const id = useId();
   const [draft, setDraft] = useState('');
+  const { error, onFieldBlur } = useTouchedError(providedError, revealError);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const add = (raw: string): void => {
@@ -1425,6 +1592,7 @@ export function TagField({
     <FieldShell
       id={id}
       label={label}
+      onFieldBlur={onFieldBlur}
       {...(labelHidden === undefined ? {} : { labelHidden })}
       {...(hint === undefined ? {} : { hint })}
       {...(error === undefined ? {} : { error })}

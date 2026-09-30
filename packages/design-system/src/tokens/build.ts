@@ -206,6 +206,40 @@ if (danglingReferences.length > 0) {
   );
 }
 
+/*
+ * A token may not resolve to itself.
+ *
+ * This check exists because the absence of it shipped. Tier 1 declared
+ * `color.data.1` and tier 2 declared `color.data-1`; the flattener turns both
+ * into `--color-data-1`, both were emitted into `:root`, and the tier-2 one won
+ * — reading `var(--color-data-1)`. A custom property that references itself is
+ * a cycle, which CSS treats as invalid at computed-value time, so **every chart
+ * series in the dark theme rendered with no colour at all**.
+ *
+ * Nothing caught it. The dangling-reference check above passed, because the
+ * name it pointed at genuinely existed — it was simply the same name. The
+ * stylesheet audit passed for the same reason. And no test asserts what colour
+ * a chart line is, because that is exactly the kind of thing you verify by
+ * looking, and looking is what nobody had done in dark mode.
+ *
+ * A collision between two tiers is the only way to produce this, so checking
+ * self-reference is sufficient and cheap.
+ */
+const selfReferential = Object.values(resolved)
+  .flat()
+  .filter((v) => v.value === `var(${v.name})`);
+
+if (selfReferential.length > 0) {
+  const detail = selfReferential.map((v) => `  • ${v.name}`).join('\n');
+  throw new Error(
+    `${String(selfReferential.length)} token(s) resolve to themselves:\n${detail}\n\n` +
+      'Two tiers declared names that flatten to the same variable, so one overwrote the\n' +
+      'other with a reference to itself. A self-referential custom property is a cycle and\n' +
+      'is invalid at computed-value time — the element renders with no value, silently.\n' +
+      'Rename one of the colliding groups.',
+  );
+}
+
 /* ------------------------------------------------------------------ *
  * Emit CSS                                                            *
  * ------------------------------------------------------------------ */
@@ -222,7 +256,24 @@ blocks.push(
     variables: resolved.light,
   },
   {
-    selector: ':root',
+    /*
+     * Both selectors, and the attribute one is load-bearing.
+     *
+     * This was `:root` alone, which made `[data-density='comfortable']` a
+     * selector that did not exist — only the compact scale had an attribute
+     * form. Anything that tried to pin comfortable density on a subtree
+     * therefore declared nothing, and the compact values on `<html>` inherited
+     * straight through it.
+     *
+     * That is not hypothetical. The gym session logger pins comfortable
+     * (`SessionLoggerScreen.tsx`) specifically to hold controls at 44px,
+     * because compact drops `--layout-control-height` to 40px and §8.13 calls
+     * 44px non-negotiable for gym use. The pin was inert, so under compact the
+     * screen shipped exactly the violation its own comment said it prevented.
+     *
+     * A scale that can be set globally but not locally is half a feature.
+     */
+    selector: ":root, [data-density='comfortable']",
     comment: 'TIER 2 — density: comfortable (default, §8.4)',
     variables: resolved.comfortable,
   },
@@ -319,7 +370,95 @@ mkdirSync(OUT_DIR, { recursive: true });
 writeFileSync(join(OUT_DIR, 'tokens.css'), renderCss(), 'utf8');
 writeFileSync(join(OUT_DIR, 'tokens.ts'), renderTs(), 'utf8');
 
+auditStylesheets();
+
 const total = declared.size;
 process.stdout.write(
   `✓ design tokens — ${String(total)} variables across 3 tiers → src/tokens/generated/\n`,
 );
+
+/* ------------------------------------------------------------------ *
+ * Stylesheet audit                                                    *
+ * ------------------------------------------------------------------ */
+
+/**
+ * Fail the build on a `var(--name)` in a stylesheet that no token declares.
+ *
+ * The reference validation above only ever saw JSON → JSON. That covered the
+ * tokens referring to each other and left the far larger surface — the ~270
+ * `var()` calls in the stylesheets that actually consume them — unchecked. Five
+ * dangling references survived in that blind spot, and the symptoms are exactly
+ * what the header warns about: `.nos-protocol__dot--unknown` resolved its
+ * background to nothing and rendered invisible, and the sign-in shell's
+ * background referenced `--color-bg-base`, a token that has never existed in
+ * any tier, so the auth page had no background at all.
+ *
+ * Neither looked like a bug. They looked like a design choice.
+ *
+ * A locally-scoped custom property is legitimate — `shell.css` defines
+ * `--hairline` on a selector and consumes it three rules later — so anything
+ * the file declares itself counts as declared. What cannot be legitimate is a
+ * name that appears in no token and in no stylesheet.
+ */
+function auditStylesheets(): void {
+  const files = ['base.css', 'components.css'];
+  const sources = files.map((file) => ({
+    file,
+    css: readFileSync(join(HERE, '..', 'styles', file), 'utf8'),
+  }));
+
+  /* `var(--name` — the opening is enough; the fallback and close do not matter. */
+  const USAGE = /var\(\s*(--[a-zA-Z0-9_-]+)/g;
+  /* `--name:` at the start of a declaration, i.e. a local definition. */
+  const DEFINITION = /(?:^|[;{]\s*)(--[a-zA-Z0-9_-]+)\s*:/g;
+
+  /*
+   * Definitions are pooled across the package, not scoped per file.
+   *
+   * `base.css` owns the motion layer — it maps `--duration-*` onto
+   * `--motion-duration-*` so that reduced motion is implemented once (§8.6) —
+   * and `components.css` is its main consumer. Checking each file in isolation
+   * would report that indirection as broken, which would make the audit
+   * something to silence rather than something to trust.
+   */
+  const locals = new Set<string>();
+  for (const { css } of sources) {
+    for (const [, name = ''] of css.matchAll(DEFINITION)) locals.add(name);
+  }
+
+  /**
+   * Variables supplied at runtime by something outside this package.
+   *
+   * Each is set by a real owner, just not by the token build, so the audit
+   * cannot see the definition. Listing them explicitly keeps the check strict:
+   * a typo in one of these names still fails, because the typo will not match.
+   */
+  const EXTERNAL = new Set<string>([
+    /* Radix Toast writes this during a swipe gesture. */
+    '--radix-toast-swipe-move-x',
+    /* The app shell owns its own geometry; `shell.css` declares this one. */
+    '--app-bottom-nav-height',
+    /* Set per element by the caller, from `seriesColorVar()`. */
+    '--life-span-colour',
+  ]);
+
+  const unknown: string[] = [];
+
+  for (const { file, css } of sources) {
+    const seen = new Set<string>();
+    for (const [, name = ''] of css.matchAll(USAGE)) {
+      if (declared.has(name) || locals.has(name) || EXTERNAL.has(name) || seen.has(name)) continue;
+      seen.add(name);
+      unknown.push(`${file}: var(${name})`);
+    }
+  }
+
+  if (unknown.length === 0) return;
+
+  const detail = unknown.map((line) => `  • ${line}`).join('\n');
+  throw new Error(
+    `${String(unknown.length)} stylesheet reference(s) point at variables that do not exist:\n${detail}\n\n` +
+      'An undefined custom property makes the whole declaration invalid at computed-value\n' +
+      'time, so the element renders transparent, unstyled, or inherits — silently.',
+  );
+}
