@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ekayu — SDE Interview Prep</title>
+<style>
+  :root {
+    --bg:        oklch(16.8% 0.017 255);
+    --sunken:    oklch(13.5% 0.016 255);
+    --raised:    oklch(20.4% 0.018 255);
+    --overlay:   oklch(24.0% 0.019 255);
+    --line:      oklch(30.0% 0.018 255);
+    --line-soft: oklch(24.5% 0.017 255);
+    --ink:       oklch(96.5% 0.004 255);
+    --ink-2:     oklch(78.0% 0.010 255);
+    --ink-3:     oklch(62.0% 0.013 255);
+    --accent:    oklch(70.4% 0.147 265);
+    --accent-dim:oklch(39.2% 0.152 265);
+    --good:      oklch(74.2% 0.132 152);
+    --warn:      oklch(82.1% 0.126 76);
+    --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --r: 10px;
+  }
+  [data-theme='light'] {
+    --bg: oklch(98.2% 0.004 255); --sunken: oklch(95.5% 0.005 255);
+    --raised: oklch(100% 0 0); --overlay: oklch(100% 0 0);
+    --line: oklch(86% 0.008 255); --line-soft: oklch(92% 0.006 255);
+    --ink: oklch(20% 0.015 255); --ink-2: oklch(42% 0.013 255); --ink-3: oklch(55% 0.012 255);
+    --accent: oklch(54.8% 0.210 265); --accent-dim: oklch(80.1% 0.098 265);
+    --good: oklch(56.8% 0.145 152); --warn: oklch(65.7% 0.136 76);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 400 15px/1.65 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); }
+
+  .layout { display: grid; grid-template-columns: 1fr; min-height: 100dvh; }
+  @media (min-width: 62rem) { .layout { grid-template-columns: 17rem 1fr; } }
+
+  /* ---------- sidebar ---------- */
+  nav.side {
+    background: var(--sunken); border-inline-end: 1px solid var(--line-soft);
+    padding: 1.25rem 1rem 3rem;
+  }
+  @media (min-width: 62rem) {
+    nav.side { position: sticky; top: 0; height: 100dvh; overflow-y: auto; }
+  }
+  .brand { font-weight: 650; letter-spacing: -0.01em; font-size: 1.05rem; margin: 0 0 .15rem; }
+  .brand span { color: var(--accent); }
+  .tagline { color: var(--ink-3); font-size: .8rem; margin: 0 0 1.1rem; }
+  nav.side ol { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+  nav.side a {
+    display: flex; gap: .6rem; align-items: baseline;
+    padding: .45rem .55rem; border-radius: 7px;
+    color: var(--ink-2); text-decoration: none; font-size: .875rem;
+  }
+  nav.side a:hover { background: var(--raised); color: var(--ink); }
+  nav.side a.on { background: var(--accent-dim); color: var(--ink); }
+  nav.side a::before {
+    counter-increment: s; content: counter(s);
+    font: 500 .7rem/1 var(--mono); color: var(--ink-3); min-width: 1.1rem;
+  }
+  .sideprog { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line-soft); }
+  .bar { height: 5px; background: var(--raised); border-radius: 99px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0; background: var(--good); transition: width .2s; }
+  .sideprog p { font-size: .75rem; color: var(--ink-3); margin: .5rem 0 0; }
+
+  /* ---------- main ---------- */
+  main { padding: 1.75rem 1.25rem 6rem; max-width: 56rem; }
+  @media (min-width: 48rem) { main { padding: 2.5rem 2.5rem 6rem; } }
+
+  .toolbar { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: 2rem; }
+  .toolbar input {
+    flex: 1 1 14rem; min-width: 0;
+    background: var(--sunken); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 8px;
+    padding: .6rem .75rem; font: inherit; font-size: .9rem;
+  }
+  .toolbar input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .btn {
+    background: var(--raised); color: var(--ink-2); border: 1px solid var(--line);
+    border-radius: 8px; padding: .6rem .8rem; font: inherit; font-size: .82rem;
+    cursor: pointer; white-space: nowrap;
+  }
+  .btn:hover { color: var(--ink); border-color: var(--ink-3); }
+
+  h1 { font-size: 1.9rem; letter-spacing: -0.025em; margin: 0 0 .4rem; }
+  .lede { color: var(--ink-2); font-size: 1.02rem; margin: 0 0 2rem; max-width: 46rem; }
+
+  section { margin: 0 0 3rem; scroll-margin-top: 1rem; }
+  section > h2 {
+    font-size: 1.15rem; letter-spacing: -0.015em; margin: 0 0 .3rem;
+    padding-bottom: .5rem; border-bottom: 1px solid var(--line-soft);
+  }
+  section > .note { color: var(--ink-3); font-size: .875rem; margin: .5rem 0 1.25rem; }
+
+  details.q {
+    background: var(--raised); border: 1px solid var(--line-soft);
+    border-radius: var(--r); margin-bottom: .6rem; overflow: hidden;
+  }
+  details.q[open] { border-color: var(--line); }
+  details.q > summary {
+    cursor: pointer; padding: .8rem .9rem; list-style: none;
+    display: flex; gap: .65rem; align-items: flex-start;
+    font-weight: 500; font-size: .94rem;
+  }
+  details.q > summary::-webkit-details-marker { display: none; }
+  details.q > summary:hover { background: var(--overlay); }
+  details.q > summary::after {
+    content: '+'; margin-inline-start: auto; color: var(--ink-3);
+    font: 400 1.1rem/1 var(--mono); flex: none;
+  }
+  details.q[open] > summary::after { content: '\2212'; }
+  .body { padding: 0 .9rem 1rem; border-top: 1px solid var(--line-soft); }
+  .body > *:first-child { margin-top: .9rem; }
+  .body p { margin: .7rem 0; color: var(--ink-2); }
+  .body strong { color: var(--ink); font-weight: 600; }
+  .body ul { margin: .7rem 0; padding-inline-start: 1.1rem; color: var(--ink-2); }
+  .body li { margin: .3rem 0; }
+  .body code {
+    font: 400 .85em/1.4 var(--mono); background: var(--sunken);
+    padding: .12em .38em; border-radius: 4px; color: var(--ink);
+  }
+  .body pre {
+    background: var(--sunken); border: 1px solid var(--line-soft);
+    border-radius: 8px; padding: .8rem .9rem; overflow-x: auto;
+    font: 400 .82rem/1.55 var(--mono); color: var(--ink-2);
+  }
+  .body pre code { background: none; padding: 0; }
+
+  .tag {
+    display: inline-block; font: 500 .68rem/1 var(--mono);
+    padding: .3em .5em; border-radius: 5px; letter-spacing: .02em;
+    border: 1px solid var(--line); color: var(--ink-3); flex: none;
+    text-transform: uppercase;
+  }
+  .tag.core { color: var(--accent); border-color: var(--accent-dim); }
+  .tag.deep { color: var(--warn); border-color: color-mix(in oklch, var(--warn) 40%, transparent); }
+
+  .push {
+    border-inline-start: 2px solid var(--accent-dim);
+    padding: .1rem 0 .1rem .8rem; margin: .9rem 0;
+  }
+  .push b { color: var(--accent); font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; display: block; margin-bottom: .2rem; }
+  .push p { margin: .25rem 0; font-size: .92rem; }
+
+  .warnbox {
+    background: color-mix(in oklch, var(--warn) 9%, transparent);
+    border: 1px solid color-mix(in oklch, var(--warn) 28%, transparent);
+    border-radius: 8px; padding: .7rem .85rem; margin: .9rem 0;
+  }
+  .warnbox b { color: var(--warn); }
+  .warnbox p { margin: .25rem 0; font-size: .9rem; }
+
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .6rem; margin: 0 0 2rem; }
+  .fact { background: var(--raised); border: 1px solid var(--line-soft); border-radius: 8px; padding: .7rem .8rem; }
+  .fact b { display: block; font: 600 1.25rem/1.2 var(--sans); letter-spacing: -0.02em; }
+  .fact span { font-size: .75rem; color: var(--ink-3); }
+
+  .done summary { opacity: .55; }
+  .mark { margin-inline-start: auto; }
+  .chk { display: flex; align-items: center; gap: .4rem; font-size: .78rem; color: var(--ink-3); padding: .55rem .9rem; border-top: 1px solid var(--line-soft); }
+  .chk input { accent-color: var(--good); }
+
+  .hidden { display: none !important; }
+  footer { color: var(--ink-3); font-size: .82rem; border-top: 1px solid var(--line-soft); padding-top: 1.25rem; }
+
+  @media print {
+    nav.side, .toolbar, .chk { display: none; }
+    details.q { break-inside: avoid; border-color: #ccc; }
+    details.q > summary::after { content: ''; }
+    body { background: #fff; color: #000; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="side">
+  <p class="brand">Ekayu <span>/</span> prep</p>
+  <p class="tagline">SDE interview questions on this project</p>
+  <ol id="nav"></ol>
+  <div class="sideprog">
+    <div class="bar"><i id="barfill"></i></div>
+    <p><span id="donecount">0</span> of <span id="totalcount">0</span> marked practised</p>
+  </div>
+</nav>
+
+<main>
+  <h1>Interview prep — Ekayu</h1>
+  <p class="lede">
+    Every question an SDE interviewer is likely to ask about this project, with an answer you can
+    say out loud in 30–90 seconds, and the follow-up they will probably ask next.
+    Answers are written from the actual codebase, not from a template.
+  </p>
+
+  <div class="facts">
+    <div class="fact"><b>7</b><span>packages</span></div>
+    <div class="fact"><b>115</b><span>routes</span></div>
+    <div class="fact"><b>103</b><span>tables</span></div>
+    <div class="fact"><b>19</b><span>migrations</span></div>
+    <div class="fact"><b>~84k</b><span>lines TS</span></div>
+    <div class="fact"><b>308</b><span>tests</span></div>
+  </div>
+
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="Search questions…  (press /)" aria-label="Search questions" />
+    <button class="btn" id="expand">Expand all</button>
+    <button class="btn" id="collapse">Collapse all</button>
+    <button class="btn" id="theme">Light</button>
+    <button class="btn" id="reset">Reset progress</button>
+  </div>
+
+  <div id="content"></div>
+
+  <footer>
+    <p>
+      Generated from the Ekayu codebase. Numbers are from the repository, not estimates.
+      Nothing here contains personal health data — keep it that way if you extend it.
+    </p>
+  </footer>
+</main>
+</div>
+
+<script type="application/json" id="data">
+{
+  "sections": [
+    {
+      "id": "pitch",
+      "title": "Describing the project",
+      "note": "You will be asked this first, every single time. Rehearse it until it is boring.",
+      "questions": [
+        {
+          "q": "Tell me about this project.",
+          "tag": "core",
+          "a": "<p><strong>The 30-second version.</strong> Ekayu is a private web app that replaces a dozen health and life tracking apps with one record. It covers workouts, meals, sleep, lab results, medication, mood and journalling, money and work. Everything is logged through a nightly check-in that takes about a minute, and you can export a summary to take to a doctor.</p><p>I built it solo, end to end — database, API, frontend, deployment. It is about 84,000 lines of TypeScript across a 7-package monorepo, with 115 routes and 103 database tables.</p><p><strong>The reason it exists.</strong> Health data is scattered across apps that shut down and export nothing. So nobody can answer a simple question like <em>&ldquo;did my sleep get worse after that medication change?&rdquo;</em> The data exists, it is just never in one place.</p>",
+          "push": "Why build it yourself instead of using an existing app?|Because no existing app crosses domains. Sleep apps do not know about medication; fitness apps do not know about lab results. The whole value is in the joins — and you only get those if one system owns all of it."
+        },
+        {
+          "q": "What was the hardest part?",
+          "tag": "core",
+          "a": "<p>Two answers, depending on what they want.</p><p><strong>Hardest bug:</strong> a production outage where every page hung for five minutes. See the dedicated section — that is the best story in the project.</p><p><strong>Hardest design decision:</strong> making the data model append-only. It is easy to say &ldquo;never overwrite&rdquo; and very annoying to actually build, because every &lsquo;edit&rsquo; in the UI has to become an insert that supersedes a previous row, and every read has to know which version is current. But it is the thing that makes a multi-year record worth keeping.</p>"
+        },
+        {
+          "q": "What would you do differently?",
+          "tag": "core",
+          "a": "<p>Be honest here — interviewers can tell when you are not.</p><ul><li><strong>I scoped too wide too early.</strong> 16 domains before validating that I would use it daily. The right order was one domain, use it for a month, then expand. Several modules are built and hold almost no data.</li><li><strong>I let the spec drift from the code.</strong> The design system document said a redesign should be &ldquo;just a token change&rdquo; — but 125 places referenced the wrong token tier, so it was not true. I only found that when I audited it. The lesson: a rule nothing enforces is a rule that is already broken.</li><li><strong>I would add the timeout wrapper on day one.</strong> I added read budgets only after the outage, and only to the one page that broke.</li></ul>"
+        }
+      ]
+    },
+
+    {
+      "id": "arch",
+      "title": "Architecture",
+      "note": "Expect &ldquo;why is it structured that way?&rdquo; rather than &ldquo;what is the structure?&rdquo;",
+      "questions": [
+        {
+          "q": "Walk me through the architecture.",
+          "tag": "core",
+          "a": "<p>A pnpm workspace with Turborepo, seven packages, and one strict rule: <strong>dependencies only point downward.</strong></p><pre><code>app  →  api / ai  →  db  →  core  →  shared</code></pre><ul><li><code>shared</code> — universal helpers, no domain knowledge</li><li><code>core</code> — the domain model: what an observation is, unit conversion, date maths. <strong>No framework imports at all.</strong> Pure TypeScript.</li><li><code>db</code> — schema and repositories (Drizzle + postgres.js)</li><li><code>api</code> — request/response contracts (Zod), middleware</li><li><code>app</code> — Next.js, the only layer that knows about React</li></ul><p><strong>The rule is enforced by a lint rule, not a convention.</strong> <code>eslint-plugin-boundaries</code> fails the build if <code>core</code> tries to import React or <code>db</code> tries to import from <code>app</code>.</p>",
+          "push": "Why does that matter?|Because the domain logic is the part worth keeping in ten years, and frameworks do not last ten years. Keeping <code>core</code> framework-free means unit conversion and date handling are testable with no database and no renderer — and portable if Next.js is gone."
+        },
+        {
+          "q": "Why a monorepo? Isn't that overkill for a solo project?",
+          "tag": "",
+          "a": "<p>Fair challenge, and the honest answer is that the package split is doing <em>architectural</em> work rather than <em>deployment</em> work. There is one deployable app.</p><p>The value is that package boundaries are the only boundaries a linter can enforce. In a single app I could write <code>import { db }</code> inside a React component and nothing would stop me. Across packages, that is a build failure.</p><p>The cost is real — more config, slower cold builds, and you have to think about which package new code belongs in. For a team shipping one product I would still do it. For a weekend project I would not.</p>"
+        },
+        {
+          "q": "Why Next.js App Router and Server Components?",
+          "tag": "",
+          "a": "<p>Because most of this app is <strong>reading and displaying a record</strong>, not interacting with it. A Server Component queries Postgres directly and sends HTML — no client fetch, no loading spinner, no JSON serialisation, and none of that query code ships to the browser.</p><p>The interactive parts — the logger, the capture sheet, the command palette — are Client Components, pushed as far down the tree as possible.</p>",
+          "push": "What's the downside?|The boundary is easy to get wrong, and the error messages when you cross it are poor. Also every server render costs a database round trip, so you are much more sensitive to database latency — which is exactly how I ended up with a 300-second hang."
+        }
+      ]
+    },
+
+    {
+      "id": "data",
+      "title": "Data model",
+      "note": "The strongest part of the project. Know it cold.",
+      "questions": [
+        {
+          "q": "Explain the append-only data model.",
+          "tag": "core",
+          "a": "<p>The core table is <code>observation</code> — one measured fact: a metric key, a value, when it was observed, and where it came from.</p><p><strong>There is no UPDATE and no DELETE.</strong> Correcting a value inserts a <em>new</em> observation and marks the old one as superseded by it. Both rows survive forever.</p><p>So you can ask two different questions:</p><ul><li><em>What is my weight on 3 March?</em> → the current answer</li><li><em>What did the system believe my weight was on 3 March, as of 10 March?</em> → the answer before the correction</li></ul><p>That second question is the whole point. If a value from 2027 can be silently edited in 2031, no number in the system can be trusted, and a long record is worthless.</p><p><strong>It is enforced in the database</strong>, not just in code — a <code>BEFORE UPDATE OR DELETE</code> trigger rejects the write. The type system has no setter either, so the code that trigger would reject is not writable in the first place.</p>",
+          "push": "Doesn't the table grow forever?|Yes, and that is acceptable — it is a single-user system, so the write rate is bounded by one human. High-frequency device data goes to a separate time-series table with different rules. If it became a problem the answer is partitioning by date, not deletion."
+        },
+        {
+          "q": "Why are numeric values stored as strings?",
+          "tag": "deep",
+          "a": "<p>Because floats are wrong for this data. A medication dose of <code>2.5 mg</code> or a lab value of <code>0.1</code> must round-trip exactly, and IEEE-754 does not guarantee that.</p><p>The value is a <strong>decimal string</strong> the whole way — request body, domain type, Postgres <code>numeric</code> column. A <code>number</code> anywhere on that path reintroduces the bug, so the type simply is not a number.</p>",
+          "push": "Why not use a decimal library?|For arithmetic I would. But most of this path is store-and-display, not compute — and a string is the one representation that cannot silently lose precision while crossing JSON."
+        },
+        {
+          "q": "What is provenance and why is it mandatory?",
+          "tag": "deep",
+          "a": "<p>Every observation records <em>where it came from</em>, and the field is not optional. Five kinds, in roughly descending trust:</p><pre><code>manual → device_import → derivation\n       → document_extraction → model_inference</code></pre><p>This matters because the app derives and infers values. <strong>A number a model guessed must never be indistinguishable from a number you measured</strong> — especially in a health context where you might show it to a doctor. Making the field mandatory means you cannot forget.</p>"
+        },
+        {
+          "q": "How do you handle deletion, then?",
+          "tag": "",
+          "a": "<p>Soft deletion — a <code>deletedAt</code> timestamp on the entities that support it, filtered out of reads. Combined with an undo toast in the UI rather than a confirm dialog.</p><p>That is deliberate: confirmation dialogs train people to click through them, whereas undo actually protects data. The row is still there either way.</p>"
+        }
+      ]
+    },
+
+    {
+      "id": "sync",
+      "title": "Offline and sync",
+      "note": "Distributed-systems questions hide here. This is where a strong candidate separates from an average one.",
+      "questions": [
+        {
+          "q": "How does offline support work?",
+          "tag": "core",
+          "a": "<p>Writes never go straight to the network. They go into an <strong>outbox queue in IndexedDB</strong>, and a drain loop sends them when it can.</p><ul><li>Each entry carries an <strong>idempotency key</strong>, so a retry cannot double-log a dose or a workout.</li><li>Failures back off exponentially, up to <strong>6 attempts</strong>.</li><li>A <code>4xx</code> that is not <code>409</code> or <code>429</code> is never retried — it will never succeed, so it is parked for manual retry rather than burning attempts.</li><li>The drain is also triggered on <code>visibilitychange</code>, because the common case is not &ldquo;offline&rdquo; — it is a backgrounded tab on a phone.</li></ul><p>Long-form text (journal entries) additionally autosaves to <code>localStorage</code>, specifically because a synchronous write completes before a <code>pagehide</code> handler returns and an IndexedDB transaction does not.</p>"
+        },
+        {
+          "q": "How do you order edits made on two devices that were both offline?",
+          "tag": "deep",
+          "a": "<p><strong>Hybrid logical clocks.</strong> Each observation carries an HLC stamp: a physical timestamp, a counter, and a node id derived from the device.</p><p>Wall clocks are useless here — two phones disagree, and one may be badly wrong. A pure logical clock orders events correctly but loses any relationship to real time, which matters when the data <em>is</em> timestamps.</p><p>An HLC gives you both: it never goes backwards, it produces a total order across devices, and it stays close to real time. On receiving a remote stamp you take the max of local and remote physical time and bump the counter on a tie.</p><p>The implementation also detects clock anomalies and reports skew rather than silently accepting a stamp from a device whose clock is a year off.</p>",
+          "push": "Why not last-write-wins on a server timestamp?|Because the server timestamp is when the write <em>arrived</em>, not when it happened. A set logged in a basement at 6am and synced at 9am would be ordered after something you logged at 8am. For a record whose whole purpose is chronology, that is data corruption."
+        },
+        {
+          "q": "What happens if the same request arrives twice?",
+          "tag": "",
+          "a": "<p>Nothing — that is what the idempotency key is for. The key is generated client-side when the entry is queued, not when it is sent, so a retry of the same queued action carries the same key and the server treats the second one as a duplicate.</p><p>This matters more than usual here because the log is append-only. A double-write is not something you can clean up with a <code>DELETE</code>.</p>"
+        }
+      ]
+    },
+
+    {
+      "id": "sec",
+      "title": "Security",
+      "note": "Good material — the decisions are unusual and well-reasoned, which makes for a memorable answer.",
+      "questions": [
+        {
+          "q": "You enabled row-level security with zero policies. Explain that.",
+          "tag": "core",
+          "a": "<p>It sounds like an omission and it is the opposite. <strong>RLS with no policy denies everything</strong> — that is the intended posture.</p><p>Supabase exposes every table over PostgREST to the public <code>anon</code> role. This app never uses that path: it connects as its own role and goes through the API layer. So the correct configuration is to make the PostgREST path <em>inert</em>. The anon key is a public key — it ships in the browser bundle and will leak by design. With RLS forced and no policies, an attacker holding it reaches a database that returns nothing.</p><p><strong>Authorization lives in the API layer</strong>, where it is testable, readable and version-controlled. Encoding domain rules as RLS policies would mean maintaining ~100 policy sets guarding a path the architecture forbids — each one a place to make a mistake. Zero policies is both stricter and less code.</p>",
+          "push": "How do you know it stays that way?|A test suite asserts it. Someone adding a table and forgetting RLS fails CI, and it runs against a real Postgres instance, not a mock."
+        },
+        {
+          "q": "How is CSRF handled, and why bother with SameSite=Lax cookies?",
+          "tag": "deep",
+          "a": "<p>Double-submit token plus an origin check. But the interesting part is the ordering: <strong>the origin check is the primary defence and the token is the backup</strong>, which is the reverse of how double-submit is usually taught.</p><p>Reason: the <code>Origin</code> header is attached by the browser and cannot be forged by page script. A double-submit token <em>can</em> be defeated by a subdomain that can write cookies. There are no subdomains today — and &ldquo;today&rdquo; is exactly the assumption nobody revisits.</p><p>As for why bother at all when cookies are <code>SameSite=Lax</code>:</p><ul><li>Lax still permits top-level GET navigation, so anything mutating on GET is unprotected. The real defence there is never mutating on GET.</li><li>Older Safari has documented SameSite bugs, and sessions last 30 days — so a stale browser stays signed in for a month.</li></ul>"
+        },
+        {
+          "q": "How do you stop sensitive data reaching logs?",
+          "tag": "",
+          "a": "<p>A <strong>custom ESLint rule</strong> that forbids <code>console.*</code> anywhere in the codebase. All logging goes through a structured logger that takes a component name and identifiers — never free-form content.</p><p>The reason is specific: a journal entry reaching a hosting provider's log aggregator would be a privacy breach that is effectively impossible to undo. A lint rule is the only mechanism that catches it at 2am when you are debugging and reach for <code>console.log</code>.</p><p>There is a related rule in the error handling: internal error messages are never rendered to the user. The user gets a written explanation plus a trace id; the detail stays server-side.</p>"
+        }
+      ]
+    },
+
+    {
+      "id": "outage",
+      "title": "The production outage",
+      "note": "Your single best story. Practise it as a narrative: symptom → hypothesis → evidence → fix.",
+      "questions": [
+        {
+          "q": "Tell me about a hard bug you debugged.",
+          "tag": "core",
+          "a": "<p><strong>Symptom.</strong> After deploying to production, every authenticated page showed a loading skeleton for five minutes and then died. No error, no log, nothing. Locally it was fine.</p><p><strong>What made it hard.</strong> It was four separate faults stacked on top of each other, and fixing any one of them still left it broken — so each fix looked like it had failed.</p><ol><li><strong>No TLS on the database connection.</strong> The driver defaults to none; the hosted pooler requires it. Every query threw.</li><li><strong>A stale pooler socket</strong> after the serverless function froze, which turned into a two-minute wait.</li><li><strong>Wrong region.</strong> Functions in Washington, database in Singapore — every query crossed the Pacific twice. Sign-in took 5.8s.</li><li><strong>The real one: the connection pool was set to 1.</strong></li></ol><p><strong>The root cause.</strong> With <code>max: 1</code>, a transaction holds the only connection. Every other query then queues <em>inside the client library</em> — it never reaches Postgres. So the database's <code>statement_timeout</code> can never fire, because from the database's point of view there is no statement. Nothing times out. It just waits.</p><p><strong>The evidence.</strong> I left a probe running to be sure. It hung for <strong>10,710,199 ms — nearly three hours</strong> — before dying of a connection reset. That number is what turned &ldquo;it feels slow&rdquo; into &ldquo;it is deadlocked.&rdquo;</p><p><strong>The fix.</strong> Raised the pool, moved the functions to the database's region (sign-in 5.8s → 2.0s), and added an 8-second read budget so a slow read degrades to a visible error instead of an invisible hang.</p>",
+          "push": "Why not just raise the pool to a huge number?|Because the pool is a resource limit, not a workaround. I sized it against the page's actual peak concurrency — the worst page issues three parallel reads, one of which fans out to five more and then two, so eight simultaneous, alongside a transaction. I set it above that with headroom. Raising it to 100 would just move the contention to the database."
+        },
+        {
+          "q": "What did you learn from it?",
+          "tag": "core",
+          "a": "<ul><li><strong>A system that cannot fail cannot tell you it failed.</strong> The page had no timeout, so the only feedback was the platform killing the function at 300 seconds. Every read now has a budget and logs which one was slow.</li><li><strong>Timeouts at one layer do not protect the layer above.</strong> I had a database statement timeout and assumed I was covered. The queue was in the client, above it.</li><li><strong>Measure before claiming.</strong> I told the operator &ldquo;it should render now&rdquo; twice without verifying, and both times it did not. Now I get a screenshot before I say it works.</li></ul>",
+          "push": "How would you catch this earlier next time?|Local development never reproduced it, because latency was near zero and nothing queued. The gap was that I had no load test with realistic latency. A test that runs the page against a deliberately slow connection would have caught it in minutes."
+        }
+      ]
+    },
+
+    {
+      "id": "fe",
+      "title": "Frontend and performance",
+      "note": "",
+      "questions": [
+        {
+          "q": "How do you keep pages fast when every render hits the database?",
+          "tag": "",
+          "a": "<ul><li><strong>Streaming with Suspense</strong> — the shell paints before the queries finish, so first paint is not gated on Postgres.</li><li><strong>Parallel reads</strong>, not sequential awaits.</li><li><strong>A per-read budget.</strong> Each read races an 8-second timer; on expiry it returns null and the page renders what it has, with the missing part shown as missing.</li><li><strong>Region co-location</strong> — the single biggest win, and the least clever.</li></ul><p>The budget is worth explaining, because the reasoning is not about speed: 8 seconds is two orders of magnitude above the measured query time. It is not a performance tuning knob, it is a guarantee that the page always reaches <em>some</em> terminal state.</p>"
+        },
+        {
+          "q": "Tell me about the design system.",
+          "tag": "",
+          "a": "<p>Three tiers of tokens, about 270 variables, all colour in OKLCH:</p><ul><li><strong>Tier 1</strong> — raw values, no meaning (<code>--color-neutral-500</code>)</li><li><strong>Tier 2</strong> — semantic, theme-dependent (<code>--color-surface</code>)</li><li><strong>Tier 3</strong> — component contracts (<code>--card-bg</code>)</li></ul><p>OKLCH because it is perceptually uniform, so a generated dark theme is actually legible and contrast behaves predictably instead of needing per-colour hand-tuning.</p><p><strong>Contrast is asserted in CI</strong> across the whole token matrix in both themes — an unreadable pairing fails the build rather than getting caught in review.</p>",
+          "push": "What went wrong with it?|The rule was &ldquo;components may only reference tier 3&rdquo;, and when I audited it I found 125 places referencing tier 2 directly. So the promise that a redesign is just a token change was false. A rule with no enforcement decays — I have since added a build step that validates every <code>var()</code> in the stylesheets against the declared token set."
+        },
+        {
+          "q": "Any accessibility work?",
+          "tag": "",
+          "a": "<p>Treated as tests, not review comments: WCAG contrast asserted programmatically, 44×44px minimum touch targets, full keyboard operability, <code>prefers-reduced-motion</code> honoured once globally rather than per component.</p><p>One concrete bug worth mentioning: a screen pinned itself to comfortable density to keep controls at 44px — but the CSS selector it targeted was never emitted by the token build, so the pin was a no-op and controls silently dropped to 40px. <strong>A guarantee nothing tests is not a guarantee.</strong></p>"
+        }
+      ]
+    },
+
+    {
+      "id": "eng",
+      "title": "Testing, CI and process",
+      "note": "",
+      "questions": [
+        {
+          "q": "What does your CI do?",
+          "tag": "",
+          "a": "<p>Typecheck, lint, test, build — and a merge is blocked by any type error <em>or a single lint warning</em> (<code>--max-warnings=0</code>).</p><p>Tests run against a <strong>real PostgreSQL instance</strong>, seeded from scratch, not a mock. That is deliberate: the most valuable tests here assert database behaviour — that RLS denies, that a trigger rejects an update, that a unique index holds — and none of that is observable against a fake.</p>",
+          "push": "Give an example of CI catching something real.|A test asserted the metric registry was non-empty, and it passed locally but failed in CI — because the workflow never ran the seed step. The app was correct; the pipeline was lying to me about what it verified."
+        },
+        {
+          "q": "How do you decide what to test?",
+          "tag": "",
+          "a": "<p>I test the things whose failure would be silent or unrecoverable, rather than chasing coverage.</p><ul><li><strong>Invariants</strong> — RLS denies, append-only holds, contrast passes</li><li><strong>Domain logic in <code>core</code></strong> — unit conversion, date maths, HLC ordering. Pure functions, cheap to test, high consequence if wrong.</li><li><strong>Anything I have already got wrong once.</strong> Every bug I fix gets a test, because the evidence says that area is hard.</li></ul><p>I do not write many component render tests. They break on markup changes and rarely catch anything a type error would not.</p>"
+        },
+        {
+          "q": "How do you document decisions?",
+          "tag": "",
+          "a": "<p>Short architecture decision records for anything with a real trade-off, plus runbooks for operations — including a restore drill, because a backup you have never restored is not a backup.</p><p>The code itself is commented heavily, but with a specific rule: <strong>comments explain why, never what.</strong> A comment that restates the code is noise; a comment that records the failure mode a line is preventing is the only copy of that reasoning that exists.</p>"
+        }
+      ]
+    },
+
+    {
+      "id": "tradeoffs",
+      "title": "Trade-offs and \"why not X\"",
+      "note": "Interviewers ask these to see whether you chose or just defaulted.",
+      "questions": [
+        {
+          "q": "Why PostgreSQL and not a document database?",
+          "tag": "",
+          "a": "<p>Because the value of this system is in the <em>joins</em> — correlating sleep against mood against medication. That is relational work. A document store would make each domain easy and every cross-domain question hard, which is the one thing the product exists to do.</p><p>It also gets me constraints, transactions and triggers, which is how the append-only rule is enforced at the storage layer rather than hoped for in application code.</p>"
+        },
+        {
+          "q": "Why not use Supabase's client-direct-to-database feature? That's its main selling point.",
+          "tag": "deep",
+          "a": "<p>Deliberately forgone. Client-direct means authorization lives in RLS policies, and I wanted it in the API layer where it is testable and readable.</p><p>It also means every invariant has to be expressible in SQL policy. The append-only rule, provenance, the outbox replay path — those live in application code, and splitting authorization away from them would mean two sources of truth about who can do what.</p><p>So Supabase is used as managed Postgres plus auth, and the headline feature is switched off at the database level.</p>"
+        },
+        {
+          "q": "Why TypeScript with the strictest settings? Isn't that slow to work in?",
+          "tag": "",
+          "a": "<p>Slower to write, much faster to change. Flags like <code>noUncheckedIndexedAccess</code> and <code>exactOptionalPropertyTypes</code> catch a specific class of bug — <code>array[0]</code> being undefined, an optional property explicitly set to <code>undefined</code> — that otherwise surfaces at runtime, in production, months later.</p><p>For a codebase meant to last years and be maintained by one person who will have forgotten everything, the compiler is the only reviewer that is always available.</p>"
+        },
+        {
+          "q": "If you had to scale this to 10,000 users, what breaks first?",
+          "tag": "deep",
+          "a": "<p>Good question to answer structurally rather than guessing.</p><ul><li><strong>The schema assumes one person.</strong> There is a singleton profile and no tenant column. That is the first and largest change — every table needs an owner and every query a filter.</li><li><strong>Connection pooling.</strong> Serverless functions plus Postgres is already the tightest constraint here; at that scale I would need a proper pooler tier and probably read replicas.</li><li><strong>The append-only log</strong> becomes the largest table by far. Partition by date.</li><li><strong>Authorization.</strong> With one user, the allowlist is a comma-separated env var. That does not survive contact with a second user, let alone 10,000 — it needs real roles and per-record ownership.</li></ul><p>I would also revisit RLS at that point: with genuine multi-tenancy, policies stop being redundant and start being the right tool.</p>"
+        }
+      ]
+    },
+
+    {
+      "id": "behav",
+      "title": "Behavioural answers",
+      "note": "Same project, framed for the non-technical half of the loop. Keep to situation → action → result.",
+      "questions": [
+        {
+          "q": "Tell me about a time you were wrong.",
+          "tag": "core",
+          "a": "<p>During the outage I told the user I had found the cause — a content-security-policy mismatch — and I was confident. I was wrong: I had compared a header and a page from <em>two different requests</em>, and the value is generated per request, so of course they differed. Comparing the same request showed they matched fine.</p><p>I said so plainly, corrected it, and went back to measuring. The actual cause turned out to be the connection pool. The lesson was about method rather than knowledge: I had drawn a conclusion from two samples that were not comparable, which is a mistake I can avoid systematically rather than by knowing more.</p>"
+        },
+        {
+          "q": "Tell me about receiving hard feedback.",
+          "tag": "",
+          "a": "<p>Mid-outage I twice said &ldquo;it should work now&rdquo; without verifying, and both times it did not. The response I got was blunt — &ldquo;what a waste of time&rdquo; — and it was fair.</p><p>I stopped claiming and started measuring. For the rest of that work I did not say anything was fixed until I had a screenshot of the working page and timings from repeated runs. The final report said &ldquo;7 of 8 requests rendered, 0.5–2.3 seconds&rdquo; instead of &ldquo;should be fine now&rdquo;.</p>"
+        },
+        {
+          "q": "How do you prioritise when everything seems important?",
+          "tag": "",
+          "a": "<p>I ask which failures are <em>silent</em>, and do those first.</p><p>Concretely: in a recent audit I found 71 pages leaking internal error text and 89 pages that render a blank screen when a permission check fails. The blank pages went first — a wrong message is bad, but a blank page gives the user no signal that anything happened at all, and it is indistinguishable from an empty record.</p>"
+        }
+      ]
+    },
+
+    {
+      "id": "ask",
+      "title": "Questions to ask them",
+      "note": "Asking nothing reads as not caring. These all come naturally out of what you built.",
+      "questions": [
+        {
+          "q": "Good questions to ask your interviewer",
+          "tag": "",
+          "a": "<ul><li>How do you handle database migrations against a live system — are they decoupled from the feature that needs them, or shipped together?</li><li>What is your posture on soft versus hard deletion? Can you reconstruct what a record said last month?</li><li>What does CI block on? Is a lint warning a build failure or a suggestion?</li><li>When something breaks in production, who finds out first — a user or an alert?</li><li>How much of the code review is about correctness versus style, and is any of the style automated away?</li><li>What is the oldest code in the system that people are still afraid to touch, and why?</li></ul><p>That last one is the best of them. The answer tells you far more about how the team actually works than anything on the careers page.</p>"
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  var data = JSON.parse(document.getElementById('data').textContent);
+  var content = document.getElementById('content');
+  var nav = document.getElementById('nav');
+  var KEY = 'ekayu-prep-done';
+
+  var done = new Set();
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) done = new Set(JSON.parse(raw));
+  } catch (e) { /* private mode — progress just will not persist */ }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify([...done])); } catch (e) {}
+  }
+
+  var total = 0;
+
+  data.sections.forEach(function (sec) {
+    var li = document.createElement('li');
+    var a = document.createElement('a');
+    a.href = '#' + sec.id;
+    a.textContent = sec.title.replace(/&ldquo;|&rdquo;/g, '"');
+    li.appendChild(a);
+    nav.appendChild(li);
+
+    var s = document.createElement('section');
+    s.id = sec.id;
+    var h = document.createElement('h2');
+    h.innerHTML = sec.title;
+    s.appendChild(h);
+    if (sec.note) {
+      var n = document.createElement('p');
+      n.className = 'note';
+      n.innerHTML = sec.note;
+      s.appendChild(n);
+    }
+
+    sec.questions.forEach(function (item, i) {
+      total++;
+      var id = sec.id + '-' + i;
+      var d = document.createElement('details');
+      d.className = 'q';
+      d.dataset.id = id;
+      if (done.has(id)) d.classList.add('done');
+
+      var sum = document.createElement('summary');
+      if (item.tag) {
+        var t = document.createElement('span');
+        t.className = 'tag ' + item.tag;
+        t.textContent = item.tag === 'core' ? 'must know' : 'deep';
+        sum.appendChild(t);
+      }
+      var qt = document.createElement('span');
+      qt.textContent = item.q;
+      sum.appendChild(qt);
+      d.appendChild(sum);
+
+      var body = document.createElement('div');
+      body.className = 'body';
+      body.innerHTML = item.a;
+
+      if (item.push) {
+        var parts = item.push.split('|');
+        var p = document.createElement('div');
+        p.className = 'push';
+        p.innerHTML = '<b>If they push</b><p><em>' + parts[0] + '</em></p><p>' + parts[1] + '</p>';
+        body.appendChild(p);
+      }
+      d.appendChild(body);
+
+      var chk = document.createElement('label');
+      chk.className = 'chk';
+      var box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = done.has(id);
+      box.addEventListener('change', function () {
+        if (box.checked) { done.add(id); d.classList.add('done'); }
+        else { done.delete(id); d.classList.remove('done'); }
+        save(); progress();
+      });
+      chk.appendChild(box);
+      chk.appendChild(document.createTextNode('I can say this out loud without notes'));
+      d.appendChild(chk);
+
+      s.appendChild(d);
+    });
+
+    content.appendChild(s);
+  });
+
+  document.getElementById('totalcount').textContent = total;
+
+  function progress() {
+    var n = done.size;
+    document.getElementById('donecount').textContent = n;
+    document.getElementById('barfill').style.width = (total ? (n / total) * 100 : 0) + '%';
+  }
+  progress();
+
+  /* search */
+  var search = document.getElementById('search');
+  search.addEventListener('input', function () {
+    var q = search.value.trim().toLowerCase();
+    document.querySelectorAll('section').forEach(function (s) {
+      var any = false;
+      s.querySelectorAll('details.q').forEach(function (d) {
+        var hit = !q || d.textContent.toLowerCase().indexOf(q) !== -1;
+        d.classList.toggle('hidden', !hit);
+        if (hit) any = true;
+        if (q && hit) d.open = true;
+      });
+      s.classList.toggle('hidden', !any);
+    });
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && document.activeElement !== search) {
+      e.preventDefault(); search.focus();
+    }
+    if (e.key === 'Escape' && document.activeElement === search) {
+      search.value = ''; search.dispatchEvent(new Event('input')); search.blur();
+    }
+  });
+
+  document.getElementById('expand').addEventListener('click', function () {
+    document.querySelectorAll('details.q').forEach(function (d) { d.open = true; });
+  });
+  document.getElementById('collapse').addEventListener('click', function () {
+    document.querySelectorAll('details.q').forEach(function (d) { d.open = false; });
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    done.clear(); save(); progress();
+    document.querySelectorAll('details.q').forEach(function (d) {
+      d.classList.remove('done');
+      var b = d.querySelector('.chk input');
+      if (b) b.checked = false;
+    });
+  });
+
+  var themeBtn = document.getElementById('theme');
+  themeBtn.addEventListener('click', function () {
+    var light = document.documentElement.dataset.theme === 'light';
+    document.documentElement.dataset.theme = light ? 'dark' : 'light';
+    themeBtn.textContent = light ? 'Light' : 'Dark';
+  });
+
+  /* highlight the section in view */
+  var links = [...nav.querySelectorAll('a')];
+  var obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      links.forEach(function (l) {
+        l.classList.toggle('on', l.getAttribute('href') === '#' + en.target.id);
+      });
+    });
+  }, { rootMargin: '-10% 0px -80% 0px' });
+  document.querySelectorAll('section').forEach(function (s) { obs.observe(s); });
+})();
+</script>
+</body>
+</html>
