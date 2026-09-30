@@ -108,8 +108,13 @@ that has already failed.*
 The final crumb carries `aria-current="page"` and is **not** a link. Linking the
 page you are on is a small lie screen-reader users notice.
 
-Hidden below `md`: on a phone the page `h1` carries the context and a truncated
-trail is noise.
+Shown at **every** width. The trail used to be hidden below `md`, on the
+argument that the page `h1` carries the context on a phone — which holds for
+`/body/gym` and fails completely for `/body/gym/programs/:id`, where the `h1` is
+a program's name and nothing on screen says which pillar it belongs to. §3.3 R1
+caps depth at three precisely so the trail is always short enough to show. It
+also moved out of the top bar and into the page header, next to the heading it
+qualifies (`PageBreadcrumbs`).
 
 ---
 
@@ -118,11 +123,29 @@ trail is noise.
 **Mobile-first without qualification** (§8.4). There is no `max-width` query in
 the shell — every query widens.
 
-| Viewport | Navigation | Breadcrumbs | Search |
+| Viewport | Navigation | Search | Secondary top-bar controls |
 |---|---|---|---|
-| < 640 | Bottom tab bar | Hidden | Icon only |
-| 640–1023 | Bottom tab bar | ≥ 768 | Icon + label + ⌘K |
-| ≥ 1024 | Sidebar (collapsible) | Yes | Full |
+| < 640 | Bottom tab bar | Full-width trigger, no chord hint | Hidden |
+| 640–767 | Bottom tab bar | Trigger capped at 26rem, `⌘K` hint | Hidden |
+| 768–1023 | **Icon rail**, no tab bar | Trigger capped at 26rem, `⌘K` hint | Shown |
+| ≥ 1024 | Labelled rail (collapsible) | Trigger capped at 26rem, `⌘K` hint | Shown |
+
+Breadcrumbs are shown at every width (§3).
+
+**The tablet band is a layout, not a stretched phone.** 768–1023 previously had
+no rail and a full-width fixed tab bar: at 1000px that is five ~198px targets
+laid along the bottom edge of a device held by its sides, which is the one part
+of a tablet a thumb does not reach, while ~250px of horizontal room sat unused
+and `--app-bottom-nav-height` reserved ~52px of dead page. From `md` the rail
+appears as icons only (`--sidebar-width-collapsed` — one 2.75rem target plus a
+0.5rem gutter either side), the tab bar goes, the bottom-nav reservation drops
+to zero, and the top bar's secondary controls come back. The rail is a *touch*
+surface, so unlike the collapsed desktop rail it carries §8.13's 8px separation
+between targets.
+
+The rail's iconic/labelled state at `md` is pure CSS. `isSidebarCollapsed` is a
+`lg`-only preference; no viewport width is measured in JavaScript anywhere in
+the shell.
 
 **Both navigations are always rendered**; CSS decides which is visible. Two
 consequences: no layout shift when the viewport crosses a breakpoint, and no
@@ -133,14 +156,19 @@ if the window were resized before hydration.
 
 - **Bottom placement.** The same reach argument §8.12 makes for sheets: a top tab
   bar on a 6-inch phone requires a grip change.
-- **Four tabs maximum.** A fifth makes each target narrower than the 44px §8.13
-  requires on a 360px screen.
+- **Four pillar tabs plus a door.** `MOBILE_NAV_LIMIT` caps the *pillars* at
+  four; the fifth entry is "More", which opens a sheet onto the rest of the
+  tree. Without it everything from `/library` to `/settings/data/export` is
+  unreachable on a phone, because ⌘K is not. The 44px arithmetic (§8.13) still
+  holds at five: on a 360px viewport, less two 8px gutters and four 8px
+  separators, each target is 62px wide. Six would give 50px before separators,
+  so five is the ceiling rather than a starting point.
 - **Safe areas.** `env(safe-area-inset-bottom)` on the tab bar, the sheet, and the
   toast viewport. Without it the last control in a sheet sits under the iOS home
   indicator and cannot be pressed.
 - **`--app-bottom-nav-height`** is published on `:root` and read by both the
   content padding and the toast viewport, so a toast never covers the navigation.
-  Zeroed at `lg`.
+  Zeroed at `md`, with the tab bar.
 - **Opaque navigation.** Not translucent: content scrolling behind a blurred bar
   drops label contrast below the §8.13 threshold.
 
@@ -162,9 +190,11 @@ Sidebar collapsed, mobile nav open, palette open, settings open. §7.3's test:
 *"If a store field could be refetched from the server, it is in the wrong
 place."* None of these can.
 
-`isSidebarCollapsed` is deliberately **not** persisted: on a tablet it collapses
-for width reasons, and persisting that would leave a desktop session
-mysteriously narrow after one visit on a smaller screen.
+`isSidebarCollapsed` is deliberately **not** persisted: it is a preference about
+one window at one size, and persisting it would leave a desktop session
+mysteriously narrow after the operator collapsed the rail once to read a wide
+table. It applies only at `lg` — below that the rail is iconic or absent by
+layout, not by choice.
 
 `closeAllOverlays()` runs on every route change. Without it, opening the palette,
 navigating, and landing on a new page leaves the palette open over unrelated

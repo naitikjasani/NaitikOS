@@ -14,13 +14,20 @@ import { create } from 'zustand';
  * about this browser window in this moment.
  *
  * The one judgement call is `isSidebarCollapsed`, which a user might reasonably
- * expect to survive a reload. It is deliberately *not* persisted: on a tablet
- * the sidebar collapses for width reasons, and persisting that would leave a
- * desktop session mysteriously narrow after one visit on a smaller screen.
+ * expect to survive a reload. It is deliberately *not* persisted: it is a
+ * preference about one window at one size, and persisting it would leave a
+ * desktop session mysteriously narrow after the operator collapsed the rail
+ * once to read a wide table.
+ *
+ * Note that it is a `lg`-only preference. The tablet rail (768–1023) is iconic
+ * unconditionally, expressed entirely in CSS — no width is measured here or
+ * anywhere else in the shell, because a measured width is wrong on first paint
+ * and wrong again after a rotate.
  */
 
 export type NavigationState = {
-  /** Desktop sidebar. Width-driven on smaller screens, user-driven on wide. */
+  /** The `lg` rail's labelled/iconic preference. Ignored below `lg`, where the
+   *  rail is iconic or absent by layout rather than by choice. */
   readonly isSidebarCollapsed: boolean;
   /** Mobile navigation drawer. */
   readonly isMobileNavOpen: boolean;

@@ -2,10 +2,24 @@
  * The application shell layout.
  *
  * Mobile-first without qualification (§8.4): the base rules describe the phone,
- * and the sidebar appears at `lg` as progressive enhancement. There is no
- * `max-width` media query in this file — every query widens.
+ * and every media query in this file widens. There is no `max-width` query
+ * anywhere, so the phone layout is what a viewport gets by default rather than
+ * what it gets by exclusion.
  *
- * Breakpoints, per §8.4: sm 640 · md 768 · lg 1024 · xl 1280.
+ * Three bands, each earning its treatment:
+ *
+ *   base    phone — bottom tab bar, no rail, content full-bleed.
+ *   `md`    tablet — an icon rail replaces the tab bar (see below).
+ *   `lg`    desktop — the rail takes its labels and becomes collapsible.
+ *
+ * Breakpoints, per §8.4: sm 640 · md 768 · lg 1024 · xl 1280. Only 640, 768 and
+ * 1024 are used; `xl` has nothing to say that `lg` does not. They are written
+ * as literals because a media query cannot read a custom property, so a
+ * `--breakpoint-md` token would still have to be duplicated as a literal at
+ * every `@media` — and this file is the only place in the application where a
+ * viewport width is named at all. `packages/design-system` contains no viewport
+ * query by design: a component's appearance must depend on the space it is
+ * given, never on where the window happens to be.
  *
  * Motion is expressed through `--motion-duration-*` and `--motion-travel`,
  * which `base.css` remaps once for reduced motion (§8.6). Nothing here queries
@@ -22,16 +36,30 @@
    * the same number the shell draws with, instead of a duplicate that drifts.
    */
   --sidebar-width: 16rem;
-  --sidebar-width-collapsed: calc(var(--size-touch-target) + var(--space-4));
+  /**
+   * One 44px target, a 0.5rem gutter either side, and the rule the rail is
+   * drawn with — which is inside the box under `border-box` sizing and would
+   * otherwise take a pixel off the target itself. §8.13's 44px is a floor, and
+   * a floor missed by one pixel is missed.
+   */
+  --sidebar-width-collapsed: calc(
+    var(--size-touch-target) + var(--space-4) + var(--hairline)
+  );
   --topbar-height: calc(var(--size-touch-target) + var(--space-3));
   --hairline: var(--space-px);
   --rule-emphasis: calc(var(--space-px) * 2);
   --app-bottom-nav-height: calc(var(--size-touch-target) + var(--space-2));
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   :root {
-    /* The tab bar is gone at `lg`; anything reserving space for it must stop. */
+    /**
+     * The tab bar is gone at `md`, so everything reserving space for it must
+     * stop — the content's bottom padding, the capture button, and the gym
+     * session bar all read this one variable. Left non-zero it is ~52px of
+     * dead space along the bottom of every tablet page, clearing a bar that
+     * is not there.
+     */
     --app-bottom-nav-height: 0px;
   }
 }
@@ -63,6 +91,17 @@
   );
 }
 
+/* Once a rail is drawn against the content's start edge, `--layout-gutter`
+   alone leaves the first character of every line about a finger's width from a
+   vertical rule. This is additive to the gutter rather than a redefinition of
+   it, because the gutter is a density token (§8.4) and belongs to the density
+   setting, not to the shell. */
+@media (min-width: 768px) {
+  .app-shell__content {
+    padding-inline: var(--space-2);
+  }
+}
+
 /* The skip-link target must not show a focus ring when focused
    programmatically — the user asked to move, not to be outlined. */
 .app-shell__content:focus {
@@ -70,7 +109,7 @@
 }
 
 /* ==========================================================================
-   Sidebar — desktop only
+   Sidebar — an icon rail at `md`, a labelled rail at `lg`
    ========================================================================== */
 
 .sidebar {
@@ -78,14 +117,41 @@
   display: none;
 }
 
-@media (min-width: 1024px) {
+/**
+ * The tablet rail.
+ *
+ * Between 768 and 1023 this application used to be a stretched phone: no rail
+ * at all, and a fixed bottom tab bar spanning the full width. At 1000px that is
+ * five ~198px targets laid across the bottom edge of a device usually held by
+ * its sides — the one part of a tablet a thumb does not reach — while ~250px of
+ * horizontal room sat unused beside the page. §8.4 asks for progressive
+ * enhancement, and a tab bar that grows *wider* with the viewport is the
+ * opposite of it: the control gets bigger as the reason for it disappears.
+ *
+ * So the rail arrives here instead, iconic rather than labelled, and the tab
+ * bar goes. Iconic because 16rem of a 768px viewport is a fifth of the screen
+ * spent on navigation that is one breadcrumb or one ⌘K away; the labels arrive
+ * at `lg`, where there is room for them *and* for a page beside them.
+ *
+ * The rail is a touch surface — that is what separates it from the collapsed
+ * desktop rail it resembles — so §8.13's 44px targets and 8px separation both
+ * apply to it. `--sidebar-width-collapsed` is exactly one 2.75rem target plus a
+ * 0.5rem gutter either side, and the separation is added below.
+ *
+ * Every icon keeps its accessible name through `NavLink`'s visually-hidden
+ * text, so an iconic rail is still fully navigable by screen reader (§8.5: an
+ * icon is never the sole carrier of meaning).
+ */
+@media (min-width: 768px) {
   .sidebar {
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
     flex-shrink: 0;
-    width: var(--sidebar-width);
-    padding: var(--space-4) var(--space-3);
+    width: var(--sidebar-width-collapsed);
+    align-items: center;
+    padding-block: var(--space-4);
+    padding-inline: var(--space-2);
     border-inline-end: var(--hairline) solid var(--nav-border);
     background: var(--nav-bg);
     /* Sticky rather than fixed, so it participates in the flex row and the
@@ -98,10 +164,122 @@
     overflow: hidden;
   }
 
-  .sidebar.is-collapsed {
-    width: var(--sidebar-width-collapsed);
-    align-items: center;
-    padding-inline: var(--space-2);
+  /* §8.13's 8px separation, which the labelled rail does not need because a
+     pointer does not miss by 4mm. Flush icon targets on a tablet are the same
+     coin flip the tab bar used to be. */
+  .sidebar .sidebar__list {
+    gap: var(--space-2);
+  }
+
+  /* Neither the wordmark nor the collapse control has anything to do at a width
+     where the labelled rail does not fit. The product name is not lost: the top
+     bar still carries it below `lg`, so exactly one copy is on screen. */
+  .sidebar .sidebar__brand,
+  .sidebar .sidebar__rule {
+    display: none;
+  }
+
+  /**
+   * No disclosure, and no subtrees.
+   *
+   * A three-level list cannot be drawn 2.75rem wide, and a chevron that opens
+   * something invisible is worse than no chevron. `display: none` removes the
+   * control and its panel together, so `aria-expanded` never describes
+   * something that is not in the accessibility tree.
+   *
+   * Hidden in CSS rather than conditionally rendered, so nothing about the rail
+   * depends on JavaScript having measured the viewport — a measurement that is
+   * wrong on first paint and wrong again after a rotate. The pillar interiors
+   * stay reachable: the breadcrumb trail goes up, the pillar overview goes
+   * down, and §3.3 R1 caps the distance at three either way.
+   */
+  .sidebar .sidebar__disclosure,
+  .sidebar .sidebar__sublist {
+    display: none;
+  }
+
+  /**
+   * Section headings stay in the accessibility tree while the rail is iconic.
+   *
+   * The clip technique is spelled out rather than reusing
+   * `.nos-visually-hidden`, because that class is applied from React state
+   * (`isCollapsed`) and the tablet rail is a CSS state React cannot see.
+   * `display: none` instead would cost a screen-reader user the
+   * surface/pillar distinction (§3.1) at exactly the width where the rail has
+   * no labels left to supply it.
+   */
+  .sidebar .sidebar__section-heading {
+    position: absolute;
+    width: var(--space-px);
+    height: var(--space-px);
+    padding: 0;
+    margin: calc(var(--space-px) * -1);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  /* Labels disappear; the accessible name survives via the visually-hidden
+     text in NavLink. */
+  .sidebar .nav-link {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .sidebar .nav-link > span:not(.nos-visually-hidden) {
+    display: none;
+  }
+}
+
+/**
+ * The desktop rail.
+ *
+ * Everything here is the *undoing* of the tablet rail, gated on the operator
+ * not having collapsed it — which means a collapsed desktop rail and a tablet
+ * rail are one implementation rather than two that drift. The declarations are
+ * scoped under `.sidebar` in both blocks so the cascade is decided by
+ * specificity rather than by source order, which is the failure mode of a
+ * media query that overrides another media query.
+ */
+@media (min-width: 1024px) {
+  .sidebar .sidebar__brand {
+    display: flex;
+  }
+  .sidebar .sidebar__rule {
+    display: block;
+  }
+
+  .sidebar:not(.is-collapsed) {
+    width: var(--sidebar-width);
+    align-items: stretch;
+    padding-inline: var(--space-3);
+  }
+
+  .sidebar:not(.is-collapsed) .sidebar__list {
+    gap: 0;
+  }
+
+  .sidebar:not(.is-collapsed) .sidebar__disclosure,
+  .sidebar:not(.is-collapsed) .sidebar__sublist {
+    display: flex;
+  }
+
+  .sidebar:not(.is-collapsed) .sidebar__section-heading {
+    position: static;
+    width: auto;
+    height: auto;
+    padding-inline: var(--space-3);
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .sidebar:not(.is-collapsed) .nav-link {
+    justify-content: flex-start;
+    padding-inline: var(--space-3);
+  }
+  .sidebar:not(.is-collapsed) .nav-link > span:not(.nos-visually-hidden) {
+    display: block;
   }
 }
 
@@ -178,9 +356,10 @@
  * The disclosure control.
  *
  * Narrower than the 44px §8.13 requires, and deliberately: this control exists
- * only at `lg`, where the input is a pointer. Every touch path to the same
- * routes — the tab bar and the "More" sheet — holds the full 44px, and widening
- * this to match would spend a sixth of the rail on eleven chevrons.
+ * only at `lg` with the rail expanded, where the input is a pointer. Every
+ * touch path to the same routes — the tab bar, the "More" sheet, and the
+ * tablet rail's pillar overviews — holds the full 44px, and widening this to
+ * match would spend a sixth of the rail on eleven chevrons.
  */
 .sidebar__disclosure {
   display: flex;
@@ -289,16 +468,6 @@
   cursor: not-allowed;
 }
 
-/* Labels disappear when collapsed; the accessible name survives via the
-   visually-hidden text in NavLink. */
-.sidebar.is-collapsed .nav-link {
-  justify-content: center;
-  padding-inline: 0;
-}
-.sidebar.is-collapsed .nav-link > span:not(.nos-visually-hidden) {
-  display: none;
-}
-
 /* ==========================================================================
    Mobile tab bar
    ========================================================================== */
@@ -317,7 +486,12 @@
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-@media (min-width: 1024px) {
+/* Gone at `md`, where the rail takes over. A bottom bar is a phone affordance:
+   it earns its 52px because a thumb holding a 360px screen reaches the bottom
+   edge and nothing else. Stretched across a 1000px tablet it is five targets in
+   the one place two hands cannot reach, and it costs the page a rail's worth of
+   room it was not using. */
+@media (min-width: 768px) {
   .mobile-nav {
     display: none;
   }
@@ -506,12 +680,15 @@
   }
 }
 
-/* Controls that only earn their space once there is space. `display: contents`
-   rather than a width change, so the wrapper never affects the flex line. */
+/* Controls that only earn their space once there is space, which on a 768px bar
+   carrying a wordmark, a search field and an avatar is already true — the
+   argument for hiding them was about a *phone's* top bar, not about every bar
+   narrower than a laptop. `display: contents` rather than a width change, so
+   the wrapper never affects the flex line. */
 .topbar__desktop-only {
   display: none;
 }
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   .topbar__desktop-only {
     display: contents;
   }
@@ -590,17 +767,37 @@
    Command palette
    ========================================================================== */
 
+/**
+ * The panel is sized against the viewport it is pinned to, not against `vw`/`vh`.
+ *
+ * Two defects this replaces. `top: 12vh` with `max-height: 70dvh` can total
+ * more than the screen on a landscape phone — 12% of a 375px-tall viewport plus
+ * 70% of it overflows, and the footer with the ⏎-to-open hint is the part that
+ * goes off the bottom. The offset is now subtracted from the height, twice, so
+ * the panel fits at any viewport height by construction.
+ *
+ * `100vw` was the second: it is the viewport *including* the classic scrollbar
+ * gutter, so on a desktop page long enough to scroll the palette was wider than
+ * the space available and produced horizontal overflow behind the overlay.
+ * A percentage resolves against the containing block — the viewport minus that
+ * gutter — which is what was meant.
+ *
+ * `dvh` throughout rather than `vh`, for the same reason the shell uses it: a
+ * phone with a collapsing URL bar changes its viewport height mid-scroll.
+ */
 .palette__content {
   position: fixed;
   z-index: var(--z-index-dialog);
-  top: 12vh;
+  /* Proportional on a tall screen, a fixed minimum on a short one. */
+  --palette-inset: max(var(--space-6), 8dvh);
+  top: var(--palette-inset);
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
-  width: calc(100vw - var(--space-8));
+  width: calc(100% - var(--space-8));
   max-width: 34rem;
-  max-height: 70dvh;
+  max-height: min(70dvh, calc(100dvh - var(--palette-inset) - var(--space-6)));
   overflow: hidden;
   border: var(--hairline) solid var(--dialog-border);
   border-radius: var(--dialog-radius);

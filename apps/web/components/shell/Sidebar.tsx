@@ -9,10 +9,27 @@ import { NAV_SECTIONS, navTrail, type NavNode } from './navigation-tree';
 import { NavLink, type NavLinkState } from './NavLink';
 
 /**
- * The desktop sidebar.
+ * The navigation rail.
  *
- * Hidden below `lg` in CSS rather than unmounted, so crossing the breakpoint
- * costs no re-render and no layout shift.
+ * Absent on a phone, an icon rail from `md`, a labelled and collapsible rail
+ * from `lg`. All three states are one component and one markup tree: the rail
+ * is hidden and narrowed in CSS rather than unmounted or re-rendered, so
+ * crossing a breakpoint costs no re-render, no layout shift, and — the part
+ * that matters most — no viewport measurement in JavaScript, which is wrong on
+ * first paint and wrong again after a rotate.
+ *
+ * ## The tablet band
+ *
+ * 768–1023 used to have no rail at all and a full-width bottom tab bar, which
+ * put five ~198px targets along the one edge of a two-handed device a thumb
+ * cannot reach while a rail's worth of horizontal room sat unused (§8.4). From
+ * `md` the rail shows the eleven surfaces as icons only; the pillar interiors
+ * that the labelled rail discloses are reached by breadcrumb or by overview
+ * instead, which §3.3 R1's depth cap keeps within one tap either way.
+ *
+ * `isCollapsed` below is therefore a `lg`-only preference. At `md` the rail is
+ * iconic regardless of it, because there is no width at which the labelled
+ * version fits.
  *
  * ## What it renders, and why it is not the whole tree
  *
@@ -56,6 +73,12 @@ export function Sidebar(): ReactNode {
       // region is focus the operator has just spent, and is safe to move.
       data-shell-nav
     >
+      {/*
+        The wordmark and its collapse control are hidden at `md` (see
+        shell.css): neither has anything to do in a 3.75rem rail, and the top
+        bar carries the product name at that width, so exactly one copy is on
+        screen at every width.
+      */}
       <div className="sidebar__brand">
         {!isCollapsed && (
           <Text role="title-3" as="p">
@@ -70,7 +93,7 @@ export function Sidebar(): ReactNode {
         />
       </div>
 
-      <Divider />
+      <Divider className="sidebar__rule" />
 
       {/*
         The scroller is this element rather than the whole rail, so the brand

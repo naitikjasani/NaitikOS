@@ -29,7 +29,8 @@ import { RouteProgress } from './RouteProgress';
  * On a phone the trigger takes the whole free row rather than shrinking to a
  * 32px icon. That is the trade this bar exists to make: if 56px of the scarcest
  * axis is going to be spent, it should buy a target the thumb can actually
- * find, not three tiny ones.
+ * find, not three tiny ones. From `sm` the trigger stops growing and the chord
+ * hint appears; from `md` there is room for the secondary controls as well.
  */
 export function TopBar({
   account,
@@ -81,16 +82,27 @@ export function TopBar({
           §5.9: "Opt-in per category, off by default, no exceptions." Everything
           is off at this milestone, so there is nothing to show — and P6 forbids
           a badge that manufactures urgency. A permanently disabled control is
-          not worth 44px of a phone's top bar, so below `lg` it is absent; the
-          setting that turns notifications on lives in `/settings/notifications`
-          either way.
+          not worth 44px of a *phone's* top bar, so below `md` it is absent.
+          The gate used to be `lg`, which read the argument as "anything
+          narrower than a laptop": a 768px bar carrying a wordmark, a 26rem
+          search field and an avatar has the 44px to spare, and hiding a control
+          at one width and showing it at another is only defensible where the
+          width is actually the constraint. The setting that turns notifications
+          on lives in `/settings/notifications` either way.
         */}
         <div className="topbar__desktop-only">
           <Tooltip content="Notifications — none enabled">
+            {/*
+              `md` rather than `sm`: from 768 this bar is a touch surface, and
+              §8.13's 44px floor is not waived for a control that happens to be
+              disabled — a 32px target beside a 44px avatar is a mis-tap on the
+              account menu waiting to happen. It also squares the two controls
+              with each other at every width.
+            */}
             <IconButton
               icon="identity.notifications-off"
               label="Notifications — none enabled"
-              size="sm"
+              size="md"
               disabled
             />
           </Tooltip>

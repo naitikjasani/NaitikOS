@@ -23,9 +23,13 @@ import { TopBar } from './TopBar';
  * would break with the viewport resized before hydration.
  *
  * §8.4's "mobile-first without qualification" is honoured the other way round
- * from how it usually is: the mobile layout is the unqualified default, and the
- * sidebar appears at `lg` as progressive enhancement. There is no
- * `max-width` query anywhere in the shell.
+ * from how it usually is: the mobile layout is the unqualified default and
+ * everything else is progressive enhancement. Three bands — a phone with a
+ * bottom tab bar, a tablet with an icon rail from `md`, a desktop with a
+ * labelled rail from `lg`. Exactly one of the two navigation regions is
+ * displayed at any width, so the two `aria-label="Primary"` landmarks are never
+ * both in the accessibility tree. There is no `max-width` query anywhere in the
+ * shell.
  */
 
 export type AppShellProps = {

@@ -15,12 +15,19 @@ import { NAV_SECTIONS, navTrail } from './navigation-tree';
 import { NavLink } from './NavLink';
 
 /**
- * The mobile tab bar.
+ * The phone tab bar.
  *
  * Bottom-placed, which is not a style choice: §8.12 notes bottom sheets are
  * "reachable one-handed, which matters when logging a set with a phone in one
  * hand", and the same reach argument applies to navigation. A top tab bar on a
  * 6-inch phone requires a grip change.
+ *
+ * That reach argument is also the bar's boundary. It holds for a 360px screen
+ * held in one hand and fails entirely for a tablet held by its sides, where the
+ * bottom edge is the part of the screen a thumb never visits — so the bar is
+ * gone from `md`, replaced by the rail (§8.4: progressive enhancement, not a
+ * stretched phone). The five targets below are sized for the width they
+ * actually serve rather than for the widest one they might survive.
  *
  * ## Four tabs and a door
  *
@@ -90,6 +97,9 @@ export function MobileNav(): ReactNode {
 
 /**
  * The rest of the application, on a phone.
+ *
+ * Only reachable below `md`, because its only trigger is the tab bar. Above
+ * that the rail is on screen and the sheet would be a second copy of it.
  *
  * A sheet rather than a full-screen route, because §8.12 makes sheets the
  * primary mobile pattern and because a navigation *page* would put an entry in
