@@ -4,16 +4,26 @@
  * Order matters and is the only thing this file does:
  *
  *   1. `tokens.css`     — generated tier 1/2/3 custom properties (§8.1)
- *   2. `base.css`       — reset, typography roles, motion, focus (§8.6, §8.13)
- *   3. `components.css` — the component library
- *   4. `shell.css`      — the authenticated app's layout
- *   5. `auth.css`       — the unauthenticated shell
+ *   2. `fonts.css`      — the `@font-face` rules behind the family tokens (§8.3)
+ *   3. `base.css`       — reset, typography roles, motion, focus (§8.6, §8.13)
+ *   4. `components.css` — the component library
+ *   5. `shell.css`      — the authenticated app's layout
+ *   6. `auth.css`       — the unauthenticated shell
+ *
+ * `fonts.css` sits second on purpose. It declares no custom property and reads
+ * none, so it cannot come before the tokens in any meaningful sense — but it
+ * must come before `base.css`, whose very first rule sets `font-family:
+ * var(--font-family-sans)` on `body`. A browser starts a font fetch when a
+ * matching `@font-face` is known *and* something needs it; having the faces
+ * already parsed at that point is what lets the sans request start with the
+ * stylesheet rather than one rule later.
  *
  * Nothing is declared here. A rule in this file would be a rule outside the
  * token system, and §8.1's whole point is that there is no such place.
  */
 
 @import '@naitikos/design-system/tokens.css';
+@import './fonts.css';
 @import '@naitikos/design-system/base.css';
 @import '@naitikos/design-system/components.css';
 @import './shell.css';

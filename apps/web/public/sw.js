@@ -40,17 +40,50 @@
  * §5.15 deploys the app as a unit, so a partially-updated shell is not a state
  * worth supporting.
  */
-const CACHE_VERSION = 'naitikos-shell-v1';
+const CACHE_VERSION = 'naitikos-shell-v2';
 
 /**
  * What is pre-cached.
  *
- * The offline page only. Pre-caching the real routes is not possible — they are
- * server-rendered and per-request (`force-dynamic`), so their HTML is not a
- * static asset and caching one would pin a signed-in render of a page that must
- * be re-authorised on every visit.
+ * The offline page, and the one font that page is written in.
+ *
+ * Pre-caching the real routes is not possible — they are server-rendered and
+ * per-request (`force-dynamic`), so their HTML is not a static asset and
+ * caching one would pin a signed-in render of a page that must be re-authorised
+ * on every visit.
+ *
+ * ## Why the font is here and the stylesheet is not
+ *
+ * The offline page previously came back in the system fallback face, because
+ * nothing had ever fetched Inter at install time. The `fetch` handler below
+ * does cache fonts, but only *after* one has been requested — so the worst case
+ * is precisely the one this worker exists for: install, lose signal, open the
+ * app, and read §8.3's interface font rendered as San Francisco. One 47 KB file
+ * at install closes that, and it is the same URL the document preloads, so on
+ * any install that happened after a normal page view it is already in the HTTP
+ * cache and costs nothing.
+ *
+ * The stylesheet cannot join it. Next fingerprints CSS into
+ * `/_next/static/css/<hash>.css` and the hash is only known to the build; this
+ * file is deliberately unbuilt (see the header), so it has no way to name the
+ * URL. Hardcoding a path here would rot on the next deploy and silently
+ * pre-cache a 404. The `/_next/static/` branch of the `fetch` handler picks the
+ * stylesheet up on first paint instead, which covers everything except a cold
+ * install that loses signal before its first render — and that case wants the
+ * network back, not a larger worker.
+ *
+ * Only the latin sans, not all eight faces. The serif and the mono do not
+ * appear on `/offline`, and `unicode-range` means the `latin-ext` cuts would
+ * usually be downloaded at install and never read. An install step that fetches
+ * 370 KB on a phone that is about to lose signal is a worse trade than the
+ * fallback it avoids.
+ *
+ * Note that font URLs are *not* fingerprinted, so the cache-first rule below
+ * would serve a replaced font forever. `CACHE_VERSION` is the invalidation:
+ * changing a file in `public/fonts/` requires bumping it, exactly as changing
+ * `/offline` does.
  */
-const PRECACHE = ['/offline'];
+const PRECACHE = ['/offline', '/fonts/inter-latin-wght-normal.woff2'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

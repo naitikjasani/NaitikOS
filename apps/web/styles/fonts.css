@@ -1,0 +1,196 @@
+/**
+ * The three typefaces §8.3 specifies, actually loaded.
+ *
+ * Until this file existed the app declared `--font-family-sans: 'Inter
+ * Variable', …`, `--font-family-serif: 'Source Serif 4 Variable', …` and
+ * `--font-family-mono: 'JetBrains Mono Variable', …` and then shipped no font
+ * files at all — no `@font-face`, no `next/font`, not one `.woff2` in
+ * `public/`. Every one of those stacks fell through to its system fallback, so
+ * §8.3's central claim — that the serif is "a visual mode-switch between
+ * *recording data* and *writing reflectively*", "a genuine cognitive cue" for
+ * journaling — had never been true on screen once. A journal entry rendered in
+ * the same San Francisco as the set logger, and the two modes read identically.
+ *
+ * ## Why plain `@font-face` and not `next/font/local`
+ *
+ * `next/font` is the usual answer and it is the wrong one here. It generates a
+ * hashed family name (`__Inter_ab12cd`) and expects you to plumb that name into
+ * your CSS via a variable it owns. The three names above are declared in
+ * `packages/design-system/src/tokens/primitives.json`, the tier-1 source of
+ * truth that §8.1 makes the only place a value may be stated. Adopting
+ * `next/font` would mean either rewriting those primitives to point at a
+ * Next-generated identifier — coupling the design system's token layer to one
+ * framework's bundler — or declaring the families twice and letting them drift.
+ *
+ * Declaring `@font-face { font-family: 'Inter Variable'; … }` instead makes the
+ * existing tokens resolve exactly as written, with no override anywhere. The
+ * token stays the single statement of the family; this file only supplies the
+ * bytes behind it.
+ *
+ * ## Self-hosted, from `public/fonts/`
+ *
+ * §8.3: "Fonts are self-hosted and subset. No third-party font CDN — that is
+ * both a P7 leak and a rendering dependency on someone else's uptime." A
+ * `fonts.googleapis.com` link would hand a third party the IP address and
+ * timing of every page view of a health record, and would put the app's
+ * legibility behind an origin this project does not operate.
+ *
+ * Same-origin also means §5.14's strict CSP needs no `font-src` widening: these
+ * URLs are covered by `'self'` already. If a font ever moves off-origin the CSP
+ * has to move with it, which is a second reason not to.
+ *
+ * The files are the upstream variable builds, extracted from the
+ * `@fontsource-variable/*` npm tarballs (v5.3.0) and committed as static
+ * assets. Deliberately *not* installed as dependencies: a package whose only
+ * contribution is a file we serve verbatim adds an install-time supply-chain
+ * surface and a lockfile entry for no runtime benefit. Licences sit beside
+ * them — all three faces are SIL OFL 1.1.
+ *
+ * ## Which cuts ship
+ *
+ * `latin` and `latin-ext` only, each behind its real `unicode-range`. The
+ * ranges are upstream's, unmodified: a hand-trimmed range is how a stray `–` or
+ * `£` ends up rendered from a fallback face mid-sentence. Cyrillic, Greek and
+ * Vietnamese are dropped — the app is `lang="en-GB"` and those cuts are pure
+ * weight. `unicode-range` also means `latin-ext` is only fetched if a character
+ * in it is actually painted, so the common case downloads the latin cut alone.
+ *
+ * Upright only for the sans and the mono. §8.3's scale defines no italic role
+ * for either, and an ID or a unit is never italic; the rare `<em>` in interface
+ * copy gets a synthesised oblique, which is the right trade against 144 KB of
+ * Inter italic that would otherwise sit in the repo forever. The serif ships a
+ * true italic because long-form journal prose is the one place italics are
+ * written on purpose, and a synthesised slant on a serif is visibly wrong.
+ *
+ * ## `font-display: swap`, and the swap that is actually visible
+ *
+ * `swap` everywhere, so text is readable during the fetch rather than invisible
+ * — `block`/`optional` trade a flash of unstyled text for a flash of *no* text
+ * or a first visit with no typeface at all, and on a data-dense screen unstyled
+ * beats absent.
+ *
+ * The sans is the one that would be seen swapping: it is on `body`, dark is the
+ * default theme, and the theme is stamped pre-paint, so first paint is a full
+ * screen of text. `layout.tsx` preloads exactly the latin sans cut for that
+ * reason, which in practice resolves it before first paint and reduces `swap`
+ * to a fallback path. Serif and mono are below the fold or absent on most
+ * routes and are left to load on demand.
+ *
+ * ## Why there are no metric overrides here
+ *
+ * `size-adjust` / `ascent-override` are the standard CLS fix, and applying them
+ * to *these* faces would be a mistake. They do not describe the fallback; they
+ * permanently distort the real font's own metrics, so every line box in the app
+ * would be sized to imitate San Francisco for the entire life of the product in
+ * order to smooth a reflow lasting one paint. The correct construction is a
+ * separate adjusted fallback family (`@font-face { font-family: 'Inter
+ * Fallback'; src: local('…'); ascent-override: … }`) inserted into the stack
+ * between 'Inter' and `system-ui` — and that stack lives in the tokens, which
+ * this change deliberately does not touch. Preloading the sans closes most of
+ * the same gap; the fallback family is the follow-up.
+ */
+
+/* ==========================================================================
+   Inter Variable — interface (§8.3 "Interface: Inter Variable")
+   ========================================================================== */
+
+/*
+ * `font-weight: 100 900` declares the variable weight axis, so the 400/500/600
+ * the type scale asks for are interpolated from this one file rather than
+ * synthesised by the browser's fake-bold, which is what thickens a 600 title
+ * into mud at 16px.
+ *
+ * `format('woff2')`, not the `format('woff2-variations')` the upstream package
+ * ships. That string was a Safari-10-era extension; it is not in CSS Fonts 4,
+ * and the spec's handling of an unrecognised `format()` is to *skip that `src`
+ * entry entirely* — a silent fall-through to the system font in any engine that
+ * has not special-cased it. Plain `woff2` gates nothing: variation axes are
+ * read from the font's own `fvar` table, not from this declaration.
+ */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/fonts/inter-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ==========================================================================
+   Source Serif 4 Variable — long-form (§8.3 "Long-form: a serif")
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Source Serif 4 Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url('/fonts/source-serif-4-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Source Serif 4 Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url('/fonts/source-serif-4-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Source Serif 4 Variable';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url('/fonts/source-serif-4-latin-wght-italic.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Source Serif 4 Variable';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url('/fonts/source-serif-4-latin-ext-wght-italic.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ==========================================================================
+   JetBrains Mono Variable — IDs, codes, technical (§8.3 `mono` role)
+   ========================================================================== */
+
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url('/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url('/fonts/jetbrains-mono-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}

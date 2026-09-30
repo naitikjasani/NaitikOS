@@ -16,6 +16,7 @@
  */
 
 import type { MetadataRoute } from 'next';
+import { THEME_COLOR_DARK } from '@/lib/platform/theme-colors';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -31,13 +32,16 @@ export default function manifest(): MetadataRoute.Manifest {
     display: 'standalone',
     orientation: 'portrait',
     /*
-     * Matches `--color-bg-base` in the dark theme, which §8.7 makes the default.
-     * A mismatch here is visible as a flash of the wrong colour during launch,
-     * before the first paint — the one moment the operator has nothing else to
-     * look at.
+     * The dark surface, which §8.7 makes the default theme.
+     *
+     * These were `#0b0f14` and the comment claimed they matched a token. They
+     * matched nothing — `--color-bg-base` has never existed in any tier — so
+     * the launch splash and the Android status bar were off palette against
+     * every surface in the app. Imported now, and asserted by a test, because
+     * a hand-copied hex with a comment vouching for it is how that happened.
      */
-    background_color: '#0b0f14',
-    theme_color: '#0b0f14',
+    background_color: THEME_COLOR_DARK,
+    theme_color: THEME_COLOR_DARK,
     categories: ['health', 'lifestyle', 'productivity'],
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
