@@ -8,7 +8,9 @@ import {
   createDatabase,
   expireAuthInvitations,
   findPendingAuthInvitation,
+  hasActiveIdentityForEmail,
   provisionTenantSchema,
+  refreshAuthInvitationToken,
   revokeAuthInvitation,
   seedReferenceData,
   SINGLETON_PROFILE_ID,
@@ -46,27 +48,43 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const controlDb = getControlDb();
     const now = systemClock.nowMillis();
     const nowIso = isoFromMillis(now);
-    await expireAuthInvitations(controlDb, email, nowIso);
-    const pending = await findPendingAuthInvitation(controlDb, email, nowIso);
-    if (pending !== null) {
+    if (await hasActiveIdentityForEmail(controlDb, email)) {
       return NextResponse.json(
         {
           error: {
-            code: 'invitation_exists',
-            message: 'This address already has a pending invitation.',
+            code: 'account_exists',
+            message: 'This address already has an Ekayu account.',
             traceId,
           },
         },
         { status: 409 },
       );
     }
-
+    await expireAuthInvitations(controlDb, email, nowIso);
+    const pending = await findPendingAuthInvitation(controlDb, email, nowIso);
     const service = createSupabaseAdmin();
-    const profileId = randomUUID();
-    const storageSchema = tenantSchemaName(profileId);
+    const logFailure = (reason: string): void =>
+      guarded.context.platform.observability.logger.warn('invitation link generation failed', {
+        traceId,
+        component: 'auth.invitations.post',
+        identifiers: { name: reason },
+      });
     const token = randomBytes(32).toString('base64url');
     const tokenHash = createHash('sha256').update(token).digest('hex');
     const expiresAt = isoFromMillis(now + 7 * 24 * 60 * 60 * 1000);
+
+    if (pending !== null) {
+      // A fresh link for someone already invited: their store exists, so only
+      // the secret changes. The Auth user exists too, so the provider issues a
+      // sign-in link rather than a second invitation.
+      const link = await generateLink(service, 'magiclink', email, parsed.data.displayName, logFailure);
+      if (link === null) return deliveryFailed(traceId);
+      await refreshAuthInvitationToken(controlDb, { id: pending.id, tokenHash, expiresAt, now: nowIso });
+      return created(email, pending.displayName, expiresAt, inviteUrl(token, link));
+    }
+
+    const profileId = randomUUID();
+    const storageSchema = tenantSchemaName(profileId);
 
     await provisionTenantSchema(controlDb, storageSchema);
 
@@ -97,33 +115,77 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       expiresAt,
     });
 
-    const redirectTo = new URL('/auth/callback', clientEnv.NEXT_PUBLIC_SITE_URL);
-    redirectTo.searchParams.set('inviteToken', token);
-
-    const invited = await service.auth.admin.inviteUserByEmail(email, {
-      redirectTo: redirectTo.toString(),
-      data: { display_name: parsed.data.displayName },
-    });
-
-    if (invited.error !== null) {
+    // An Auth user can already exist for this address, for example after an
+    // earlier attempt whose invitation was revoked. Then only a sign-in link
+    // can be issued; redemption still requires this invitation's token.
+    const link =
+      (await generateLink(service, 'invite', email, parsed.data.displayName, logFailure)) ??
+      (await generateLink(service, 'magiclink', email, parsed.data.displayName, logFailure));
+    if (link === null) {
       await revokeAuthInvitation(controlDb, profileId, isoFromMillis(systemClock.nowMillis()));
-      return NextResponse.json(
-        {
-          error: {
-            code: 'invitation_delivery_failed',
-            message: 'The invitation could not be sent.',
-            traceId,
-          },
-        },
-        { status: 502 },
-      );
+      return deliveryFailed(traceId);
     }
 
-    return NextResponse.json(
-      { data: { email, displayName: parsed.data.displayName, expiresAt } },
-      { status: 201 },
-    );
+    return created(email, parsed.data.displayName, expiresAt, inviteUrl(token, link));
   } catch (error) {
     return unhandledErrorResponse('auth.invitations.post', traceId, error);
   }
+}
+
+type LinkType = 'invite' | 'magiclink';
+
+/**
+ * Ask the provider for a single-use link without sending its email.
+ *
+ * The provider's built-in mailer only delivers to the project team unless a
+ * custom SMTP server is configured, and its links put the session in a URL
+ * fragment the server never sees. The owner sends this link themselves; the
+ * callback verifies its hash server-side.
+ */
+async function generateLink(
+  service: ReturnType<typeof createSupabaseAdmin>,
+  type: LinkType,
+  email: string,
+  displayName: string,
+  onFailure: (reason: string) => void,
+): Promise<{ readonly hashedToken: string; readonly type: LinkType } | null> {
+  const result =
+    type === 'invite'
+      ? await service.auth.admin.generateLink({ type, email, options: { data: { display_name: displayName } } })
+      : await service.auth.admin.generateLink({ type, email });
+  const hashedToken = result.data.properties?.hashed_token;
+  if (result.error !== null || hashedToken === undefined || hashedToken === '') {
+    onFailure(result.error?.name ?? 'no_token_returned');
+    return null;
+  }
+  return { hashedToken, type };
+}
+
+function inviteUrl(token: string, link: { readonly hashedToken: string; readonly type: LinkType }): string {
+  const url = new URL('/auth/callback', clientEnv.NEXT_PUBLIC_SITE_URL);
+  url.searchParams.set('inviteToken', token);
+  url.searchParams.set('token_hash', link.hashedToken);
+  url.searchParams.set('type', link.type);
+  return url.toString();
+}
+
+function created(email: string, displayName: string, expiresAt: string, url: string): NextResponse {
+  return NextResponse.json(
+    { data: { email, displayName, expiresAt, inviteUrl: url } },
+    // The link is a credential: never let anything between here and the owner keep a copy.
+    { status: 201, headers: { 'cache-control': 'no-store' } },
+  );
+}
+
+function deliveryFailed(traceId: string): NextResponse {
+  return NextResponse.json(
+    {
+      error: {
+        code: 'invitation_delivery_failed',
+        message: 'The invitation link could not be created. Try again in a moment.',
+        traceId,
+      },
+    },
+    { status: 502 },
+  );
 }

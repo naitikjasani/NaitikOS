@@ -112,6 +112,12 @@ export type AuthProvider = {
 
   /** Exchange an OAuth or magic-link code for a session. */
   exchangeCodeForSession?(code: string): Promise<Result<ProviderIdentity, DomainError>>;
+  /**
+   * Verify a single-use email link generated server-side (an invitation, or a
+   * fresh link for an invitee who has not finished signing up) and establish
+   * the session. Optional for the same reason as the code exchange.
+   */
+  verifyEmailLink?(tokenHash: string, type: 'invite' | 'magiclink'): Promise<Result<ProviderIdentity, DomainError>>;
 
   /** Send a magic link (§5.4's specified strategy, not yet enabled). */
   sendMagicLink?(email: string, redirectTo: string): Promise<Result<void, DomainError>>;

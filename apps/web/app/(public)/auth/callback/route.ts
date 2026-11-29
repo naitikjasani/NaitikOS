@@ -36,11 +36,21 @@ function failureRedirect(request: NextRequest, reason: CallbackFailure): NextRes
 }
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
-  const code = request.nextUrl.searchParams.get('code');
+  const params = request.nextUrl.searchParams;
+  const code = params.get('code');
+  // An invitation link carries a token hash from `auth.admin.generateLink`
+  // instead of a PKCE code: no browser started that flow, so there is no
+  // verifier to bind a code to. The hash is single-use and short-lived.
+  const tokenHash = params.get('token_hash');
+  const linkType = params.get('type');
+  const emailLink: { readonly tokenHash: string; readonly type: 'invite' | 'magiclink' } | null =
+    tokenHash !== null && tokenHash !== '' && (linkType === 'invite' || linkType === 'magiclink')
+      ? { tokenHash, type: linkType }
+      : null;
 
   // The provider reports its own failures here — a cancelled consent screen,
   // a misconfigured client. Nothing to exchange.
-  if (request.nextUrl.searchParams.has('error') || code === null || code === '') {
+  if (params.has('error') || ((code === null || code === '') && emailLink === null)) {
     return failureRedirect(request, 'invalid_code');
   }
 
@@ -49,7 +59,12 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 
   const provider = createSupabaseAuthProvider(supabase);
 
-  const exchanged = await provider.exchangeCodeForSession?.(code);
+  const exchanged =
+    code !== null && code !== ''
+      ? await provider.exchangeCodeForSession?.(code)
+      : emailLink !== null && params.get('inviteToken') !== null
+        ? await provider.verifyEmailLink?.(emailLink.tokenHash, emailLink.type)
+        : undefined;
   if (exchanged === undefined || isErr(exchanged)) {
     return failureRedirect(request, 'invalid_code');
   }

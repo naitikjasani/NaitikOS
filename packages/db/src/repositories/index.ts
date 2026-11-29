@@ -12,6 +12,8 @@ export {
   createAuthInvitation,
   expireAuthInvitations,
   findPendingAuthInvitation,
+  hasActiveIdentityForEmail,
+  refreshAuthInvitationToken,
   redeemAuthInvitation,
   revokeAuthInvitation,
 } from './invitation.repository';

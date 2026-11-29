@@ -127,3 +127,36 @@ export async function expireAuthInvitations(db: Database, email: string, now: st
       ),
     );
 }
+
+/**
+ * Replace a pending invitation's secret and expiry, for a fresh link.
+ *
+ * The old link stops working at once because only the new hash is stored.
+ * The invitee's store is untouched: it was provisioned with the first link.
+ */
+export async function refreshAuthInvitationToken(
+  db: Database,
+  input: { readonly id: string; readonly tokenHash: string; readonly expiresAt: string; readonly now: string },
+): Promise<void> {
+  await db
+    .update(authInvitation)
+    .set({ tokenHash: input.tokenHash, expiresAt: input.expiresAt, updatedAt: input.now })
+    .where(
+      and(
+        eq(authInvitation.id, input.id),
+        isNull(authInvitation.acceptedAt),
+        isNull(authInvitation.revokedAt),
+        isNull(authInvitation.deletedAt),
+      ),
+    );
+}
+
+/** Whether an address already belongs to an active account, invited or not. */
+export async function hasActiveIdentityForEmail(db: Database, email: string): Promise<boolean> {
+  const [row] = await db
+    .select({ id: authIdentity.id })
+    .from(authIdentity)
+    .where(and(eq(authIdentity.email, email), isNull(authIdentity.disabledAt), isNull(authIdentity.deletedAt)))
+    .limit(1);
+  return row !== undefined;
+}

@@ -10,13 +10,13 @@ This guide takes you from your first email to using Ekayu every day.
 
 Ekayu is invite-only, so there is no public sign-up page.
 
-1. **Watch for the invite email.** Naitik sends it to your email address. It comes from Ekayu's sign-in service (Supabase), so check your spam folder if you don't see it.
-2. **Open the link in the email.** It takes you to **Set your password**. Choose a password you don't use anywhere else. Only you know it; nobody, including Naitik, can see it.
-3. **Sign in** at https://ekayu.vercel.app with your email address and the password you just set.
+1. **Open your invite link.** Naitik sends it to you directly, by message or email. Open it on the phone or computer you'll use Ekayu on.
+2. **Choose a password.** The link takes you to **Finish setting up your account**. Choose a password you don't use anywhere else. Only you know it; nobody, including Naitik, can see it.
+3. **Sign in next time** at https://ekayu.vercel.app with your email address and that password.
 
 You start with a completely empty record. Nobody else's data is visible to you, and yours isn't visible to anyone else.
 
-> The invite link works once and expires. If it has expired or doesn't work, ask Naitik to send a new one.
+> The link works once and only for about an hour. If it has expired or says "not valid", ask Naitik for a new one.
 
 ---
 
@@ -97,8 +97,8 @@ Imports are one-time file uploads. Ekayu never connects directly to your bank, c
 
 | Problem | What to do |
 |---|---|
-| The invite link doesn't work or has expired | Ask Naitik to send a new invite. |
-| You forgot your password | Ask Naitik to send you a password-reset email. |
+| The invite link doesn't work or has expired | Ask Naitik for a new link. |
+| You forgot your password | Contact Naitik. There's no self-service reset yet. |
 | You were signed out | Sessions end after 30 days without use. Just sign in again. |
 | Entries say "unsynced" | Get back online and tap **Retry**. Don't clear browser data until they've synced. |
 | Ask doesn't answer | Check that AI is switched on in **Settings → AI**. |

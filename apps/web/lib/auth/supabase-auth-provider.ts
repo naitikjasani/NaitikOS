@@ -273,6 +273,25 @@ export function createSupabaseAuthProvider(client: SupabaseClient): AuthProvider
       return ok(identity);
     },
 
+    async verifyEmailLink(
+      tokenHash: string,
+      type: 'invite' | 'magiclink',
+    ): Promise<Result<ProviderIdentity, DomainError>> {
+      // Server-side verification of a link from `auth.admin.generateLink`.
+      // Unlike the provider's own email, nothing arrives in a URL fragment the
+      // server cannot read, so the session is set in this response's cookies.
+      const { data, error } = await client.auth.verifyOtp({ token_hash: tokenHash, type });
+
+      if (error !== null) return err(toDomainError(error));
+
+      const identity = data.user === null ? null : toIdentity(data.user, inferStrategy(data.user));
+      if (identity === null) {
+        return err(unauthenticatedError('invalid_token', 'That sign-in link is not valid.'));
+      }
+
+      return ok(identity);
+    },
+
     async sendMagicLink(email: string, redirectTo: string): Promise<Result<void, DomainError>> {
       /**
        * §5.4's specified strategy, wired but disabled in the registry.
