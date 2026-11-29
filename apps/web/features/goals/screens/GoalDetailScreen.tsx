@@ -25,6 +25,7 @@ import {
   TrendChart,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { GoalDetail } from '@/lib/platform/goals';
 import { closeGoal } from '../services/goalClient';
 
@@ -68,7 +69,7 @@ export function GoalDetailScreen({ detail }: { readonly detail: GoalDetail }): R
   });
 
   return (
-    <Stack gap="6">
+    <PageSections>
       <Card variant="raised">
         <CardBody>
           <Stack gap="2">
@@ -176,7 +177,7 @@ export function GoalDetailScreen({ detail }: { readonly detail: GoalDetail }): R
           All goals
         </Link>
       </Text>
-    </Stack>
+    </PageSections>
   );
 }
 

@@ -21,6 +21,7 @@ import {
   Text,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { NutritionOverview } from '@/lib/platform/nutrition';
 
 /**
@@ -68,7 +69,7 @@ export type NutritionOverviewScreenProps = {
 
 export function NutritionOverviewScreen({ overview }: NutritionOverviewScreenProps): ReactNode {
   return (
-    <Stack gap="6">
+    <PageSections>
       {/* 1 — Act. §2.2 gates a meal write at ten seconds; a page that puts the
           door to it fifth in a row of small links spends three of them. */}
       <Inline gap="3" wrap>
@@ -209,7 +210,7 @@ export function NutritionOverviewScreen({ overview }: NutritionOverviewScreenPro
           </Inline>
         </CardBody>
       </Card>
-    </Stack>
+    </PageSections>
   );
 }
 

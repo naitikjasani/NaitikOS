@@ -11,6 +11,8 @@ import {
 import type { ConsultationPackDocument, PackSection } from '@naitikos/core';
 import { Button, Divider, Inline, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
+
 /**
  * `/timeline/medical/pack` — §10.7's Consultation Pack.
  *
@@ -50,7 +52,7 @@ export function ConsultationPackScreen({ pack }: ConsultationPackScreenProps): R
   const [specialty, setSpecialty] = useState(pack.specialty);
 
   return (
-    <Stack gap="5">
+    <PageSections>
       {/* --- controls, which do not print --------------------------------- */}
       <div className="nos-no-print">
         <Stack gap="3">
@@ -109,7 +111,7 @@ export function ConsultationPackScreen({ pack }: ConsultationPackScreenProps): R
           <PackSectionBlock key={section} section={section} pack={pack} />
         ))}
       </article>
-    </Stack>
+    </PageSections>
   );
 }
 

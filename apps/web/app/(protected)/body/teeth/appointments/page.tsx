@@ -18,7 +18,7 @@ export default async function DentalAppointmentsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Dental appointments" permission="observation:read" />;
 
-  const overview = await loadTeeth(getDb(), DEFAULT_PROFILE_ZONE);
+  const overview = await loadTeeth(await getDb(), DEFAULT_PROFILE_ZONE);
 
   return (
     <PageContainer title="Dental appointments" description="How long since the last one, and what is booked.">

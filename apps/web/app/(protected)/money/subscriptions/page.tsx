@@ -16,7 +16,7 @@ export default async function SubscriptionsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Subscriptions" permission="observation:read" />;
 
-  const board = await loadSubscriptions(getDb());
+  const board = await loadSubscriptions(await getDb());
 
   return (
     <PageContainer

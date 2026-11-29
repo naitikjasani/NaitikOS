@@ -17,7 +17,7 @@ export default async function TeethPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Teeth" permission="observation:read" />;
 
-  const overview = await loadTeeth(getDb(), DEFAULT_PROFILE_ZONE);
+  const overview = await loadTeeth(await getDb(), DEFAULT_PROFILE_ZONE);
 
   return (
     <PageContainer title="Teeth" description="What has been done, and am I protecting the work?">

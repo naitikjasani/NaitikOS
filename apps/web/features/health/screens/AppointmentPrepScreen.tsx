@@ -16,6 +16,7 @@ import {
   TextAreaField,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { AppointmentPreparation } from '@/lib/platform/health';
 import { recordVisitNotes, saveQuestions } from '../services/healthClient';
 
@@ -89,7 +90,7 @@ export function AppointmentPrepScreen({
   const isPast = appointment.scheduledFor !== null && appointment.scheduledFor < nowIso;
 
   return (
-    <Stack gap="6">
+    <PageSections>
       <Card variant="raised">
         <CardBody>
           <Stack gap="1">
@@ -287,6 +288,6 @@ export function AppointmentPrepScreen({
           </Inline>
         </Stack>
       )}
-    </Stack>
+    </PageSections>
   );
 }

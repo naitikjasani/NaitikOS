@@ -16,6 +16,7 @@ import {
   type BarDatum,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import { queryKeys } from '@/lib/query/QueryProvider';
 import { fetchVolume } from '../services/gymClient';
 
@@ -116,7 +117,7 @@ export function VolumeScreen({
   const excludedTotal = Object.values(data.total.excluded).reduce((sum, count) => sum + count, 0);
 
   return (
-    <Stack gap="5">
+    <PageSections>
       <Card variant="flat">
         <CardBody>
           <Inline justify="between" align="center">
@@ -172,6 +173,6 @@ export function VolumeScreen({
           </CardBody>
         </Card>
       )}
-    </Stack>
+    </PageSections>
   );
 }

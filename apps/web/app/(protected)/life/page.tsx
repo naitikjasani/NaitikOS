@@ -26,7 +26,7 @@
 
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { Card, CardBody, Stack, Text } from '@naitikos/design-system';
+import { Card, CardBody, Grid, Stack, Text } from '@naitikos/design-system';
 
 import { PageContainer } from '@/components/shell';
 
@@ -68,7 +68,9 @@ const MODULES = [
 export default function LifePage(): ReactNode {
   return (
     <PageContainer title="Life" description="What you said mattered, and where the paperwork is.">
-      <Stack gap="2">
+      {/* A grid rather than a column — see `/body/page.tsx` for the argument.
+          §8.4: one column at 360px, three at 1440, no media query. */}
+      <Grid gap="4" minColumnWidth="18rem">
         {MODULES.map((module) => (
           <Card key={module.href} variant="interactive">
             <CardBody>
@@ -90,7 +92,7 @@ export default function LifePage(): ReactNode {
             </CardBody>
           </Card>
         ))}
-      </Stack>
+      </Grid>
     </PageContainer>
   );
 }

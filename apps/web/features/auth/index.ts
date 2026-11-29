@@ -7,6 +7,7 @@
  */
 
 export { SignInScreen } from './screens/SignInScreen';
+export { SetPasswordForm } from './components/SetPasswordForm';
 export { SessionProvider } from './components/SessionProvider';
 export { useSession } from './hooks/useSession';
 export type { ClientSession, SessionContextValue } from './hooks/useSession';

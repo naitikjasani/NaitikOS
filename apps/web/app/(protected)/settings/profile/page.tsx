@@ -23,7 +23,7 @@ export default async function ProfilePage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('settings:write');
   if (!authorized.ok) return <PermissionRevoked title="Crisis plan" permission="settings:write" />;
 
-  const plan = await createMindRepository(getDb()).activeCrisisPlan();
+  const plan = await createMindRepository(await getDb()).activeCrisisPlan();
 
   return (
     <PageContainer title="Crisis plan" description="Written when well, shown back when it is needed.">

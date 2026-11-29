@@ -25,7 +25,7 @@ export default async function CalibrationPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Calibration" permission="observation:read" />;
 
-  const db = getDb();
+  const db = await getDb();
 
   return (
     <PageContainer

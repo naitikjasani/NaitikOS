@@ -14,6 +14,7 @@ import {
 } from '@naitikos/design-system';
 import { CAREER_KIND_LABELS, PROJECT_STATUS_LABELS, TASK_BUCKET_LABELS } from '@naitikos/core';
 
+import { PageSections } from '@/components/page';
 import type { WorkOverview } from '@/lib/platform/work';
 
 /**
@@ -63,7 +64,7 @@ export function WorkOverviewScreen({ overview }: { readonly overview: WorkOvervi
   const active = overview.projects.filter((project) => project.status === 'active');
 
   return (
-    <Stack gap="6">
+    <PageSections>
       {/* 1 — Act. §4.8's protocol is one line on the day it ships, so the door
           to writing that line is the first control on the page. */}
       <Inline gap="3" wrap>
@@ -269,6 +270,6 @@ export function WorkOverviewScreen({ overview }: { readonly overview: WorkOvervi
           </Inline>
         </CardBody>
       </Card>
-    </Stack>
+    </PageSections>
   );
 }

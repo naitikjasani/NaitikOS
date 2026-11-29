@@ -3,6 +3,8 @@ import { NOTIFICATION_CATEGORIES, NOTIFICATION_DAILY_CAP } from '@naitikos/core'
 import type { NotificationCategory, NotificationPreferences } from '@naitikos/core';
 import { Badge, Card, CardBody, Inline, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
+
 /**
  * `/settings/notifications` — §3.2's "Reminders — opt-in only".
  *
@@ -41,7 +43,7 @@ export type NotificationsSettingsScreenProps = {
 
 export function NotificationsSettingsScreen({ stored }: NotificationsSettingsScreenProps): ReactNode {
   return (
-    <Stack gap="5">
+    <PageSections>
       <Card variant="outlined">
         <CardBody>
           <Stack gap="2">
@@ -132,7 +134,7 @@ export function NotificationsSettingsScreen({ stored }: NotificationsSettingsScr
           </Stack>
         </CardBody>
       </Card>
-    </Stack>
+    </PageSections>
   );
 }
 

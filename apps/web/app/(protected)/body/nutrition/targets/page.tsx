@@ -17,7 +17,7 @@ export default async function TargetsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Targets" permission="observation:read" />;
 
-  const targets = await loadTargets(getDb());
+  const targets = await loadTargets(await getDb());
 
   return (
     <PageContainer title="Targets" description="Time-bounded, so a bulk does not erase the cut that preceded it.">

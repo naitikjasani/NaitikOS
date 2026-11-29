@@ -33,7 +33,7 @@
  * <Suspense fallback={<LoadingState rows={4} label="Loading transactions" />}>
  *   <BudgetedRead
  *     label="money.transactions"
- *     read={() => loadTransactions(getDb(), zone)}
+ *     read={() => loadTransactions(await getDb(), zone)}
  *     title="Could not read your transactions"
  *     description="Every transaction is still recorded, unchanged."
  *   >

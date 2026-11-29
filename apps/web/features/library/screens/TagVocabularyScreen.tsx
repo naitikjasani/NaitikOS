@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Badge, Card, CardBody, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { TagVocabularyBoard } from '@/lib/platform/library';
 
 /**
@@ -32,7 +33,7 @@ import type { TagVocabularyBoard } from '@/lib/platform/library';
 export function TagVocabularyScreen({ board }: { readonly board: TagVocabularyBoard }): ReactNode {
   if (!board.reachable) {
     return (
-      <Stack gap="4">
+      <PageSections>
         <EmptyState
           title="The vocabulary is not readable yet"
           description="The tag tables exist in the schema and nothing reads them. No repository exposes `tag` or `entity_tag`, so this page cannot say how many tags there are — which is not the same as saying there are none."
@@ -54,7 +55,7 @@ export function TagVocabularyScreen({ board }: { readonly board: TagVocabularyBo
             </Stack>
           </CardBody>
         </Card>
-      </Stack>
+      </PageSections>
     );
   }
 
@@ -68,7 +69,7 @@ export function TagVocabularyScreen({ board }: { readonly board: TagVocabularyBo
   }
 
   return (
-    <Stack gap="2">
+    <PageSections>
       {board.tags.map((tag) => (
         <Card key={tag.slug} variant="outlined">
           <CardBody>
@@ -92,6 +93,6 @@ export function TagVocabularyScreen({ board }: { readonly board: TagVocabularyBo
           </CardBody>
         </Card>
       ))}
-    </Stack>
+    </PageSections>
   );
 }

@@ -20,6 +20,7 @@ import {
   ToggleField,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { DocumentDetail } from '@/lib/platform/documents';
 import { confirmResults } from '../services/documentClient';
 
@@ -116,7 +117,7 @@ export function DocumentReviewScreen({
   const usable = acceptedCount > 0 && /^\d{4}-\d{2}-\d{2}$/u.test(collectedDay) && panelName.trim() !== '';
 
   return (
-    <Stack gap="6">
+    <PageSections>
       <Card variant="flat">
         <CardBody>
           <Stack gap="1">
@@ -298,7 +299,7 @@ export function DocumentReviewScreen({
           Lab results
         </Link>
       </Text>
-    </Stack>
+    </PageSections>
   );
 }
 

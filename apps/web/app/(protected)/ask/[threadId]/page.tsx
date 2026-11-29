@@ -22,7 +22,7 @@ export default async function ThreadPage({
   if (!authorized.ok) return <PermissionRevoked title="Enquiry" permission="observation:read" />;
 
   const { threadId } = await params;
-  const detail = await loadThread(getDb(), threadId);
+  const detail = await loadThread(await getDb(), threadId);
 
   if (!detail.ok) {
     return (

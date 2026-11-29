@@ -26,6 +26,7 @@ import {
   TextField,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { SubscriptionRow, SubscriptionsBoard } from '@/lib/platform/money';
 import { cancelSubscription, markSubscriptionReviewed, saveSubscription } from '../services/moneyClient';
 
@@ -120,7 +121,7 @@ export function SubscriptionsScreen({ board }: { readonly board: SubscriptionsBo
   });
 
   return (
-    <Stack gap="6">
+    <PageSections>
       <AddSubscription board={board} onSaved={refresh} />
 
       <Inline gap="6" wrap>
@@ -262,7 +263,7 @@ export function SubscriptionsScreen({ board }: { readonly board: SubscriptionsBo
           ))}
         </Stack>
       )}
-    </Stack>
+    </PageSections>
   );
 }
 

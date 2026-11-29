@@ -18,6 +18,8 @@ import {
 } from '@naitikos/core';
 import { Button, Card, CardBody, Inline, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
+
 import { GhostOverlay } from '../components/GhostOverlay';
 import { ProtocolChecklist } from '../components/ProtocolChecklist';
 
@@ -112,7 +114,7 @@ export function PhotoCaptureScreen({ localTime }: { readonly localTime: string }
   };
 
   return (
-    <Stack gap="5">
+    <PageSections>
       <GhostOverlay
         referenceUrl={null}
         currentUrl={captureUrl}
@@ -246,7 +248,7 @@ export function PhotoCaptureScreen({ localTime }: { readonly localTime: string }
           </Stack>
         </CardBody>
       </Card>
-    </Stack>
+    </PageSections>
   );
 }
 

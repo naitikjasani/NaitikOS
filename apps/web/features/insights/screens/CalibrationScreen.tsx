@@ -7,6 +7,7 @@ import {
 } from '@naitikos/core';
 import { Badge, Card, CardBody, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { CalibrationBoard } from '@/lib/platform/predictions';
 
 /**
@@ -56,7 +57,7 @@ export function CalibrationScreen({ board }: { readonly board: CalibrationBoard 
   const misses = report.resolved - report.withinInterval;
 
   return (
-    <Stack gap="6">
+    <PageSections>
       <Card variant="outlined">
         <CardBody>
           <Stack gap="3">
@@ -195,7 +196,7 @@ export function CalibrationScreen({ board }: { readonly board: CalibrationBoard 
         fitted line is arithmetic rather than information — and nothing here predicts a clinical
         outcome, a symptom course or a medication response, which §10.9 prohibits outright.
       </Text>
-    </Stack>
+    </PageSections>
   );
 }
 

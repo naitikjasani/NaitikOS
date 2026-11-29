@@ -16,7 +16,7 @@ export default async function ProtocolLibraryPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Protocols" permission="observation:read" />;
 
-  const board = await loadProtocolLibrary(getDb());
+  const board = await loadProtocolLibrary(await getDb());
 
   return (
     <PageContainer

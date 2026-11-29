@@ -411,7 +411,7 @@ export function SignInForm({ redirectTo }: SignInFormProps): ReactNode {
             {pending.length > 0 && (
               <Text role="body-sm" tone="secondary">
                 {pending.map((strategy) => strategy.label).join(' and ')}{' '}
-                {pending.length === 1 ? 'is' : 'are'} the intended way in (§5.4) and{' '}
+                {pending.length === 1 ? 'is' : 'are'} the intended way in and{' '}
                 {pending.length === 1 ? 'is' : 'are'} not enabled — both need configuration on the
                 auth provider that this deployment does not have.
               </Text>

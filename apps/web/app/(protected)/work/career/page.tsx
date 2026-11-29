@@ -37,7 +37,7 @@ export default async function CareerPage({
     return typeof value === 'string' && DAY_KEY.test(value) ? value : undefined;
   };
 
-  const board = await loadCareer(getDb(), DEFAULT_PROFILE_ZONE, {
+  const board = await loadCareer(await getDb(), DEFAULT_PROFILE_ZONE, {
     ...(dayKeyParam('from') === undefined ? {} : { fromDayKey: dayKeyParam('from') as string }),
     ...(dayKeyParam('to') === undefined ? {} : { toDayKey: dayKeyParam('to') as string }),
   });

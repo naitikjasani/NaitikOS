@@ -18,7 +18,7 @@ export default async function AppointmentsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Appointments" permission="observation:read" />;
 
-  const appointments = await createHealthRepository(getDb()).appointments();
+  const appointments = await createHealthRepository(await getDb()).appointments();
 
   return (
     <PageContainer title="Appointments" description="What is coming, and the questions worth taking to it.">

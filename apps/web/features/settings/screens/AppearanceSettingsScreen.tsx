@@ -5,6 +5,7 @@ import { DENSITIES, MOTION_PREFERENCES, THEMES } from '@naitikos/core';
 import type { Density, MotionPreference, Theme } from '@naitikos/core';
 import { Badge, Button, Card, CardBody, Inline, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import { useAppearanceStore } from '@/lib/stores/appearance.store';
 
 /**
@@ -50,7 +51,7 @@ export function AppearanceSettingsScreen(): ReactNode {
   const setMotion = useAppearanceStore((state) => state.setMotion);
 
   return (
-    <Stack gap="5">
+    <PageSections>
       <Card variant="outlined">
         <CardBody>
           <Stack gap="3">
@@ -143,7 +144,7 @@ export function AppearanceSettingsScreen(): ReactNode {
           </Stack>
         </CardBody>
       </Card>
-    </Stack>
+    </PageSections>
   );
 }
 

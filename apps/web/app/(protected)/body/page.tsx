@@ -22,7 +22,7 @@
 
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { Card, CardBody, Stack, Text } from '@naitikos/design-system';
+import { Card, CardBody, Grid, Stack, Text } from '@naitikos/design-system';
 
 import { PageContainer } from '@/components/shell';
 
@@ -80,7 +80,18 @@ const MODULES = [
 export default function BodyPage(): ReactNode {
   return (
     <PageContainer title="Body" description="Am I getting stronger, and is what I am doing working?">
-      <Stack gap="2">
+      {/*
+        A grid, not a column (§8.4).
+
+        Nine doors stacked one per row made each card a 992px rectangle holding
+        a 300px sentence at 1440, and pushed the ninth module below the fold on
+        a laptop. `Grid` is intrinsically responsive — `minmax(min(18rem,
+        100%), 1fr)` is one column at 360px and three at 1440 with no media
+        query — so the phone layout is unchanged and the desktop one is the
+        progressive enhancement §8.4 asks for. Nothing here is data, so §8.2
+        does not arise: these are navigation targets.
+      */}
+      <Grid gap="4" minColumnWidth="18rem">
         {MODULES.map((module) => (
           <Card key={module.href} variant="interactive">
             <CardBody>
@@ -102,7 +113,7 @@ export default function BodyPage(): ReactNode {
             </CardBody>
           </Card>
         ))}
-      </Stack>
+      </Grid>
     </PageContainer>
   );
 }

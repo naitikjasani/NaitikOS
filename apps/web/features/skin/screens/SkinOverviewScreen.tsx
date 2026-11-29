@@ -19,6 +19,8 @@ import {
   TrendChart,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
+
 import { fetchProducts, fetchSkinOverview } from '../services/skinClient';
 
 /**
@@ -86,7 +88,7 @@ export function SkinOverviewScreen({ dayKey }: { readonly dayKey: string }): Rea
     products.data?.products.find((item) => item.product.id === id)?.product.name ?? 'a product';
 
   return (
-    <Stack gap="6">
+    <PageSections>
       {/* 1 — Act. §4.2 measures this module by whether the log happens daily,
           so the log is the first thing on the page and not a link in a row of
           six. */}
@@ -266,6 +268,6 @@ export function SkinOverviewScreen({ dayKey }: { readonly dayKey: string }): Rea
           </Inline>
         </CardBody>
       </Card>
-    </Stack>
+    </PageSections>
   );
 }

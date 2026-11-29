@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Badge, Button, Card, CardBody, Inline, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
+
 /**
  * `/settings/integrations` — §3.2's "Imports: Apple Health, calendar, bank".
  *
@@ -24,7 +26,7 @@ import { Badge, Button, Card, CardBody, Inline, Stack, Text } from '@naitikos/de
 
 export function IntegrationsSettingsScreen(): ReactNode {
   return (
-    <Stack gap="5">
+    <PageSections>
       <Card variant="outlined">
         <CardBody>
           <Stack gap="3">
@@ -135,6 +137,6 @@ export function IntegrationsSettingsScreen(): ReactNode {
           </Stack>
         </CardBody>
       </Card>
-    </Stack>
+    </PageSections>
   );
 }

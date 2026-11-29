@@ -19,7 +19,7 @@ export default async function SymptomsPage(): Promise<ReactNode> {
   if (!authorized.ok) return <PermissionRevoked title="Symptoms" permission="observation:read" />;
 
   const nowMillis = systemClock.nowMillis();
-  const symptoms = await createHealthRepository(getDb()).symptomsBetween(
+  const symptoms = await createHealthRepository(await getDb()).symptomsBetween(
     isoFromMillis(nowMillis - HEALTH_WINDOW_DAYS * 86_400_000),
     isoFromMillis(nowMillis + 86_400_000),
   );

@@ -17,6 +17,7 @@ import {
   Text,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import { MedicationRegisterForm } from '@/features/registers';
 
 import { fetchMedications, logDose } from '../services/mindClient';
@@ -164,7 +165,7 @@ export function MedicationScreen({
   }
 
   return (
-    <Stack gap="5">
+    <PageSections>
       <Inline justify="between" align="center">
         <Text role="caption" tone="tertiary">
           A filtered view of the register. Last {String(data.windowDays)} days.
@@ -271,7 +272,7 @@ export function MedicationScreen({
         A day with no record is not counted as a missed dose. Absence of data is not evidence of
         non-adherence, and conflating the two would make every figure on this page quietly wrong.
       </Text>
-    </Stack>
+    </PageSections>
   );
 }
 

@@ -4,6 +4,7 @@ import { REGION_LABELS, SKIN_STATE_LABELS } from '@naitikos/core';
 import type { BodyRegion, RegionTrend } from '@naitikos/core';
 import { Badge, Card, CardBody, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { AppearanceBoard } from '@/lib/platform/appearance';
 
 /**
@@ -52,7 +53,7 @@ export function AppearanceScreen({ board }: { readonly board: AppearanceBoard })
   const missing = board.elements.filter((element) => element.href === null);
 
   return (
-    <Stack gap="5">
+    <PageSections>
       <Text role="body-sm" tone="secondary">
         {board.fromDayKey} to {board.toDayKey}. Every element is read over the same {String(board.windowDays)}{' '}
         days, so nothing here is being compared across two different windows.
@@ -167,7 +168,7 @@ export function AppearanceScreen({ board }: { readonly board: AppearanceBoard })
           description="This page reads from Skin and Composition. Record a day in either and it appears here."
         />
       )}
-    </Stack>
+    </PageSections>
   );
 }
 

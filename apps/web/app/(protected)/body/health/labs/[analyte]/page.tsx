@@ -21,7 +21,7 @@ export default async function AnalytePage({
   if (!authorized.ok) return <PermissionRevoked title="Analyte" permission="observation:read" />;
 
   const { analyte } = await params;
-  const history = await loadAnalyteHistory(getDb(), analyte);
+  const history = await loadAnalyteHistory(await getDb(), analyte);
 
   return (
     <PageContainer

@@ -54,6 +54,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Card, CardBody, Inline, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import { PageContainer } from '@/components/shell';
 import { LocalDataScreen } from '@/features/settings';
 import { requireServerPermission } from '@/lib/auth/session';
@@ -90,7 +91,7 @@ export default async function PrivacyPage(): Promise<ReactNode> {
       title="Privacy"
       description="Where the encryption boundary sits, what each tier holds, what leaves this machine, and what this browser is still holding."
     >
-      <Stack gap="5">
+      <PageSections>
         <Card variant="outlined">
           <CardBody>
             <Stack gap="2">
@@ -196,7 +197,7 @@ export default async function PrivacyPage(): Promise<ReactNode> {
           </Text>
           <LocalDataScreen />
         </Stack>
-      </Stack>
+      </PageSections>
     </PageContainer>
   );
 }

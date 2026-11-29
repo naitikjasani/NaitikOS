@@ -17,6 +17,7 @@ import {
   Text,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import { queryKeys } from '@/lib/query/QueryProvider';
 import { fetchExercises } from '../services/gymClient';
 
@@ -58,7 +59,7 @@ export function ExerciseLibraryScreen(): ReactNode {
   }
 
   return (
-    <Stack gap="4">
+    <PageSections>
       <SearchField label="Find a movement" value={term} onValueChange={setTerm} placeholder="bench, squat, rdl…" />
 
       {grouped.length === 0 ? (
@@ -93,6 +94,6 @@ export function ExerciseLibraryScreen(): ReactNode {
           </Stack>
         ))
       )}
-    </Stack>
+    </PageSections>
   );
 }

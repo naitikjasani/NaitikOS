@@ -2,9 +2,10 @@
 
 import type { ReactNode } from 'react';
 import { nutrientForMetricKey } from '@naitikos/core';
-import { EmptyState, Stack, Text, TrendChart } from '@naitikos/design-system';
+import { EmptyState, Text, TrendChart } from '@naitikos/design-system';
 import type { ChartData, Series } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { TrendSeries } from '@/lib/platform/nutrition';
 
 /**
@@ -52,7 +53,7 @@ export function TrendsScreen({ series, phase, windowDays }: TrendsScreenProps): 
   }
 
   return (
-    <Stack gap="5">
+    <PageSections>
       {phase !== null && (
         <Text role="caption" tone="tertiary">
           Current phase: {phase}. Targets shown are the ones in force on each day, not today&apos;s.
@@ -68,7 +69,7 @@ export function TrendsScreen({ series, phase, windowDays }: TrendsScreenProps): 
           caveat="A day with nothing logged is drawn as a gap, not as zero. It records that nothing was logged, which is not the same as nothing eaten."
         />
       ))}
-    </Stack>
+    </PageSections>
   );
 }
 

@@ -21,6 +21,8 @@ import {
   useToast,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
+
 import { saveTemplate } from '../services/nutritionClient';
 
 /**
@@ -57,7 +59,7 @@ export function MealTemplatesScreen({ templates, foods }: MealTemplatesScreenPro
   const foodById = new Map(foods.map((food) => [food.id, food]));
 
   return (
-    <Stack gap="4">
+    <PageSections>
       {adding ? (
         <TemplateForm
           foods={foods}
@@ -128,7 +130,7 @@ export function MealTemplatesScreen({ templates, foods }: MealTemplatesScreenPro
           ))}
         </Stack>
       )}
-    </Stack>
+    </PageSections>
   );
 }
 

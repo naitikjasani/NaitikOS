@@ -62,7 +62,9 @@ const clientSchema = z.object({
 
 const serverSchema = z.object({
   /**
-   * The allowlist (§5.4). Comma-separated; normally one address.
+   * The allowlist (§5.4). Comma-separated, but exactly one address while the
+   * application uses a single shared personal-data store. Invites must be
+   * resolved to isolated stores rather than added to this setting.
    *
    * `min(1)` after filtering is enforced by `createAllowlist`, which throws on
    * an empty list. Both checks exist because they fail at different times: this
@@ -77,7 +79,11 @@ const serverSchema = z.object({
         .map((entry) => entry.trim().toLowerCase())
         .filter((entry) => entry.length > 0),
     )
-    .refine((entries) => entries.length > 0, 'AUTH_ALLOWLIST contained no usable addresses.'),
+    .refine((entries) => entries.length > 0, 'AUTH_ALLOWLIST contained no usable addresses.')
+    .refine(
+      (entries) => entries.length === 1,
+      'AUTH_ALLOWLIST must contain one account until private per-user data stores are enabled.',
+    ),
 
   /** Postgres connection string. Validated again by `@naitikos/db`. */
   DATABASE_URL: z.string().url('Must be a postgresql:// connection string.'),

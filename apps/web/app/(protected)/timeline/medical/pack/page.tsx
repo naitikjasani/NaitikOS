@@ -46,7 +46,7 @@ export default async function ConsultationPackPage({
   const raw = params['specialty'];
   const specialty = typeof raw === 'string' ? raw : 'general';
 
-  const db = getDb();
+  const db = await getDb();
 
   return (
     <PageContainer

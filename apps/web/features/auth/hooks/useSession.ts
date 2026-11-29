@@ -24,6 +24,7 @@ import type { Permission, Role } from '@naitikos/core';
 
 /** The client's view. Mirrors the `/api/auth/session` contract — no tokens. */
 export type ClientSession = {
+  readonly subjectId: string;
   readonly email: string;
   readonly role: Role;
   readonly strategy: string;
@@ -77,15 +78,9 @@ export function useSessionValue(
 ): SessionContextValue {
   const [isSigningOut, setIsSigningOut] = useState(false);
 
-  const permissions = useMemo(
-    () => new Set(initial?.permissions ?? []),
-    [initial?.permissions],
-  );
+  const permissions = useMemo(() => new Set(initial?.permissions ?? []), [initial?.permissions]);
 
-  const can = useCallback(
-    (permission: Permission) => permissions.has(permission),
-    [permissions],
-  );
+  const can = useCallback((permission: Permission) => permissions.has(permission), [permissions]);
 
   const signOut = useCallback(async () => {
     setIsSigningOut(true);

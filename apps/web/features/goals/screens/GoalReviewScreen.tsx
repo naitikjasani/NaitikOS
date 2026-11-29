@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { PROGRESS_STATUS_LABELS, describeTarget, explainProgress, formatDay } from '@naitikos/core';
 import { Badge, Card, CardBody, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { GoalReview } from '@/lib/platform/goals';
 
 /**
@@ -33,7 +34,7 @@ import type { GoalReview } from '@/lib/platform/goals';
 export function GoalReviewScreen({ review }: { readonly review: GoalReview }): ReactNode {
   if (review.lines.length === 0) {
     return (
-      <Stack gap="4">
+      <PageSections>
         <EmptyState
           icon="domain.streak"
           title="Nothing to review"
@@ -44,12 +45,12 @@ export function GoalReviewScreen({ review }: { readonly review: GoalReview }): R
             Set a goal
           </Link>
         </Text>
-      </Stack>
+      </PageSections>
     );
   }
 
   return (
-    <Stack gap="5">
+    <PageSections>
       <Text role="body-sm" tone="secondary">
         Compared against what was believed on or before {formatDay(review.since) ?? review.since.slice(0, 10)}.
       </Text>
@@ -111,7 +112,7 @@ export function GoalReviewScreen({ review }: { readonly review: GoalReview }): R
           All goals
         </Link>
       </Text>
-    </Stack>
+    </PageSections>
   );
 }
 

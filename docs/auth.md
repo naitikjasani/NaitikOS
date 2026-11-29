@@ -12,8 +12,8 @@
 Authentication is spread across four layers on purpose. §5.4 places the
 authorization decision "in the API layer where it is testable, readable, and
 version-controlled", and §5.0 requires the durable layer to survive a framework
-rewrite. Both are satisfied by keeping the *decision* framework-free and the
-*mechanism* replaceable.
+rewrite. Both are satisfied by keeping the _decision_ framework-free and the
+_mechanism_ replaceable.
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
@@ -53,23 +53,23 @@ ProviderIdentity ──resolveActor()──▶ AuthState ──authorize()──
 
 `ProviderIdentity` and `Actor` are deliberately different types. A
 `ProviderIdentity` has merely presented a valid credential; an `Actor` has
-passed the allowlist and carries a role from *this application's* data.
+passed the allowlist and carries a role from _this application's_ data.
 `resolveActor()` is the only function that produces an `Actor`, which is how
 §5.4's "checked server-side on every request" is made structural rather than
 remembered.
 
 ### 1.3 Where each rule lives — one place each
 
-| Concern | The single location |
-|---|---|
-| Who may sign in | `core/auth/allowlist.ts` |
-| What a role may do | `core/auth/roles.ts` → `ROLE_PERMISSIONS` |
-| The authorization decision | `core/auth/actor.ts` → `authorize()` |
-| Allowlist + role + audit | `core/auth/resolve.ts` → `resolveActor()` |
-| Server-side "who is this?" | `apps/web/lib/auth/session.ts` → `getAuthState()` |
-| Which routes are public | `apps/web/lib/auth/routes.ts` |
-| Error → HTTP status | `packages/api/src/errors/http.ts` |
-| Supabase SDK usage | `apps/web/lib/auth/supabase-auth-provider.ts` + `lib/supabase/clients.ts` |
+| Concern                    | The single location                                                       |
+| -------------------------- | ------------------------------------------------------------------------- |
+| Who may sign in            | `core/auth/allowlist.ts`                                                  |
+| What a role may do         | `core/auth/roles.ts` → `ROLE_PERMISSIONS`                                 |
+| The authorization decision | `core/auth/actor.ts` → `authorize()`                                      |
+| Allowlist + role + audit   | `core/auth/resolve.ts` → `resolveActor()`                                 |
+| Server-side "who is this?" | `apps/web/lib/auth/session.ts` → `getAuthState()`                         |
+| Which routes are public    | `apps/web/lib/auth/routes.ts`                                             |
+| Error → HTTP status        | `packages/api/src/errors/http.ts`                                         |
+| Supabase SDK usage         | `apps/web/lib/auth/supabase-auth-provider.ts` + `lib/supabase/clients.ts` |
 
 Nothing else compares a role, checks an email against a list, or maps a domain
 error to a status code.
@@ -114,14 +114,14 @@ hold a cookie the proxy waves through.
 
 ### Failure responses
 
-| Situation | Status | Why |
-|---|---|---|
-| Wrong password | 401 | Signing in again may work |
-| Unknown account | 401 | **Identical** to wrong password — no enumeration |
-| Valid credential, not allowlisted | 403 | Signing in again will never work |
-| Unverified email | 403 | Identical response to not-allowlisted |
-| 6th attempt in 15 min | 429 + `Retry-After` | |
-| Missing/mismatched CSRF | 403 | Message does not say which check failed |
+| Situation                         | Status              | Why                                              |
+| --------------------------------- | ------------------- | ------------------------------------------------ |
+| Wrong password                    | 401                 | Signing in again may work                        |
+| Unknown account                   | 401                 | **Identical** to wrong password — no enumeration |
+| Valid credential, not allowlisted | 403                 | Signing in again will never work                 |
+| Unverified email                  | 403                 | Identical response to not-allowlisted            |
+| 6th attempt in 15 min             | 429 + `Retry-After` |                                                  |
+| Missing/mismatched CSRF           | 403                 | Message does not say which check failed          |
 
 ---
 
@@ -137,7 +137,7 @@ sign in ──▶ ACTIVE ──(every request, proxy)──▶ refreshed ──�
 
 - **Length:** 30 days, sliding. §5.4: "Re-authenticating a personal daily-use
   tool constantly is a P1 violation."
-- **Refresh:** in `proxy.ts` only. A Server Component *cannot* set a cookie, so
+- **Refresh:** in `proxy.ts` only. A Server Component _cannot_ set a cookie, so
   a refresh attempted during render is silently discarded. This is the single
   most confusing failure mode in the App Router and the reason the proxy runs
   first and unconditionally.
@@ -168,17 +168,17 @@ Four roles exist; one is in use. Adding a role is one row in `ROLE_PERMISSIONS`
 and one value in the `app_role` enum — **no call site changes**, because no call
 site asks "is this the owner?" They ask "may this actor do X?"
 
-| Permission | owner | clinician | delegate | service |
-|---|:--:|:--:|:--:|:--:|
-| `observation:read` / `:write` | ✅ | read | — | ✅ |
-| `medical:read` / `:write` | ✅ | read | — | read |
-| `journal:*` | ✅ | — | read | — |
-| `media:*` | ✅ | — | — | — |
-| `settings:*` | ✅ | — | — | read |
-| `export:execute` ⚠️ step-up | ✅ | — | — | — |
-| `security:manage` ⚠️ step-up | ✅ | — | — | — |
-| `ai:invoke` | ✅ | — | — | ✅ |
-| `audit:read` | ✅ | ✅ | — | — |
+| Permission                    | owner | clinician | delegate | service |
+| ----------------------------- | :---: | :-------: | :------: | :-----: |
+| `observation:read` / `:write` |  ✅   |   read    |    —     |   ✅    |
+| `medical:read` / `:write`     |  ✅   |   read    |    —     |  read   |
+| `journal:*`                   |  ✅   |     —     |   read   |    —    |
+| `media:*`                     |  ✅   |     —     |    —     |    —    |
+| `settings:*`                  |  ✅   |     —     |    —     |  read   |
+| `export:execute` ⚠️ step-up   |  ✅   |     —     |    —     |    —    |
+| `security:manage` ⚠️ step-up  |  ✅   |     —     |    —     |    —    |
+| `ai:invoke`                   |  ✅   |     —     |    —     |   ✅    |
+| `audit:read`                  |  ✅   |    ✅     |    —     |    —    |
 
 Two entries are deliberate and worth not "fixing":
 
@@ -202,7 +202,7 @@ permission. `if (actor.role === 'owner')` breaks when a second role appears;
 That is not an unfinished migration. §5.4 states the position:
 
 > Row Level Security is enabled on every table as defence in depth — but it is
-> explicitly *not* the primary authorization mechanism… Encoding domain rules in
+> explicitly _not_ the primary authorization mechanism… Encoding domain rules in
 > RLS policies is a maintenance trap at C2 horizons.
 
 Combined with:
@@ -211,18 +211,18 @@ Combined with:
 > deliberately.
 
 RLS with no policy denies everything. Since the architecture forbids the
-PostgREST path entirely, making that path return *nothing* is both stricter and
+PostgREST path entirely, making that path return _nothing_ is both stricter and
 less code than maintaining 72 policy sets for access that should never happen.
 
 **Why this matters concretely:** `NEXT_PUBLIC_SUPABASE_ANON_KEY` ships in the
-browser bundle. It is public. It is harmless *only* because of migration 0004.
+browser bundle. It is public. It is harmless _only_ because of migration 0004.
 Remove that migration and the anon key becomes a full data breach.
 
-| Role | Reaches the data? | How |
-|---|---|---|
-| Application (`postgres`, BYPASSRLS) | ✅ | Direct connection, through the API layer |
-| `anon` / `authenticated` (PostgREST) | ❌ | RLS denies **and** grants revoked |
-| Any role granted `SELECT` later | ❌ | RLS still denies — verified by test |
+| Role                                 | Reaches the data? | How                                      |
+| ------------------------------------ | ----------------- | ---------------------------------------- |
+| Application (`postgres`, BYPASSRLS)  | ✅                | Direct connection, through the API layer |
+| `anon` / `authenticated` (PostgREST) | ❌                | RLS denies **and** grants revoked        |
+| Any role granted `SELECT` later      | ❌                | RLS still denies — verified by test      |
 
 That last row is tested behaviourally, not just by configuration:
 `rls.test.ts` creates a role, grants it `SELECT ON metric`, and asserts it reads
@@ -242,28 +242,28 @@ fails if one appears, and fails if a new table is added without RLS.
 
 ### Implemented
 
-| Control | Where | Note |
-|---|---|---|
-| Single-email allowlist | `core/auth/allowlist.ts` | Checked every request; throws at boot if empty |
-| Constant-time comparison | allowlist, CSRF | Negligible threat, cheap habit |
-| No account enumeration | provider adapter | All credential failures identical |
-| CSRF: origin + double-submit | `api/middleware/csrf.ts` | Origin is primary, token is backup |
-| Rate limiting | `api/middleware/rate-limit.ts` | 5/15min sign-in, 3/15min step-up |
-| CSP, nonce-based, `strict-dynamic` | `api/middleware/security-headers.ts` | Per-request nonce from the proxy |
-| HSTS, 2 years, preload | same | Production only — localhost would be poisoned |
-| `Referrer-Policy: same-origin` | same | Paths here are sensitive: `/body/skin/treatments` |
-| `Permissions-Policy` | same | Microphone denied; camera allowed for §4.2 |
-| Environment validation | `apps/web/lib/env.ts` | Fails at process start, not at first use |
-| Audit hooks | `db/repositories/audit.repository.ts` | Every sign-in, refusal, and denial |
-| No tokens in JS | session contract | httpOnly cookies only; response bodies carry none |
-| `robots: noindex` | root layout | A crawler confirming the account exists is step one |
+| Control                            | Where                                 | Note                                                |
+| ---------------------------------- | ------------------------------------- | --------------------------------------------------- |
+| Single-email allowlist             | `core/auth/allowlist.ts`              | Checked every request; throws at boot if empty      |
+| Constant-time comparison           | allowlist, CSRF                       | Negligible threat, cheap habit                      |
+| No account enumeration             | provider adapter                      | All credential failures identical                   |
+| CSRF: origin + double-submit       | `api/middleware/csrf.ts`              | Origin is primary, token is backup                  |
+| Rate limiting                      | `api/middleware/rate-limit.ts`        | 5/15min sign-in, 3/15min step-up                    |
+| CSP, nonce-based, `strict-dynamic` | `api/middleware/security-headers.ts`  | Per-request nonce from the proxy                    |
+| HSTS, 2 years, preload             | same                                  | Production only — localhost would be poisoned       |
+| `Referrer-Policy: same-origin`     | same                                  | Paths here are sensitive: `/body/skin/treatments`   |
+| `Permissions-Policy`               | same                                  | Microphone denied; camera allowed for §4.2          |
+| Environment validation             | `apps/web/lib/env.ts`                 | Fails at process start, not at first use            |
+| Audit hooks                        | `db/repositories/audit.repository.ts` | Every sign-in, refusal, and denial                  |
+| No tokens in JS                    | session contract                      | httpOnly cookies only; response bodies carry none   |
+| `robots: noindex`                  | root layout                           | A crawler confirming the account exists is step one |
 
 ### Deliberate trade-offs
 
 **`style-src 'unsafe-inline'`.** Tailwind v4 and Next both emit inline
 `<style>` during hydration, and nonce-ing them is not currently possible without
 patching the framework. Residual risk is CSS injection — defacement, and
-selector-based inference with effort. It is *not* exfiltration, because
+selector-based inference with effort. It is _not_ exfiltration, because
 `connect-src` still holds. **Revisit when** Next supports style nonces, or when
 the design system lands and the inline surface is known.
 
@@ -274,7 +274,7 @@ when** the deployment stops being single-instance.
 
 **CSRF cookie is not httpOnly.** Required — double-submit works by having client
 JS read it. Safe because the token is not a credential; the security property is
-that a cross-origin attacker cannot *read* it, which same-origin policy provides
+that a cross-origin attacker cannot _read_ it, which same-origin policy provides
 regardless.
 
 **Step-up reuses `signInWithPassword`.** Supabase's own `reauthenticate()` sends
@@ -288,14 +288,14 @@ requires — but it is a workaround, not the intended API.
 
 Strategies are entries in `STRATEGY_REGISTRY` (`core/auth/strategies.ts`), not
 branches in a flow. Nothing in the guards, session model, allowlist, or audit
-trail asks *how* a user signed in.
+trail asks _how_ a user signed in.
 
-| Strategy | Status | To enable |
-|---|---|---|
-| `password` | ✅ enabled | — |
-| `magic_link` | wired, disabled | Configure SMTP on the Supabase project; flip `enabled`. The adapter method exists and already sets `shouldCreateUser: false` |
-| `passkey` | not implemented | Needs a WebAuthn ceremony the adapter does not have. §5.4's **preferred** factor |
-| `oauth_google` | wired, disabled | Configure the provider; flip `enabled`. Callback route, code exchange, and allowlist check all handle it already |
+| Strategy       | Status          | To enable                                                                                                                    |
+| -------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `password`     | ✅ enabled      | —                                                                                                                            |
+| `magic_link`   | wired, disabled | Configure SMTP on the Supabase project; flip `enabled`. The adapter method exists and already sets `shouldCreateUser: false` |
+| `passkey`      | not implemented | Needs a WebAuthn ceremony the adapter does not have. §5.4's **preferred** factor                                             |
+| `oauth_google` | wired, disabled | Configure the provider; flip `enabled`. Callback route, code exchange, and allowlist check all handle it already             |
 
 ### The divergence from §5.4, stated plainly
 
@@ -320,7 +320,7 @@ receives health data, but it does learn every sign-in time — which for a
 daily-use health tool is a behavioural record of when its user was awake,
 anxious, or in a clinic, accruing to a third party the user cannot audit.
 Smaller than an analytics SDK; not zero. Enabling it is legitimate; enabling it
-*silently* is not, which is why the flag is in version control next to this
+_silently_ is not, which is why the flag is in version control next to this
 paragraph rather than in a provider dashboard.
 
 ---
@@ -338,6 +338,13 @@ pnpm --filter @naitikos/web dev
 `AUTH_ALLOWLIST` must contain at least one address or the process refuses to
 start. That is intentional: §5.4 calls the allowlist "the actual authorization
 model", and a typo in its variable name must not be survivable.
+
+The owner issues invitations from **Settings → People and access**. Each
+invite creates an empty private schema and is bound to the recipient's verified
+email. The Supabase project must have email sign-ups disabled, email confirmation
+enabled, and `SUPABASE_SERVICE_ROLE_KEY` configured so the server can send the
+invite. `pnpm db:migrate` applies new migrations to the public control schema and
+every registered private schema before deployment.
 
 ### Supabase project checklist
 
@@ -373,15 +380,15 @@ SELECT occurred_at, after_state->>'kind' AS event, after_state->>'email', trace_
 
 ## 9. Test coverage
 
-| Suite | Tests | Covers |
-|---|---:|---|
-| `core/auth/authorization.test.ts` | 24 | Matrix, `authorize`, step-up, allowlist, registry |
-| `core/auth/resolve.test.ts` | 12 | The allowlist seam, first sign-in, races, audit |
-| `db/repositories/identity.repository.test.ts` | 18 | Idempotency, revocation, no role escalation, C1 |
-| `db/schema/rls.test.ts` | 5 | RLS on every table; behavioural denial proof |
-| `api/api.test.ts` | 55 | Contracts, error mapping, CSRF, rate limit, headers |
-| `web/lib/auth/routes.test.ts` | 24 | Default deny, open redirect |
-| `web/lib/auth/flow.test.ts` | 21 | End-to-end: credentials → HTTP status |
+| Suite                                         | Tests | Covers                                              |
+| --------------------------------------------- | ----: | --------------------------------------------------- |
+| `core/auth/authorization.test.ts`             |    24 | Matrix, `authorize`, step-up, allowlist, registry   |
+| `core/auth/resolve.test.ts`                   |    12 | The allowlist seam, first sign-in, races, audit     |
+| `db/repositories/identity.repository.test.ts` |    18 | Idempotency, revocation, no role escalation, C1     |
+| `db/schema/rls.test.ts`                       |     5 | RLS on every table; behavioural denial proof        |
+| `api/api.test.ts`                             |    55 | Contracts, error mapping, CSRF, rate limit, headers |
+| `web/lib/auth/routes.test.ts`                 |    24 | Default deny, open redirect                         |
+| `web/lib/auth/flow.test.ts`                   |    21 | End-to-end: credentials → HTTP status               |
 
 Attack cases are written as tests rather than described in comments: open
 redirect (6 vectors), account enumeration, cross-origin CSRF, token mismatch,

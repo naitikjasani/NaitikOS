@@ -5,6 +5,7 @@ import { Avatar, DropdownMenu, Icon, IconButton, Text, Tooltip } from '@naitikos
 
 import { useNavigationStore } from '@/lib/stores/navigation.store';
 import { useSession } from '@/features/auth';
+import { BrandLockup } from './BrandLockup';
 import { RouteProgress } from './RouteProgress';
 
 /**
@@ -45,13 +46,17 @@ export function TopBar({
     <header className="topbar" data-shell-nav>
       <div className="topbar__inner">
         {/*
-          The wordmark stands in for the sidebar's brand below `lg`, where there
+          The lockup stands in for the sidebar's brand below `lg`, where there
           is no sidebar. Hidden at `lg` rather than duplicated, so the name
           appears exactly once on screen at every width.
+
+          The class stays on this wrapper rather than on `BrandLockup`: the
+          lockup sets `display: flex` inline, which would win against the
+          `display: none` above and put two wordmarks on a desktop layout.
         */}
-        <Text role="title-3" as="p" className="topbar__brand">
-          Ekayu
-        </Text>
+        <div className="topbar__brand">
+          <BrandLockup size="md" />
+        </div>
 
         {/*
           Search is the command palette.

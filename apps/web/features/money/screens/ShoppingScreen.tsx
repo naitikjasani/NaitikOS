@@ -18,6 +18,7 @@ import {
   TextField,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { ShoppingBoard, ShoppingRow } from '@/lib/platform/money';
 import { markPurchased, saveShoppingItem } from '../services/moneyClient';
 
@@ -71,7 +72,7 @@ export function ShoppingScreen({
   };
 
   return (
-    <Stack gap="6">
+    <PageSections>
       <AddItem board={board} onSaved={refresh} />
 
       <Inline gap="6" wrap>
@@ -226,7 +227,7 @@ export function ShoppingScreen({
           ))}
         </Stack>
       )}
-    </Stack>
+    </PageSections>
   );
 }
 

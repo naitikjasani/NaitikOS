@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { REVIEW_KIND_LABELS, draftToMarkdown } from '@naitikos/core';
 import { Badge, Button, Card, CardBody, Inline, Stack, Text, TextAreaField } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { ReviewDetail } from '@/lib/platform/reviews';
 import { saveReviewEdit } from '../services/reviewClient';
 
@@ -87,7 +88,7 @@ export function ReviewDetailScreen({ detail }: { readonly detail: ReviewDetail }
     draftToMarkdown(detail.draft) !== review.draftContent;
 
   return (
-    <Stack gap="6">
+    <PageSections>
       <Stack gap="2">
         <Inline gap="3" align="center" justify="between" wrap>
           <Text role="title-3" as="h1">
@@ -253,7 +254,7 @@ export function ReviewDetailScreen({ detail }: { readonly detail: ReviewDetail }
           Back to the reviews
         </Link>
       </Inline>
-    </Stack>
+    </PageSections>
   );
 }
 

@@ -22,14 +22,12 @@ import {
  * `<TrendChart>`, `<DistributionChart>`, `<AdherenceGrid>`,
  * `<ComparisonChart>` — never Recharts."
  *
- * **No charting library is imported yet, and that is deliberate.** Charts are
- * V2 (§2.1 defers all analysis beyond adherence), so importing Recharts now
- * would add a bundle dependency to a PWA with a performance budget (§11.5) for
- * a feature that cannot ship. What exists here is the part that has to be right
- * *before* the first chart: the frame, the legend, the mandatory data table,
+ * **No charting library is imported, and that is deliberate.** Three plots now
+ * exist — `TrendChart`, `BarChart`, `AdherenceGrid` — and all three are plain
+ * SVG and integer arithmetic, which is what C2 asks for and what a pinned
+ * charting library cannot promise. The frame is the part that is the same
+ * whichever plot slots into `children`: the legend, the mandatory data table,
  * and the invariant checks.
- *
- * When the plot layer lands, it slots into `children`. Nothing above it changes.
  *
  * ## What the frame guarantees on behalf of every chart
  *
@@ -38,6 +36,7 @@ import {
  * | A data table toggle is always present | (6) "Every chart has a table." |
  * | The legend is text, never colour alone | (5), §8.13 |
  * | A truncated y-axis is visibly marked | (1) |
+ * | An empty chart says it is empty, and still shows its shape | §10.6, §8.8 |
  * | Interventions are listed as annotations | (2) |
  * | Readable at 360px | (7) |
  */
@@ -48,9 +47,25 @@ export type ChartFrameProps = {
   readonly title: string;
   readonly description?: string;
   readonly data: ChartData;
-  /** The plot. Absent until the chart layer is built. */
+  /** The plot. Absent when a form has no plot built for it yet. */
   readonly children?: ReactNode;
-  /** Height of the plot area. Charts are never taller than they are wide on mobile. */
+  /**
+   * Floor for the plot area, in pixels. **Omit it for an intrinsically sized
+   * plot.**
+   *
+   * This used to default to 240 and be applied as a fixed `height`, and both
+   * halves of that were wrong. `AdherenceGrid` passes no height at all — a
+   * calendar's height is seven rows of square cells, a number only the grid
+   * knows — so a 52-week heatmap was clamped into 240px and its later rows
+   * were painted straight over the content beneath it. In the other direction
+   * `TrendChart`'s 220 was the *SVG's* height, while the readout strip, the
+   * annotation key and the caveat all render inside the same box; they
+   * overflowed it and overlapped the frame's own annotation list.
+   *
+   * A minimum solves both. A plot that knows its height gets it honoured as a
+   * floor and grows past it when its own furniture needs the room; a plot that
+   * does not pass one is simply left alone.
+   */
   readonly height?: number;
   readonly className?: string;
 };
@@ -61,7 +76,7 @@ export function ChartFrame({
   description,
   data,
   children,
-  height = 240,
+  height,
   className,
 }: ChartFrameProps): ReactNode {
   const titleId = useId();
@@ -70,6 +85,29 @@ export function ChartFrame({
 
   const problems = validateChartData(form, data);
   const isTruncated = !data.yAxis.zeroBaseline;
+
+  /*
+   * Empty means "nothing to plot", not "no series".
+   *
+   * A series of ninety nulls is a configured chart with no observations in it,
+   * and it draws exactly the same blank grid as no series at all. Counting
+   * finite values is the only test that catches both.
+   */
+  const isEmpty = !data.series.some((series) =>
+    series.points.some((point) => point.value !== null && Number.isFinite(point.value)),
+  );
+
+  /*
+   * §8.9(5)/§8.13 want the legend because colour must never be the only
+   * identifier — but a bar chart writes every category's name beside its own
+   * bar, so the legend restates the whole chart in a second, worse order. The
+   * rule is satisfied by the direct labels; the legend is just noise.
+   */
+  const showLegend = data.series.length > 1 && form !== 'bar';
+
+  // Applied as a floor in both branches, so the empty state centres inside the
+  // same box the plot would have occupied instead of collapsing to its text.
+  const plotFloor = height === undefined ? undefined : `${String(height)}px`;
 
   return (
     <figure
@@ -118,9 +156,28 @@ export function ChartFrame({
         </Inline>
       )}
 
+      {/*
+        The empty state, as a badge rather than a replacement for the chart.
+
+        §10.6's honesty rule cuts both ways: "not enough data yet" has to be
+        said, and it has to be said *without* pretending the chart does not
+        exist. Swapping the plot for a paragraph teaches nothing about what
+        will appear here; drawing the axes and saying they are empty teaches
+        the shape and the absence at once. It sits above the plot, beside the
+        truncation badge, because a reader should know the grid is empty
+        before they start looking for a line in it.
+      */}
+      {isEmpty && children !== undefined && (
+        <Inline gap="1">
+          <Badge tone="neutral" icon="status.info">
+            Nothing recorded yet — the axes show the shape this chart will take
+          </Badge>
+        </Inline>
+      )}
+
       {/* Legend. Present whenever there are two or more series, and it carries
           the label as text — colour is never the only identifier (§8.13). */}
-      {data.series.length > 1 && (
+      {showLegend && (
         <ul className="nos-chart__legend" role="list">
           {data.series.map((series) => (
             <li key={series.id} className="nos-chart__legend-item">
@@ -140,12 +197,27 @@ export function ChartFrame({
       {showTable ? (
         <ChartDataTable id={tableId} data={data} />
       ) : (
-        <div className="nos-chart__plot" style={{ height: `${String(height)}px` }}>
+        <div
+          className="nos-chart__plot"
+          style={plotFloor === undefined ? undefined : { minHeight: plotFloor }}
+        >
           {children ?? (
-            <div className="nos-chart__placeholder">
+            /*
+              No plot for this form.
+
+              This used to read "The plot layer arrives in V2", which stopped
+              being true the day `TrendChart` landed — and a false placeholder
+              is worse than none, because it tells a reader to stop waiting for
+              something that is already here. What is actually true is narrower:
+              three of §8.9's six prescribed forms are drawn, and this frame was
+              handed one of the other three. `minHeight: inherit` so the state
+              fills the box the plot would have had rather than collapsing.
+            */
+            <div className="nos-chart__placeholder" style={{ minHeight: 'inherit' }}>
               <Icon name="data.chart" label={null} size="lg" />
               <Text role="caption" tone="tertiary" align="center">
-                The plot layer arrives in V2. The table below already holds the data.
+                No {form.replace('-', ' ')} plot is drawn yet. The data table below holds every
+                value.
               </Text>
             </div>
           )}

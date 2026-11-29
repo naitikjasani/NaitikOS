@@ -16,7 +16,7 @@ export default async function ProjectsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Projects" permission="observation:read" />;
 
-  const board = await loadProjects(getDb());
+  const board = await loadProjects(await getDb());
 
   return (
     <PageContainer title="Projects" description="The container above tasks, linked to career artifacts.">

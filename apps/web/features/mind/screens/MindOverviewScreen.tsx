@@ -19,6 +19,8 @@ import {
 } from '@naitikos/design-system';
 import { MIND_SCALES, shiftDayKey } from '@naitikos/core';
 
+import { PageSections } from '@/components/page';
+
 import { fetchMindOverview, type ScaleSeries } from '../services/mindClient';
 import { CrisisCard } from '../components/CrisisCard';
 
@@ -83,7 +85,7 @@ export function MindOverviewScreen({
   const hasAnything = data.scales.some((scale) => scale.points.length > 0);
 
   return (
-    <Stack gap="6">
+    <PageSections>
       {/* First, always, and nothing above it. See the header. */}
       {data.crisis !== null && <CrisisCard plan={data.crisis.plan} />}
 
@@ -264,7 +266,7 @@ export function MindOverviewScreen({
           </Inline>
         </CardBody>
       </Card>
-    </Stack>
+    </PageSections>
   );
 }
 

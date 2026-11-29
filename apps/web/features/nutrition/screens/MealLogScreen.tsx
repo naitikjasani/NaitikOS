@@ -27,6 +27,7 @@ import {
   useToast,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import { recordMealLogDuration } from '@/lib/telemetry/client';
 import type { LogSurface, SuggestionView } from '@/lib/platform/nutrition';
 import { deleteMeal, logMeal, type MealItemDraft } from '../services/nutritionClient';
@@ -190,7 +191,7 @@ export function MealLogScreen({ surface, zone }: MealLogScreenProps): ReactNode 
   }
 
   return (
-    <Stack gap="4">
+    <PageSections>
       {/* --- What is left today ---------------------------------------- */}
       {surface.evaluations.length > 0 && <RemainingStrip evaluations={surface.evaluations} />}
 
@@ -361,7 +362,7 @@ export function MealLogScreen({ surface, zone }: MealLogScreenProps): ReactNode 
           }}
         />
       )}
-    </Stack>
+    </PageSections>
   );
 
   function toggle(entry: SuggestionView): void {

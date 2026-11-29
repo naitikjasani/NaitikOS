@@ -84,6 +84,8 @@
  * Policy
  * ---------------------------------------------------------------------- */
 
+import { getLocalAccountScope } from './account-scope';
+
 /** Namespaced and versioned, so a shape change cannot be read as the old shape. */
 export const DRAFT_KEY_PREFIX = 'naitikos.draft.v1.';
 
@@ -197,7 +199,10 @@ export type Draft = {
 };
 
 export function draftKey(scope: DraftScope): string {
-  return `${DRAFT_KEY_PREFIX}${scope.surface}.${scope.target}`;
+  const account = getLocalAccountScope();
+  const prefix =
+    account === 'legacy' ? DRAFT_KEY_PREFIX : `${DRAFT_KEY_PREFIX}${encodeURIComponent(account)}.`;
+  return `${prefix}${scope.surface}.${scope.target}`;
 }
 
 /**
@@ -209,8 +214,11 @@ export function draftKey(scope: DraftScope): string {
  * interpret.
  */
 export function parseDraftKey(key: string): DraftScope | null {
-  if (!key.startsWith(DRAFT_KEY_PREFIX)) return null;
-  const rest = key.slice(DRAFT_KEY_PREFIX.length);
+  const account = getLocalAccountScope();
+  const prefix =
+    account === 'legacy' ? DRAFT_KEY_PREFIX : `${DRAFT_KEY_PREFIX}${encodeURIComponent(account)}.`;
+  if (!key.startsWith(prefix)) return null;
+  const rest = key.slice(prefix.length);
 
   for (const surface of SURFACES) {
     const marker = `${surface}.`;

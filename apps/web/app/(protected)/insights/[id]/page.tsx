@@ -24,7 +24,7 @@ export default async function InsightDetailPage({
   if (!authorized.ok) return <PermissionRevoked title="Insight" permission="observation:read" />;
 
   const { id } = await params;
-  const db = getDb();
+  const db = await getDb();
 
   return (
     <PageContainer title="Insight" description="The method, the sample, and the rows behind it.">

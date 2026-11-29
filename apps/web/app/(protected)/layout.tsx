@@ -24,11 +24,7 @@ import { SIGN_IN_PATH } from '@/lib/auth/routes';
 
 export const dynamic = 'force-dynamic';
 
-export default async function ProtectedLayout({
-  children,
-}: {
-  children: ReactNode;
-}): Promise<ReactNode> {
+export default async function ProtectedLayout({ children }: { children: ReactNode }): Promise<ReactNode> {
   const state = await getAuthState();
 
   if (state.status !== 'authenticated') {
@@ -40,6 +36,7 @@ export default async function ProtectedLayout({
   return (
     <SessionProvider
       session={{
+        subjectId: actor.subjectId,
         email: actor.email,
         role: actor.role,
         strategy: actor.strategy,
@@ -52,7 +49,7 @@ export default async function ProtectedLayout({
         nothing to cache, and a persisted cache mounted on the sign-in page
         would write an empty payload over a good one on every visit.
       */}
-      <QueryProvider>
+      <QueryProvider key={actor.subjectId}>
         {/*
           §5.11's telemetry, mounted inside the guard rather than at the root: a
           signed-out visitor's navigation is not the operator's, and every §1.4

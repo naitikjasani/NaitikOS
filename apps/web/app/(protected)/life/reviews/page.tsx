@@ -17,7 +17,7 @@ export default async function ReviewsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Reviews" permission="observation:read" />;
 
-  const board = await loadReviews(getDb(), DEFAULT_PROFILE_ZONE);
+  const board = await loadReviews(await getDb(), DEFAULT_PROFILE_ZONE);
 
   return (
     <PageContainer

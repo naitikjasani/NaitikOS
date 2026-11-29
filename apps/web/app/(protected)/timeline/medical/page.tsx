@@ -26,7 +26,7 @@ export default async function MedicalTimelinePage({
   const raw = params['asOf'];
   const asOfIso = typeof raw === 'string' && raw !== '' ? raw : undefined;
 
-  const db = getDb();
+  const db = await getDb();
 
   return (
     <PageContainer

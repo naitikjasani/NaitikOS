@@ -14,6 +14,8 @@ import {
   Text,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
+
 import { fetchProducts } from '../services/skinClient';
 
 /**
@@ -58,7 +60,7 @@ export function ProductsScreen({ dayKey }: { readonly dayKey: string }): ReactNo
     data.products.find((item) => item.product.id === id)?.product.name ?? 'a product';
 
   return (
-    <Stack gap="5">
+    <PageSections>
       <Stack gap="2">
         {data.products.map(({ product, daysInUse }) => (
           <Card key={product.id} variant="outlined">
@@ -121,6 +123,6 @@ export function ProductsScreen({ dayKey }: { readonly dayKey: string }): ReactNo
           </CardBody>
         </Card>
       )}
-    </Stack>
+    </PageSections>
   );
 }

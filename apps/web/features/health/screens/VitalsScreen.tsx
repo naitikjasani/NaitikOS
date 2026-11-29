@@ -8,6 +8,8 @@ import { formatBloodPressure, formatDay, isoFromMillis, systemClock } from '@nai
 import type { VitalReading } from '@naitikos/core';
 import { Button, Card, CardBody, EmptyState, Inline, Stack, Text, TextField } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
+
 import { recordVitals } from '../services/healthClient';
 
 /**
@@ -76,7 +78,7 @@ export function VitalsScreen({
     [systolic, diastolic, heartRate, temperature, spo2].some((value) => value.trim() !== '');
 
   return (
-    <Stack gap="5">
+    <PageSections>
       <Card variant="raised">
         <CardBody>
           <Stack gap="4">
@@ -207,7 +209,7 @@ export function VitalsScreen({
           ))}
         </Stack>
       )}
-    </Stack>
+    </PageSections>
   );
 }
 

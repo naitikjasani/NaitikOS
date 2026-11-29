@@ -17,6 +17,7 @@ import {
   Text,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import { RoutineEditor } from '@/features/registers';
 
 import { clearRoutineStep, fetchRoutines, logRoutineStep } from '../services/skinClient';
@@ -130,7 +131,7 @@ export function RoutineScreen({
 
   if (data.length === 0) {
     return (
-      <Stack gap="4">
+      <PageSections>
         <EmptyState
           icon="domain.routine"
           title="No routine defined"
@@ -142,12 +143,12 @@ export function RoutineScreen({
             },
           }}
         />
-      </Stack>
+      </PageSections>
     );
   }
 
   return (
-    <Stack gap="5">
+    <PageSections>
       <Inline justify="end">
         <Button
           variant="secondary"
@@ -268,6 +269,6 @@ export function RoutineScreen({
           </CardBody>
         </Card>
       ))}
-    </Stack>
+    </PageSections>
   );
 }

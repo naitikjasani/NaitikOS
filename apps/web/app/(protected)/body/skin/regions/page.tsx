@@ -19,7 +19,7 @@ export default async function SkinRegionsPage(): Promise<ReactNode> {
   if (!authorized.ok) return <PermissionRevoked title="Regions" permission="observation:read" />;
 
   const toDayKey = dayKeyInZone(isoFromMillis(systemClock.nowMillis()), DEFAULT_PROFILE_ZONE);
-  const view = await loadSkinRegions(getDb(), { toDayKey });
+  const view = await loadSkinRegions(await getDb(), { toDayKey });
 
   return (
     <PageContainer

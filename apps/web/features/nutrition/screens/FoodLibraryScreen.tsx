@@ -15,6 +15,8 @@ import {
   Text,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
+
 /**
  * `/body/nutrition/foods` — the register behind the log.
  *
@@ -59,7 +61,7 @@ export function FoodLibraryScreen({ foods }: FoodLibraryScreenProps): ReactNode 
   }
 
   return (
-    <Stack gap="4">
+    <PageSections>
       <SearchField
         label="Search foods"
         placeholder="paneer, oats, whey…"
@@ -104,6 +106,6 @@ export function FoodLibraryScreen({ foods }: FoodLibraryScreenProps): ReactNode 
       <Text role="caption" tone="tertiary">
         {String(shown.length)} of {String(foods.length)} foods.
       </Text>
-    </Stack>
+    </PageSections>
   );
 }

@@ -18,7 +18,7 @@ export default async function TreatmentsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('medical:read');
   if (!authorized.ok) return <PermissionRevoked title="Treatments" permission="medical:read" />;
 
-  const board = await loadTreatments(getDb());
+  const board = await loadTreatments(await getDb());
 
   return (
     <PageContainer

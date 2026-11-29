@@ -17,7 +17,7 @@ export default async function PeoplePage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="People" permission="observation:read" />;
 
-  const board = await loadPeople(getDb(), DEFAULT_PROFILE_ZONE);
+  const board = await loadPeople(await getDb(), DEFAULT_PROFILE_ZONE);
 
   return (
     <PageContainer

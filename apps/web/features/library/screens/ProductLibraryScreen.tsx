@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Badge, Card, CardBody, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { ProductEntry, ProductLibraryBoard } from '@/lib/platform/library';
 
 /**
@@ -50,7 +51,7 @@ export function ProductLibraryScreen({ board }: { readonly board: ProductLibrary
   const retired = board.products.filter((entry) => !entry.product.isActive);
 
   return (
-    <Stack gap="6">
+    <PageSections>
       <Text role="body-sm" tone="secondary">
         Read-only. Products are registered and their events recorded on{' '}
         <Link href="/body/skin/products">the skin product register</Link>, which is the one place a product row is
@@ -59,7 +60,7 @@ export function ProductLibraryScreen({ board }: { readonly board: ProductLibrary
 
       <Section title="In the routine" entries={active} emptyNote="Nothing is currently in use." />
       <Section title="Not in use" entries={retired} emptyNote="Nothing has been retired." />
-    </Stack>
+    </PageSections>
   );
 }
 

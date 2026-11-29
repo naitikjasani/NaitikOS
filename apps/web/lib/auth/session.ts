@@ -15,7 +15,13 @@ import type { Result } from '@naitikos/shared';
 import { isErr, isOk } from '@naitikos/shared';
 import type { Actor, Allowlist, AuthState, DomainError, Permission } from '@naitikos/core';
 import { ANONYMOUS, createAllowlist, resolveActor, systemClock } from '@naitikos/core';
-import { createAuthAuditRecorder, createDatabase, createIdentityRepository } from '@naitikos/db';
+import {
+  assertRoutedToSchema,
+  createAuthAuditRecorder,
+  createDatabase,
+  createIdentityRepository,
+  findProfileStorageSchema,
+} from '@naitikos/db';
 import type { Database } from '@naitikos/db';
 import { requirePermission, requireSession } from '@naitikos/api';
 
@@ -33,6 +39,7 @@ import { createSupabaseAuthProvider } from './supabase-auth-provider';
 
 let cachedAllowlist: Allowlist | undefined;
 let cachedDb: Database | undefined;
+const tenantDbs = new Map<string, Promise<Database>>();
 
 function allowlist(): Allowlist {
   cachedAllowlist ??= createAllowlist(serverEnv().AUTH_ALLOWLIST);
@@ -131,9 +138,56 @@ export async function requireServerPermission(
   );
 }
 
-/** The shared database handle, for route handlers that need a repository. */
-export function getDb(): Database {
+/** Control-plane database for identity, invitations, and security audit records. */
+export function getControlDb(): Database {
   return database();
+}
+
+/**
+ * Resolve the authenticated account's private data store.
+ *
+ * Tenant pools use a schema-only search path, so an absent tenant relation
+ * errors instead of reading the owner's identically named public table.
+ */
+export async function getDb(): Promise<Database> {
+  const actor = await getActor();
+  if (actor === null) throw new Error('A private data store requires an authenticated account.');
+
+  const storageSchema = await findProfileStorageSchema(database(), actor.subjectId);
+  if (storageSchema === null) throw new Error('No active private data store is registered for this account.');
+  if (storageSchema === 'public') return database();
+
+  let db = tenantDbs.get(storageSchema);
+  if (db === undefined) {
+    db = openTenantDb(storageSchema);
+    tenantDbs.set(storageSchema, db);
+    // A failed proof is not cached, so the next request tries again.
+    void db.catch(() => tenantDbs.delete(storageSchema));
+  }
+  return db;
+}
+
+/**
+ * Whether the signed-in account is the original owner, whose record lives in
+ * the `public` store. Invited accounts hold the `owner` role inside their own
+ * store, but ADR-0021 keeps issuing invitations with the original owner only.
+ */
+export async function isPrimaryAccount(): Promise<boolean> {
+  const actor = await getActor();
+  if (actor === null) return false;
+  return (await findProfileStorageSchema(database(), actor.subjectId)) === 'public';
+}
+
+/** A pool is handed out only after it proves it reaches the private store. */
+async function openTenantDb(storageSchema: string): Promise<Database> {
+  const candidate = createDatabase(serverEnv().DATABASE_URL, { searchPath: storageSchema });
+  try {
+    await assertRoutedToSchema(candidate, storageSchema);
+    return candidate;
+  } catch (error) {
+    await candidate.$client.end({ timeout: 5 });
+    throw error;
+  }
 }
 
 /** The shared allowlist, for the sign-in handler. */

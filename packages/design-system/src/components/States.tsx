@@ -5,6 +5,7 @@ import { Icon } from '../icons/Icon';
 import type { IconName } from '../icons/registry';
 import { Button } from './Button';
 import { Skeleton, Spinner } from './Display';
+import { LinkButton } from './LinkComponent';
 import { Stack } from '../primitives/Layout';
 import { Text } from '../primitives/Text';
 
@@ -28,6 +29,26 @@ import { Text } from '../primitives/Text';
  * EmptyState
  * ====================================================================== */
 
+/**
+ * The single action that would populate the state.
+ *
+ * §8.8 says "the single action", and the type says so too: one, not an array.
+ *
+ * Two shapes, because the two things an empty state can offer are genuinely
+ * different. `onAction` is a *command* — open a sheet, start a capture.
+ * `href` is *navigation*, which is what an empty state almost always offers,
+ * and which must be a real link rather than a router push behind a button
+ * (see `LinkComponent.tsx` for why, and for the sixty screens that worked
+ * around the absence of this).
+ *
+ * The union is exclusive rather than "both optional": an element that is both
+ * a link and a click handler is an element with two behaviours, and the one
+ * that fires depends on whether the user middle-clicked.
+ */
+export type EmptyStateAction =
+  | { readonly label: string; readonly onAction: () => void; readonly href?: never }
+  | { readonly label: string; readonly href: string; readonly onAction?: never };
+
 export type EmptyStateProps = {
   readonly icon?: IconName;
   readonly title: string;
@@ -38,11 +59,22 @@ export type EmptyStateProps = {
    * stops that reading as a broken screen.
    */
   readonly description: string;
+  readonly action?: EmptyStateAction;
   /**
-   * The single action that would populate it. §8.8 says "the single action",
-   * and the type says so too: one, not an array.
+   * The form the content will take, rendered empty.
+   *
+   * §10.6 requires honesty about insufficiency — it does not require the
+   * absence of form, and prose alone leaves the reader to imagine what a
+   * populated screen looks like. Pass an empty grid, an axis with no line, a
+   * row of blank cells: the container then *shows* what it will become, which
+   * is a stronger statement of "nothing yet" than a sentence saying so.
+   *
+   * Rendered inert and `aria-hidden`: it is a picture of a shape, not
+   * content, and a screen reader walking an empty grid learns nothing. It
+   * also holds layout, the way §8.6 asks skeletons to — and like a skeleton,
+   * it does not animate.
    */
-  readonly action?: { readonly label: string; readonly onAction: () => void };
+  readonly shape?: ReactNode;
   readonly size?: 'sm' | 'md';
   readonly className?: string;
 };
@@ -52,6 +84,7 @@ export function EmptyState({
   title,
   description,
   action,
+  shape,
   size = 'md',
   className,
 }: EmptyStateProps): ReactNode {
@@ -69,11 +102,20 @@ export function EmptyState({
         <Text role="body-sm" tone="secondary" align="center">
           {description}
         </Text>
-        {action !== undefined && (
-          <Button variant="secondary" onClick={action.onAction}>
-            {action.label}
-          </Button>
+        {shape !== undefined && (
+          <div className="nos-state__shape" aria-hidden="true" inert>
+            {shape}
+          </div>
         )}
+        {action !== undefined &&
+          (action.href === undefined ? (
+            <Button variant="secondary" onClick={action.onAction}>
+              {action.label}
+            </Button>
+          ) : (
+            /* A real anchor, from the app's router component (§ `LinkComponent`). */
+            <LinkButton href={action.href}>{action.label}</LinkButton>
+          ))}
       </Stack>
     </div>
   );

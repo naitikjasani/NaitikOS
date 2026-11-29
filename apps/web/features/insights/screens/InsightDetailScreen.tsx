@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Badge, Card, CardBody, Divider, Inline, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { InsightEvidenceRow, InsightRow } from '@/lib/platform/insights';
 
 /**
@@ -28,7 +29,7 @@ export type InsightDetailScreenProps = {
 
 export function InsightDetailScreen({ insight, evidence }: InsightDetailScreenProps): ReactNode {
   return (
-    <Stack gap="5">
+    <PageSections>
       <Stack gap="2">
         <Inline justify="between" align="center" wrap>
           <Text role="title-3" as="h1">
@@ -124,7 +125,7 @@ export function InsightDetailScreen({ insight, evidence }: InsightDetailScreenPr
           Everything ever surfaced
         </Link>
       </Inline>
-    </Stack>
+    </PageSections>
   );
 }
 

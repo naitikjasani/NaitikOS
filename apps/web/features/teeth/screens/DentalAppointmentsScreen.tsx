@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { formatDay } from '@naitikos/core';
 import { Badge, Card, CardBody, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { TeethOverview } from '@/lib/platform/teeth';
 
 /**
@@ -47,7 +48,7 @@ export function DentalAppointmentsScreen({
   const monthsSince = lastVisit === null ? null : monthsBetween(lastVisit, nowIso);
 
   return (
-    <Stack gap="6">
+    <PageSections>
       {overview.appointments.length === 0 ? (
         <EmptyState
           icon="domain.appointment"
@@ -136,7 +137,7 @@ export function DentalAppointmentsScreen({
           Back to Teeth
         </Link>
       </Text>
-    </Stack>
+    </PageSections>
   );
 }
 

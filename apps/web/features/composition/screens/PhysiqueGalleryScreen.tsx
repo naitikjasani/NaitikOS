@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { COMPLIANCE_THRESHOLD } from '@naitikos/core';
 import { Badge, Card, CardBody, Divider, EmptyState, Icon, Inline, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { PhysiquePlate, PhysiqueSeries, PhysiqueGallery } from '@/lib/platform/physique';
 
 /**
@@ -68,7 +69,7 @@ export function PhysiqueGalleryScreen({ gallery }: { readonly gallery: PhysiqueG
   }
 
   return (
-    <Stack gap="5">
+    <PageSections>
       <CaptureNotice gallery={gallery} />
 
       {gallery.series.map((series) => (
@@ -78,7 +79,7 @@ export function PhysiqueGalleryScreen({ gallery }: { readonly gallery: PhysiqueG
       {gallery.undated.length > 0 && <UndatedCard plates={gallery.undated} />}
 
       <ComplianceFilter gallery={gallery} />
-    </Stack>
+    </PageSections>
   );
 }
 

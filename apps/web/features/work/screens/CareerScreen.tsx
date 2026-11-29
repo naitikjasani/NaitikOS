@@ -21,6 +21,7 @@ import {
   ToggleField,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { CareerBoard } from '@/lib/platform/work';
 import { recordCareerEntry } from '../services/workClient';
 
@@ -59,7 +60,7 @@ export function CareerScreen({ board, zone }: { readonly board: CareerBoard; rea
   const period = board.period;
 
   return (
-    <Stack gap="6">
+    <PageSections>
       <AddEntry
         board={board}
         zone={zone}
@@ -169,7 +170,7 @@ export function CareerScreen({ board, zone }: { readonly board: CareerBoard; rea
           ))
         )}
       </Stack>
-    </Stack>
+    </PageSections>
   );
 }
 

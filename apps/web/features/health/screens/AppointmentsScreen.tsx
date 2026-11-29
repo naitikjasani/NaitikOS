@@ -20,6 +20,8 @@ import {
   TextField,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
+
 import { scheduleAppointment } from '../services/healthClient';
 
 /**
@@ -81,7 +83,7 @@ export function AppointmentsScreen({
   const usable = title.trim() !== '' && /^\d{4}-\d{2}-\d{2}$/u.test(day);
 
   return (
-    <Stack gap="6">
+    <PageSections>
       {adding ? (
         <Card variant="raised">
           <CardBody>
@@ -213,6 +215,6 @@ export function AppointmentsScreen({
           )}
         </>
       )}
-    </Stack>
+    </PageSections>
   );
 }

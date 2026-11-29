@@ -52,6 +52,13 @@ export type Executor = Database | Transaction;
 
 type ClientOptions = {
   /**
+   * Route unqualified application tables to one isolated PostgreSQL schema.
+   * The identifier is validated before it is sent as a startup parameter. A
+   * tenant connection never adds `public` as a fallback search path: a missing
+   * tenant table must fail closed instead of resolving to the owner's table.
+   */
+  readonly searchPath?: string;
+  /**
    * Connections in the pool. Defaults to 1.
    *
    * One is correct for serverless (see above) and for the CLI paths — migrate,
@@ -125,6 +132,10 @@ function sslFor(url: string): 'require' | false | undefined {
 
 export function createDatabase(url: string = databaseUrl(), options: ClientOptions = {}) {
   const ssl = sslFor(url);
+
+  if (options.searchPath !== undefined && !/^tenant_[a-f0-9]{32}$/.test(options.searchPath)) {
+    throw new Error('Database search path must be a generated tenant schema name.');
+  }
 
   const sql = postgres(url, {
     /*
@@ -203,7 +214,13 @@ export function createDatabase(url: string = databaseUrl(), options: ClientOptio
      */
     idle_timeout: options.idleTimeoutSeconds ?? 20,
     connect_timeout: 10,
-    connection: { statement_timeout: options.statementTimeoutMs ?? 30_000 },
+    connection: {
+      statement_timeout: options.statementTimeoutMs ?? 30_000,
+      // `search_path` is sent as a PostgreSQL startup parameter for every new
+      // pool connection. Keeping it tenant-only is the isolation boundary: a
+      // missing relation raises an error rather than falling through to public.
+      ...(options.searchPath === undefined ? {} : { search_path: options.searchPath }),
+    },
 
     /* TLS unless the host is explicitly local. See {@link sslFor}. Spread
      * rather than passing `undefined`, because an explicit `sslmode` in the URL

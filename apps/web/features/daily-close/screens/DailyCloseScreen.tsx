@@ -68,6 +68,8 @@ import {
   Text,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
+
 import { CloseFieldControl } from '../components/CloseFieldControl';
 import { useDailyClose } from '../hooks/useDailyClose';
 import { answeredCount, buildCloseSteps } from '../services/steps';
@@ -167,7 +169,7 @@ export function DailyCloseScreen({ dayKey, zone, isToday }: DailyCloseScreenProp
     const recorded = steps.reduce((total, step) => total + answeredCount(step, close.answers), 0);
 
     return (
-      <Stack gap="5">
+      <PageSections>
         <Card>
           <CardBody>
             <Stack gap="3">
@@ -217,7 +219,7 @@ export function DailyCloseScreen({ dayKey, zone, isToday }: DailyCloseScreenProp
             Change an answer
           </Button>
         </Stack>
-      </Stack>
+      </PageSections>
     );
   }
 
@@ -232,7 +234,7 @@ export function DailyCloseScreen({ dayKey, zone, isToday }: DailyCloseScreenProp
   };
 
   return (
-    <Stack gap="4">
+    <PageSections>
       {/*
         The status line. §P1's honesty applied to the one thing the operator
         wants to know before answering anything: has today already been closed?
@@ -443,6 +445,6 @@ export function DailyCloseScreen({ dayKey, zone, isToday }: DailyCloseScreenProp
           here, so finish and submit before you navigate away.
         </Text>
       )}
-    </Stack>
+    </PageSections>
   );
 }

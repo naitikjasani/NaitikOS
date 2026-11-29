@@ -17,7 +17,7 @@ export default async function NutritionPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Nutrition" permission="observation:read" />;
 
-  const overview = await loadNutritionOverview(getDb(), DEFAULT_PROFILE_ZONE);
+  const overview = await loadNutritionOverview(await getDb(), DEFAULT_PROFILE_ZONE);
 
   return (
     <PageContainer title="Nutrition" description="How today is going, and what the protein is made of.">

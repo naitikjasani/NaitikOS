@@ -23,7 +23,7 @@ export default async function ProgramPage({
   if (!authorized.ok) return <PermissionRevoked title="Program" permission="observation:read" />;
 
   const { id } = await params;
-  const detail = await loadProgram(getDb(), DEFAULT_PROFILE_ZONE, id);
+  const detail = await loadProgram(await getDb(), DEFAULT_PROFILE_ZONE, id);
 
   if (!detail.ok) {
     return (

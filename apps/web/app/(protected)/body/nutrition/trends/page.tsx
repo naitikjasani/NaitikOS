@@ -17,7 +17,7 @@ export default async function NutritionTrendsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Trends" permission="observation:read" />;
 
-  const trends = await loadNutritionTrends(getDb(), DEFAULT_PROFILE_ZONE);
+  const trends = await loadNutritionTrends(await getDb(), DEFAULT_PROFILE_ZONE);
 
   return (
     <PageContainer title="Trends" description="Daily totals against the target that was in force on each day.">

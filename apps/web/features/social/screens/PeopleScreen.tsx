@@ -28,6 +28,7 @@ import {
   Text,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { PeopleBoard } from '@/lib/platform/social';
 import { recordInteraction, savePerson } from '../services/socialClient';
 
@@ -93,7 +94,7 @@ export function PeopleScreen({ board, zone }: { readonly board: PeopleBoard; rea
   });
 
   return (
-    <Stack gap="5">
+    <PageSections>
       {problem !== null && (
         <Text role="body-sm" tone="critical">
           {problem}
@@ -174,7 +175,7 @@ export function PeopleScreen({ board, zone }: { readonly board: PeopleBoard; rea
           </Stack>
         </CardBody>
       </Card>
-    </Stack>
+    </PageSections>
   );
 }
 

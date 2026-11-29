@@ -28,6 +28,7 @@ import {
   TextField,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { GoalsOverview } from '@/lib/platform/goals';
 import { createGoal, type GoalTargetDraft } from '../services/goalClient';
 
@@ -62,7 +63,7 @@ export function GoalsScreen({ overview }: { readonly overview: GoalsOverview }):
   const closed = overview.goals.filter((entry) => entry.goal.status !== 'active');
 
   return (
-    <Stack gap="6">
+    <PageSections>
       {overview.tensions.length > 0 && (
         <Stack gap="2">
           <Text role="title-3" as="h2">
@@ -199,7 +200,7 @@ export function GoalsScreen({ overview }: { readonly overview: GoalsOverview }):
           Review
         </Link>
       </Text>
-    </Stack>
+    </PageSections>
   );
 }
 

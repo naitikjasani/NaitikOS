@@ -22,7 +22,7 @@ export default async function FoodDetailPage({
   if (!authorized.ok) return <PermissionRevoked title="Food" permission="observation:read" />;
 
   const { id } = await params;
-  const detail = await loadFoodDetail(getDb(), id);
+  const detail = await loadFoodDetail(await getDb(), id);
 
   if (detail.ok && detail.value === null) notFound();
 

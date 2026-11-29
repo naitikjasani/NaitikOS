@@ -33,9 +33,24 @@ export function useElementWidth(ref: RefObject<HTMLElement | null>): number {
     if (element === null) return;
 
     const measure = (): void => {
-      // `Math.round` because a fractional width produces fractional tick
-      // positions, and those render on half-pixels as a blurred grey line.
-      setWidth(Math.round(element.getBoundingClientRect().width));
+      /*
+       * The *content* box, not the border box.
+       *
+       * `getBoundingClientRect()` includes padding, and `.nos-plot` carries
+       * `padding: var(--space-2)`. Drawing an SVG at the border-box width
+       * inside a padded box overflows it by the padding — which is exactly
+       * what was happening: the right-hand x tick was sliced in half on every
+       * chart in the application, and at 360px the last date label lost two
+       * characters. `clientWidth` less the resolved horizontal padding is the
+       * width the SVG may actually occupy.
+       *
+       * `Math.round` because a fractional width produces fractional tick
+       * positions, and those render on half-pixels as a blurred grey line.
+       */
+      const style = getComputedStyle(element);
+      const padding = Number.parseFloat(style.paddingLeft) + Number.parseFloat(style.paddingRight);
+      const inner = element.clientWidth - (Number.isFinite(padding) ? padding : 0);
+      setWidth(Math.max(1, Math.round(inner)));
     };
 
     measure();

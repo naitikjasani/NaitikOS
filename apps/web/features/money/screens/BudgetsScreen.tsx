@@ -26,6 +26,7 @@ import {
   TextField,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { BudgetRow, BudgetsBoard } from '@/lib/platform/money';
 import { saveBudget } from '../services/moneyClient';
 
@@ -76,7 +77,7 @@ export function BudgetsScreen({ board }: { readonly board: BudgetsBoard }): Reac
   const inactive = board.budgets.filter((budget) => !budget.isActive);
 
   return (
-    <Stack gap="6">
+    <PageSections>
       <SaveBudget board={board} onSaved={refresh} />
 
       <Inline gap="6" wrap>
@@ -111,7 +112,7 @@ export function BudgetsScreen({ board }: { readonly board: BudgetsBoard }): Reac
           ))}
         </Stack>
       )}
-    </Stack>
+    </PageSections>
   );
 }
 

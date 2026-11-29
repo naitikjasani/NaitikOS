@@ -9,8 +9,9 @@
 
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { Button, Card, CardBody, Inline, Stack, Text } from '@naitikos/design-system';
+import { Button, Card, CardBody, Grid, Inline, Stack, Text } from '@naitikos/design-system';
 
+import { PageColumns, PageSections } from '@/components/page';
 import { PageContainer } from '@/components/shell';
 import { ProgramCard } from '@/features/gym';
 
@@ -30,15 +31,27 @@ const VIEWS = [
 export default function GymPage(): ReactNode {
   return (
     <PageContainer title="Gym" description="Am I getting stronger, and is my training actually progressing?">
-      <Stack gap="4">
-        <Button asChild variant="primary" size="lg" fullWidth iconStart="nav.body">
-          <Link href="/body/gym/log">Start logging</Link>
-        </Button>
+      <PageSections>
+        {/*
+          The logger and the program, side by side once there is room for both
+          (§8.4). They were stacked, which on a laptop made a full-bleed button
+          the widest object on the page and left the program card alone on the
+          next row. `PageColumns` wraps to one column below ~42rem, so the
+          phone layout — where §4.1 wants a full-width target with a barbell
+          waiting — is unchanged.
+        */}
+        <PageColumns
+          primary={
+            <Button asChild variant="primary" size="lg" fullWidth iconStart="nav.body">
+              <Link href="/body/gym/log">Start logging</Link>
+            </Button>
+          }
+          /* Renders nothing when no program is active — see the component. */
+          companion={<ProgramCard />}
+        />
 
-        {/* Renders nothing when no program is active — see the component. */}
-        <ProgramCard />
-
-        <Stack gap="2">
+        {/* A grid rather than a column — see `app/(protected)/body/page.tsx`. */}
+        <Grid gap="4" minColumnWidth="18rem">
           {VIEWS.map((view) => (
             <Card key={view.href} variant="interactive">
               <CardBody>
@@ -57,8 +70,8 @@ export default function GymPage(): ReactNode {
               </CardBody>
             </Card>
           ))}
-        </Stack>
-      </Stack>
+        </Grid>
+      </PageSections>
     </PageContainer>
   );
 }

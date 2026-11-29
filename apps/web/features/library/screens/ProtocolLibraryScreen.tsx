@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ROUTINE_PERIOD_LABELS, type RoutineKind } from '@naitikos/core';
 import { Badge, Card, CardBody, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { ProtocolEntry, ProtocolLibraryBoard } from '@/lib/platform/library';
 
 /**
@@ -50,7 +51,7 @@ export function ProtocolLibraryScreen({ board }: { readonly board: ProtocolLibra
   }
 
   return (
-    <Stack gap="6">
+    <PageSections>
       <Text role="body-sm" tone="secondary">
         Read-only. Protocols are the routine engine&rsquo;s definitions — edited from{' '}
         <Link href="/body/skin/routine">the skin routine editor</Link> and{' '}
@@ -66,7 +67,7 @@ export function ProtocolLibraryScreen({ board }: { readonly board: ProtocolLibra
         Only active protocols appear. `activeRoutines` filters on `is_active` and no repository method returns
         retired ones, so a protocol that has been stopped is not readable from this page.
       </Text>
-    </Stack>
+    </PageSections>
   );
 }
 

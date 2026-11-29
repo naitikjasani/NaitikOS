@@ -9,10 +9,11 @@ import {
   EmptyState,
   Inline,
   LoadingState,
-  Stack,
   Text,
   TrendChart,
 } from '@naitikos/design-system';
+
+import { PageSections } from '@/components/page';
 
 import { fetchMindOverview, type ScaleSeries } from '../services/mindClient';
 
@@ -65,7 +66,7 @@ export function MoodScreen({ zone, toDayKey }: { readonly zone: string; readonly
   );
 
   return (
-    <Stack gap="5">
+    <PageSections>
       <Inline gap="3" justify="between" align="baseline">
         <Text role="body-sm" tone="secondary">
           {fromDayKey} to {toDayKey}
@@ -99,7 +100,7 @@ export function MoodScreen({ zone, toDayKey }: { readonly zone: string; readonly
           </Text>
         </CardBody>
       </Card>
-    </Stack>
+    </PageSections>
   );
 }
 

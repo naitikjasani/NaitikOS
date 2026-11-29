@@ -6,6 +6,7 @@ import { LAB_FLAG_LABELS, RANGE_CAVEAT, formatDay, isOutOfRange } from '@naitiko
 import type { ChartData } from '@naitikos/design-system';
 import { Badge, Card, CardBody, EmptyState, Inline, Stack, Text, TrendChart } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { AnalyteHistory } from '@/lib/platform/health';
 
 /**
@@ -76,7 +77,7 @@ export function AnalyteScreen({ history }: { readonly history: AnalyteHistory })
   };
 
   return (
-    <Stack gap="5">
+    <PageSections>
       {numeric.length >= 2 ? (
         <TrendChart
           title={history.displayName}
@@ -159,6 +160,6 @@ export function AnalyteScreen({ history }: { readonly history: AnalyteHistory })
           All analytes
         </Link>
       </Text>
-    </Stack>
+    </PageSections>
   );
 }

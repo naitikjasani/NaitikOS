@@ -4,6 +4,7 @@ import { hourInZone, minuteInZone } from '@naitikos/core';
 import type { TimelineEntry, TimelineGroup } from '@naitikos/core';
 import { Badge, Card, CardBody, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { TimelineDay } from '@/lib/platform/timeline-day';
 
 /**
@@ -34,7 +35,7 @@ import type { TimelineDay } from '@/lib/platform/timeline-day';
  */
 export function TimelineDayScreen({ day }: { readonly day: TimelineDay }): ReactNode {
   return (
-    <Stack gap="5">
+    <PageSections>
       <Inline gap="3" justify="between" align="center">
         {day.previousDayKey === null ?
           <span />
@@ -79,7 +80,7 @@ export function TimelineDayScreen({ day }: { readonly day: TimelineDay }): React
           More entries exist than this page shows. That is unusual for one day and worth looking at.
         </Text>
       )}
-    </Stack>
+    </PageSections>
   );
 }
 

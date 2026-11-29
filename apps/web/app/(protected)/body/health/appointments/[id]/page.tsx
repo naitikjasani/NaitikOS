@@ -30,7 +30,7 @@ export default async function AppointmentPrepPage({
   if (!authorized.ok) return <PermissionRevoked title="Preparing" permission="observation:read" />;
 
   const { id } = await params;
-  const preparation = await loadAppointmentPreparation(getDb(), id, DEFAULT_PROFILE_ZONE);
+  const preparation = await loadAppointmentPreparation(await getDb(), id, DEFAULT_PROFILE_ZONE);
 
   return (
     <PageContainer title="Preparing" description="Questions your record suggests are worth asking.">

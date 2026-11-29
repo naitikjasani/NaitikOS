@@ -28,6 +28,7 @@ import {
   TrendChart,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import { queryKeys } from '@/lib/query/QueryProvider';
 
 /**
@@ -124,14 +125,14 @@ export function CompositionScreen({ todayDayKey }: { readonly todayDayKey: strin
 
   if (samples.length === 0) {
     return (
-      <Stack gap="5">
+      <PageSections>
         <PhotosLink />
         <EmptyState
           icon="data.chart"
           title="No bodyweight recorded"
           description="Log a weight from the quick-capture rail and the trend appears here."
         />
-      </Stack>
+      </PageSections>
     );
   }
 
@@ -143,7 +144,7 @@ export function CompositionScreen({ todayDayKey }: { readonly todayDayKey: strin
   const bandByDay = new Map(band.map((point) => [point.dayKey, point]));
 
   return (
-    <Stack gap="5">
+    <PageSections>
       <PhotosLink />
 
       <Card variant="flat">
@@ -231,7 +232,7 @@ export function CompositionScreen({ todayDayKey }: { readonly todayDayKey: strin
           yAxis: { zeroBaseline: false, unit: 'kg' },
         }}
       />
-    </Stack>
+    </PageSections>
   );
 }
 

@@ -16,7 +16,7 @@ export default async function FoodLibraryPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Foods" permission="observation:read" />;
 
-  const board = await loadFoodLibrary(getDb());
+  const board = await loadFoodLibrary(await getDb());
 
   return (
     <PageContainer

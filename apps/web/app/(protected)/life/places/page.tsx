@@ -17,7 +17,7 @@ export default async function PlacesPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Places" permission="observation:read" />;
 
-  const board = await loadPlaces(getDb(), DEFAULT_PROFILE_ZONE);
+  const board = await loadPlaces(await getDb(), DEFAULT_PROFILE_ZONE);
 
   return (
     <PageContainer

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Badge, Card, CardBody, Inline, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import { QUICK_CAPTURE_CHORDS } from '@/lib/capture/rail';
 import { CAPTURE_ENTRANCES } from '@/lib/capture/entrances';
 
@@ -29,7 +30,7 @@ import { CAPTURE_ENTRANCES } from '@/lib/capture/entrances';
 
 export function CaptureSettingsScreen(): ReactNode {
   return (
-    <Stack gap="5">
+    <PageSections>
       <Card variant="outlined">
         <CardBody>
           <Stack gap="3">
@@ -129,6 +130,6 @@ export function CaptureSettingsScreen(): ReactNode {
           </Stack>
         </CardBody>
       </Card>
-    </Stack>
+    </PageSections>
   );
 }

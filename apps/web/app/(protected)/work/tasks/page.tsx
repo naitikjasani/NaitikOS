@@ -17,7 +17,7 @@ export default async function TasksPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Tasks" permission="observation:read" />;
 
-  const board = await loadTaskBoard(getDb(), DEFAULT_PROFILE_ZONE);
+  const board = await loadTaskBoard(await getDb(), DEFAULT_PROFILE_ZONE);
 
   return (
     <PageContainer title="Tasks" description="Deliberately minimal. Here for linkage, not for management.">

@@ -19,7 +19,7 @@ export default async function TransactionsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Transactions" permission="observation:read" />;
 
-  const db = getDb();
+  const db = await getDb();
 
   return (
     <PageContainer

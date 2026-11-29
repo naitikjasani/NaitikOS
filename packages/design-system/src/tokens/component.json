@@ -71,13 +71,36 @@
       "padding-x": "{space.3}"
     },
 
+    "$comment_dialog": [
+      "`backdrop` was `{color.surface-sunken}`, which in light mode is a",
+      "95.9% neutral composited at 70% over a 98.2% page — a 1.05:1 dim, so",
+      "the page behind an open modal stayed entirely legible (§8.12). It now",
+      "points at the dedicated `{color.scrim}`.",
+      "",
+      "`backdrop-opacity` and `backdrop-blur` are here because a scrim is not",
+      "a colour, it is a colour AND an alpha AND a blur, and the alpha was",
+      "the literal `70%` written in `components.css`. A value that determines",
+      "whether a design token works, stated somewhere the design token cannot",
+      "see, is the drift §8.1 exists to prevent — and `contrast.test.ts` can",
+      "only composite and assert on the backdrop because the alpha is now a",
+      "token it can read.",
+      "",
+      "components.css should consume all three:",
+      "  background: color-mix(in oklch, var(--dialog-backdrop)",
+      "                        var(--dialog-backdrop-opacity), transparent);",
+      "  backdrop-filter: blur(var(--dialog-backdrop-blur));",
+      "The blur is what carries dark mode, where the page has too little",
+      "luminance for any scrim to remove (see semantic.json)."
+    ],
     "dialog": {
       "bg": "{color.surface-overlay}",
       "border": "{color.border-default}",
       "radius": "{radius.xl}",
       "padding": "{space.6}",
       "shadow": "{elevation.overlay}",
-      "backdrop": "{color.surface-sunken}"
+      "backdrop": "{color.scrim}",
+      "backdrop-opacity": "{opacity.scrim}",
+      "backdrop-blur": "{blur.scrim}"
     },
 
     "sheet": {
@@ -152,13 +175,15 @@
       "remove": "{color.text-tertiary}"
     },
 
+    "$comment_nav": "`highlight` is the dark theme's inner top edge (§8.7, see semantic.json `elevation`). The nav is the one chrome surface that sits above scrolling content without being on the shadow ladder — its `bg` is `surface`, the same fill as the page it floats over — so it is the one place that needs the lit edge handed to it explicitly rather than inherited through `{elevation.raised}`. In light mode it resolves to `inert` and costs nothing.",
     "nav": {
       "bg": "{color.surface}",
       "item-text": "{color.text-secondary}",
       "item-text-active": "{color.text-primary}",
       "item-bg-active": "{color.surface-overlay}",
       "item-indicator": "{color.accent}",
-      "border": "{color.border-subtle}"
+      "border": "{color.border-subtle}",
+      "highlight": "{elevation.highlight}"
     },
 
     "$comment_focus": "A visible focus ring is required on every interactive element (§8.13). This token exists so it can never be styled away per-component.",

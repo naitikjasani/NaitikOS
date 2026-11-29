@@ -18,6 +18,7 @@ import {
   Text,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { TransactionsBoard } from '@/lib/platform/money';
 import { importTransactions, setCategory, type ImportRow } from '../services/moneyClient';
 
@@ -104,7 +105,7 @@ export function TransactionsScreen({
   });
 
   return (
-    <Stack gap="6">
+    <PageSections>
       <Import board={board} zone={zone} onImported={refresh} />
 
       <Stack gap="1">
@@ -210,7 +211,7 @@ export function TransactionsScreen({
           ))}
         </Stack>
       )}
-    </Stack>
+    </PageSections>
   );
 }
 

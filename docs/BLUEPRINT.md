@@ -33,7 +33,7 @@ Three conventions:
 
 ### The three constraints that shape everything
 
-**C1 — Single user, forever.** There is exactly one human writing to this database. This is not a limitation to be designed around; it is a gift. It removes multi-tenancy, permission models, CRDT conflict resolution, row-level security as a load-bearing mechanism, horizontal scaling, and roughly 60% of what makes a normal product hard. Every time an architecture decision gets complicated, check whether the complexity is being imported from a multi-user assumption that does not apply.
+**C1 — Single user per personal data store.** The original blueprint assumed one human writing to the only application database. That assumption is superseded by [ADR-0021](adr/ADR-0021-invite-only-private-user-spaces.md): the product may invite multiple people, but each person's full record must live in a separate private data store. No invite may share the current owner's personal data. Until per-user store routing is complete, the application must continue to accept only its existing owner account.
 
 **C2 — Twenty years of daily use.** The application is disposable. Next.js will not exist in its current form in 2046, and neither will any framework chosen today. The *data* is the asset. Every decision is therefore evaluated on: what happens to this in year twelve, when the framework has been replaced twice and the original author has forgotten why it works this way?
 

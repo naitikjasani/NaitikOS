@@ -17,7 +17,7 @@ export default async function CalendarPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Calendar" permission="observation:read" />;
 
-  const board = await loadCalendar(getDb(), DEFAULT_PROFILE_ZONE);
+  const board = await loadCalendar(await getDb(), DEFAULT_PROFILE_ZONE);
 
   return (
     <PageContainer

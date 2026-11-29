@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import { Badge, Card, CardBody, EmptyState, Inline, SegmentedControl, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { AuditBoard } from '@/lib/platform/audit';
 
 /**
@@ -37,7 +38,7 @@ export function AuditScreen({ board }: { readonly board: AuditBoard }): ReactNod
   const shown = entityType === '' ? board.entries : board.entries.filter((e) => e.entityType === entityType);
 
   return (
-    <Stack gap="5">
+    <PageSections>
       <Inline gap="3" justify="between" align="baseline">
         <Text role="body-sm" tone="secondary">
           {board.total === 0 ?
@@ -92,6 +93,6 @@ export function AuditScreen({ board }: { readonly board: AuditBoard }): ReactNod
         What each change contained is not shown here. The log records that something changed and who changed
         it; the content belongs to the entity, behind that entity&rsquo;s own permission.
       </Text>
-    </Stack>
+    </PageSections>
   );
 }

@@ -11,6 +11,7 @@ import {
   Text,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { ValidationReport } from '@/lib/platform/validation';
 
 /**
@@ -47,7 +48,7 @@ const VERDICT_LABEL: Readonly<Record<ValidationReport['gate']['verdict'], string
 
 export function DeveloperScreen({ report }: { readonly report: ValidationReport }): ReactNode {
   return (
-    <Stack gap="5">
+    <PageSections>
       {/* --- The gate ------------------------------------------------- */}
       <Card variant="raised">
         <CardBody>
@@ -239,7 +240,7 @@ export function DeveloperScreen({ report }: { readonly report: ValidationReport 
           </Stack>
         </CardBody>
       </Card>
-    </Stack>
+    </PageSections>
   );
 }
 

@@ -31,7 +31,7 @@ export default async function PhotoComparePage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('media:read');
   if (!authorized.ok) return <PermissionRevoked title="Compare" permission="media:read" />;
 
-  const db = getDb();
+  const db = await getDb();
 
   return (
     <PageContainer

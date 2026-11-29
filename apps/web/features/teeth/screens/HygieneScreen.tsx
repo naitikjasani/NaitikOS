@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { AdherenceGrid, Card, CardBody, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { TeethOverview } from '@/lib/platform/teeth';
 
 /**
@@ -27,7 +28,7 @@ import type { TeethOverview } from '@/lib/platform/teeth';
 export function HygieneScreen({ overview }: { readonly overview: TeethOverview }): ReactNode {
   if (overview.routines.length === 0) {
     return (
-      <Stack gap="4">
+      <PageSections>
         <EmptyState
           icon="domain.routine"
           title="No dental routine defined"
@@ -40,12 +41,12 @@ export function HygieneScreen({ overview }: { readonly overview: TeethOverview }
             Define one on the routine surface
           </Link>
         </Text>
-      </Stack>
+      </PageSections>
     );
   }
 
   return (
-    <Stack gap="6">
+    <PageSections>
       {overview.routines.map((entry) => (
         <Stack gap="3" key={entry.routine.id}>
           <Inline justify="between" align="center" wrap>
@@ -113,6 +114,6 @@ export function HygieneScreen({ overview }: { readonly overview: TeethOverview }
           Back to Teeth
         </Link>
       </Text>
-    </Stack>
+    </PageSections>
   );
 }

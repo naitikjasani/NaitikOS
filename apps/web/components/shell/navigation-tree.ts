@@ -219,6 +219,7 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
     id: 'explore',
     label: 'Explore',
     items: [
+      { href: '/guide', label: 'Getting started' },
       {
         href: '/timeline',
         label: 'Timeline',

@@ -21,7 +21,7 @@ export default async function AuditPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('audit:read');
   if (!authorized.ok) return <PermissionRevoked title="Audit log" permission="audit:read" />;
 
-  const db = getDb();
+  const db = await getDb();
 
   return (
     <PageContainer

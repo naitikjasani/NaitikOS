@@ -32,19 +32,83 @@ export type PlotBox = {
  * Margins, in pixels, at the smallest supported width.
  *
  * §8.9(7): "Charts are readable at 360px wide. Mobile is not a degraded case;
- * it is the common case." Forty-two pixels of gutter is enough for `1,250` in
- * the caption size and no more than that — every pixel here is taken from the
- * plot.
+ * it is the common case." Every pixel here is taken from the plot, so `left`
+ * is only the *floor* — {@link leftGutter} widens it when the tick labels
+ * genuinely need more, and no further.
  */
 export const PLOT_MARGIN = Object.freeze({ left: 42, right: 10, top: 10, bottom: 22 });
 
-export function plotBox(width: number, height: number): PlotBox {
+export function plotBox(width: number, height: number, left: number = PLOT_MARGIN.left): PlotBox {
   return {
-    left: PLOT_MARGIN.left,
+    left,
     top: PLOT_MARGIN.top,
-    width: Math.max(1, width - PLOT_MARGIN.left - PLOT_MARGIN.right),
+    width: Math.max(1, width - left - PLOT_MARGIN.right),
     height: Math.max(1, height - PLOT_MARGIN.top - PLOT_MARGIN.bottom),
   };
+}
+
+/* -------------------------------------------------------------------------
+ * Type metrics
+ *
+ * The axis offsets used to be hand-picked numbers — `box.left - 6`,
+ * `box.height + 14` — chosen against the *system fallback* face, because the
+ * application shipped no font files and every stack fell through. Inter now
+ * actually loads, and Inter's caption cut is wider than San Francisco's: the
+ * 42px gutter that comfortably held `1,250` in the fallback holds it with
+ * 7.6px to spare in Inter and **overflows entirely on `10,000`**, which a
+ * volume axis produces routinely.
+ *
+ * So the offsets are derived rather than guessed. The constants below are
+ * measured, not estimated — `getComputedTextLength()` on `.nos-plot__tick`
+ * with Inter Variable at the caption size (12px, tabular figures):
+ *
+ *   "77.5" 26.6px · "1,250" 34.4px · "10,000" 42.1px
+ *
+ * which is a straight line: 7.8px per character, less 4.5px of trailing
+ * spacing that the last glyph does not render. Tabular figures are what makes
+ * a per-character constant honest here — every digit, comma and point in a
+ * tick label advances by the same amount by definition.
+ * ---------------------------------------------------------------------- */
+
+const TICK_CHAR_ADVANCE = 7.8;
+const TICK_TRAILING = 4.5;
+
+/** Width of a tick label in the caption face. Digits only — see above. */
+export function tickTextWidth(text: string): number {
+  return Math.max(0, text.length * TICK_CHAR_ADVANCE - TICK_TRAILING);
+}
+
+/** Air between a y tick label and the plot's left edge. */
+export const Y_TICK_GAP = 8;
+
+/**
+ * Baseline for an x tick label, below the plot floor.
+ *
+ * Inter at 12px has a 12px ascent and a 3px descent above and below the
+ * baseline (measured `getBBox()`: y = −12, height = 15). At 16 the glyphs
+ * occupy +4 to +19 inside a 22px bottom margin — four pixels of air above,
+ * three below. At the old 14 the cap tops sat two pixels under the axis and
+ * read as touching it.
+ */
+export const X_TICK_BASELINE = 16;
+
+/**
+ * How much left gutter this axis's own labels need.
+ *
+ * Clamped at both ends: never narrower than {@link PLOT_MARGIN}`.left`, and
+ * never wider than a third of the chart, because at 360px a six-figure axis
+ * would otherwise eat the plot it is labelling. A label that does not fit the
+ * clamp overhangs slightly rather than shrinking the plot to nothing — the
+ * chart stays readable, which is what §8.9(7) is protecting.
+ */
+export function leftGutter(ticks: readonly number[], step: number, width: number): number {
+  let widest = 0;
+  for (const tick of ticks) {
+    const measured = tickTextWidth(formatTick(tick, step));
+    if (measured > widest) widest = measured;
+  }
+  const wanted = Math.ceil(widest + Y_TICK_GAP);
+  return Math.min(Math.max(PLOT_MARGIN.left, wanted), Math.max(PLOT_MARGIN.left, width / 3));
 }
 
 /* -------------------------------------------------------------------------

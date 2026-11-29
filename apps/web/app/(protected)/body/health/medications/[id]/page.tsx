@@ -26,7 +26,7 @@ export default async function MedicationDetailPage({
   if (!authorized.ok) return <PermissionRevoked title="Medication" permission="medical:read" />;
 
   const { id } = await params;
-  const detail = await loadMedicationDetail(getDb(), id, DEFAULT_PROFILE_ZONE);
+  const detail = await loadMedicationDetail(await getDb(), id, DEFAULT_PROFILE_ZONE);
 
   if (!detail.ok) {
     return (

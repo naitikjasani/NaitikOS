@@ -342,6 +342,11 @@ enough to restate:
 DATABASE_URL='postgresql://…' pnpm db:migrate
 ```
 
+The runner applies the migration history to `public` first, then to each
+registered `tenant_*` private schema. A new invite copies the current migration
+ledger into its empty schema; later `pnpm db:migrate` runs advance it alongside
+the owner's schema. Deploy only after this command succeeds.
+
 **[derived]** expected output, from `src/migrate.ts`:
 
 ```

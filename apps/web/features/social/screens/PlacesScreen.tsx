@@ -27,6 +27,7 @@ import {
   Text,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { PlacesBoard } from '@/lib/platform/social';
 import { savePlace, saveTrip, saveVisit } from '../services/socialClient';
 
@@ -78,7 +79,7 @@ export function PlacesScreen({ board }: { readonly board: PlacesBoard }): ReactN
   const current = board.currentVisit === null ? null : (byId.get(board.currentVisit.placeId) ?? null);
 
   return (
-    <Stack gap="5">
+    <PageSections>
       {problem !== null && (
         <Text role="body-sm" tone="critical">
           {problem}
@@ -213,7 +214,7 @@ export function PlacesScreen({ board }: { readonly board: PlacesBoard }): ReactN
           </CardBody>
         </Card>
       )}
-    </Stack>
+    </PageSections>
   );
 }
 

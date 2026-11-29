@@ -19,6 +19,7 @@ import {
   TextField,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { ProjectBoard } from '@/lib/platform/work';
 import { createProject, setProjectStatus } from '../services/workClient';
 
@@ -60,7 +61,7 @@ export function ProjectsScreen({ board }: { readonly board: ProjectBoard }): Rea
   });
 
   return (
-    <Stack gap="6">
+    <PageSections>
       <AddProject onSaved={refresh} />
 
       {problem !== null && (
@@ -163,7 +164,7 @@ export function ProjectsScreen({ board }: { readonly board: ProjectBoard }): Rea
           </Card>
         ))
       )}
-    </Stack>
+    </PageSections>
   );
 }
 

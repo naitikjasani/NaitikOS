@@ -17,6 +17,7 @@ import {
   Text,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { DeviceBoard } from '@/lib/platform/devices';
 import {
   MAX_SAMPLE_BATCH,
@@ -92,7 +93,7 @@ export function DevicesScreen({ board }: { readonly board: DeviceBoard }): React
   const support = board.platforms.find((entry) => entry.platform === platform);
 
   return (
-    <Stack gap="5">
+    <PageSections>
       <Card variant="outlined">
         <CardBody>
           <Stack gap="3">
@@ -208,7 +209,7 @@ export function DevicesScreen({ board }: { readonly board: DeviceBoard }): React
           </Stack>
         </CardBody>
       </Card>
-    </Stack>
+    </PageSections>
   );
 }
 

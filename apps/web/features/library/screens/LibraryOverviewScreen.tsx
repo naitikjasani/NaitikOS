@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { Badge, Card, CardBody, Inline, Stack, Text } from '@naitikos/design-system';
+import { Badge, Card, CardBody, Grid, Inline, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { LibraryOverviewBoard } from '@/lib/platform/library';
 
 /**
@@ -94,13 +95,15 @@ export function LibraryOverviewScreen({ board }: { readonly board: LibraryOvervi
   ];
 
   return (
-    <Stack gap="4">
+    <PageSections>
       <Text role="body" tone="secondary">
         A read surface, not a new domain. Every registry here is written by the module that owns it — this is where
         the vocabulary the record is written in can be looked at.
       </Text>
 
-      <Stack gap="2">
+      {/* A grid rather than a column — see `app/(protected)/body/page.tsx`
+          for the argument (§8.4). Six doors, one column at 360px. */}
+      <Grid gap="4" minColumnWidth="18rem">
         {doors.map((door) => (
           <Card key={door.href} variant="interactive">
             <CardBody>
@@ -142,7 +145,7 @@ export function LibraryOverviewScreen({ board }: { readonly board: LibraryOvervi
             </CardBody>
           </Card>
         ))}
-      </Stack>
-    </Stack>
+      </Grid>
+    </PageSections>
   );
 }

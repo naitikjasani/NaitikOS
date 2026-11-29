@@ -17,7 +17,7 @@ export default async function HealthPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Health" permission="observation:read" />;
 
-  const overview = await loadHealthOverview(getDb());
+  const overview = await loadHealthOverview(await getDb());
 
   return (
     <PageContainer

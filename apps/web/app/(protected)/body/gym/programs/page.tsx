@@ -17,7 +17,7 @@ export default async function ProgramsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Programs" permission="observation:read" />;
 
-  const board = await loadPrograms(getDb(), DEFAULT_PROFILE_ZONE);
+  const board = await loadPrograms(await getDb(), DEFAULT_PROFILE_ZONE);
 
   return (
     <PageContainer

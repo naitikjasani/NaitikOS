@@ -17,7 +17,7 @@ export default async function WorkPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Work" permission="observation:read" />;
 
-  const overview = await loadWorkOverview(getDb(), DEFAULT_PROFILE_ZONE);
+  const overview = await loadWorkOverview(await getDb(), DEFAULT_PROFILE_ZONE);
 
   return (
     <PageContainer

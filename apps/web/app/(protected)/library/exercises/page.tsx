@@ -17,7 +17,7 @@ export default async function ExerciseLibraryPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Exercises" permission="observation:read" />;
 
-  const board = await loadExerciseLibrary(getDb(), DEFAULT_PROFILE_ZONE);
+  const board = await loadExerciseLibrary(await getDb(), DEFAULT_PROFILE_ZONE);
 
   return (
     <PageContainer

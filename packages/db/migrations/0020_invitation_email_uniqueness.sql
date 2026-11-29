@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "auth_invitation_pending_email_unique" ON "auth_invitation" USING btree ("email") WHERE "auth_invitation"."accepted_at" IS NULL AND "auth_invitation"."revoked_at" IS NULL AND "auth_invitation"."deleted_at" IS NULL;

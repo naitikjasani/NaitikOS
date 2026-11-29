@@ -16,7 +16,7 @@ export default async function DocumentsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Documents" permission="observation:read" />;
 
-  const documents = await listDocuments(getDb());
+  const documents = await listDocuments(await getDb());
 
   return (
     <PageContainer title="Documents" description="Where the paperwork is, and what it says.">

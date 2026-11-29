@@ -17,7 +17,7 @@ export default async function HygienePage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Hygiene" permission="observation:read" />;
 
-  const overview = await loadTeeth(getDb(), DEFAULT_PROFILE_ZONE);
+  const overview = await loadTeeth(await getDb(), DEFAULT_PROFILE_ZONE);
 
   return (
     <PageContainer title="Hygiene" description="The routine, and how often it actually happens.">

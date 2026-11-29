@@ -17,7 +17,7 @@ export default async function AppearancePage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Appearance" permission="observation:read" />;
 
-  const board = await loadAppearance(getDb(), DEFAULT_PROFILE_ZONE);
+  const board = await loadAppearance(await getDb(), DEFAULT_PROFILE_ZONE);
 
   return (
     <PageContainer

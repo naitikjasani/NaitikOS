@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Badge, Button, Card, CardBody, DateField, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { MedicalTimeline, TimelineEntry } from '@/lib/platform/medical-timeline';
 
 /**
@@ -47,7 +48,7 @@ export function MedicalTimelineScreen({ timeline }: { readonly timeline: Medical
   const points = timeline.entries.filter((entry) => entry.shape === 'point');
 
   return (
-    <Stack gap="5">
+    <PageSections>
       <Inline justify="between" align="center" wrap>
         <Link className="nos-inline-link" href="/timeline/medical/pack">
           Build a consultation pack
@@ -107,7 +108,7 @@ export function MedicalTimelineScreen({ timeline }: { readonly timeline: Medical
           <Section title="Events" entries={points} />
         </>
       )}
-    </Stack>
+    </PageSections>
   );
 }
 

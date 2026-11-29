@@ -22,7 +22,7 @@ export default async function GoalPage({
   if (!authorized.ok) return <PermissionRevoked title="Goal" permission="observation:read" />;
 
   const { id } = await params;
-  const detail = await loadGoal(getDb(), id, DEFAULT_PROFILE_ZONE);
+  const detail = await loadGoal(await getDb(), id, DEFAULT_PROFILE_ZONE);
 
   return (
     <PageContainer

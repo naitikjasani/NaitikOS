@@ -3,6 +3,8 @@
 import { useState, type ReactNode } from 'react';
 import { Button, Card, CardBody, Inline, Stack, Text, ToggleField } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
+
 /**
  * `/settings/data/export` — the export builder.
  *
@@ -31,7 +33,7 @@ export function ExportBuilderScreen(): ReactNode {
   const href = includeOperational ? '/api/export?operational=true' : '/api/export';
 
   return (
-    <Stack gap="5">
+    <PageSections>
       <Card variant="outlined">
         <CardBody>
           <Stack gap="3">
@@ -104,6 +106,6 @@ export function ExportBuilderScreen(): ReactNode {
           </Stack>
         </CardBody>
       </Card>
-    </Stack>
+    </PageSections>
   );
 }

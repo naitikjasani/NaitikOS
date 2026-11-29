@@ -19,6 +19,7 @@ import {
   TextField,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { TaskBoard } from '@/lib/platform/work';
 import { closeTask, createTask, reopenTask } from '../services/workClient';
 
@@ -86,7 +87,7 @@ export function TaskBoardScreen({ board, zone }: { readonly board: TaskBoard; re
   const empty = bucketKeys.every((key) => board.buckets[key].length === 0);
 
   return (
-    <Stack gap="6">
+    <PageSections>
       <AddTask board={board} onSaved={refresh} />
 
       {problem !== null && (
@@ -234,7 +235,7 @@ export function TaskBoardScreen({ board, zone }: { readonly board: TaskBoard; re
           ))}
         </Stack>
       )}
-    </Stack>
+    </PageSections>
   );
 }
 

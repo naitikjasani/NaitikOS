@@ -16,7 +16,7 @@ export default async function DevicesPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:write');
   if (!authorized.ok) return <PermissionRevoked title="Devices" permission="observation:write" />;
 
-  const board = await loadDevices(getDb());
+  const board = await loadDevices(await getDb());
 
   return (
     <PageContainer

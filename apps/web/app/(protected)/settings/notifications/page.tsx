@@ -26,7 +26,7 @@ export default async function NotificationsSettingsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('settings:write');
   if (!authorized.ok) return <PermissionRevoked title="Notifications" permission="settings:write" />;
 
-  const stored = await loadNotificationPreferences(getDb());
+  const stored = await loadNotificationPreferences(await getDb());
 
   return (
     <PageContainer

@@ -31,7 +31,7 @@ export default async function ReviewPage({
   if (!authorized.ok) return <PermissionRevoked title="Review" permission="observation:read" />;
 
   const { id } = await params;
-  const detail = await loadReview(getDb(), id, DEFAULT_PROFILE_ZONE);
+  const detail = await loadReview(await getDb(), id, DEFAULT_PROFILE_ZONE);
 
   if (!detail.ok) {
     return (

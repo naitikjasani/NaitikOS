@@ -15,7 +15,7 @@ export default async function MealTemplatesPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Saved meals" permission="observation:read" />;
 
-  const db = getDb();
+  const db = await getDb();
   const [templates, foods] = await Promise.all([loadTemplates(db), loadFoodLibrary(db)]);
 
   return (

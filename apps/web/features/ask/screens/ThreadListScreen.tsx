@@ -8,6 +8,7 @@ import { uuidV7 } from '@naitikos/shared';
 import { systemClock } from '@naitikos/core';
 import { Button, Card, CardBody, EmptyState, Inline, Stack, TextField, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { EnquiryBoard } from '@/lib/platform/enquiry';
 import { saveThread } from '../services/askClient';
 
@@ -60,7 +61,7 @@ export function ThreadListScreen({ board }: { readonly board: EnquiryBoard }): R
   });
 
   return (
-    <Stack gap="3">
+    <PageSections>
       <Inline gap="2" align="center" justify="between">
         <Text role="title-3" as="h2">
           Lines of enquiry
@@ -148,6 +149,6 @@ export function ThreadListScreen({ board }: { readonly board: EnquiryBoard }): R
           ))}
         </Stack>
       }
-    </Stack>
+    </PageSections>
   );
 }

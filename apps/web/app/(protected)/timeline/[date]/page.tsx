@@ -25,7 +25,7 @@ export default async function TimelineDayPage({
   if (!authorized.ok) return <PermissionRevoked title="Day" permission="observation:read" />;
 
   const { date } = await params;
-  const db = getDb();
+  const db = await getDb();
 
   return (
     <PageContainer

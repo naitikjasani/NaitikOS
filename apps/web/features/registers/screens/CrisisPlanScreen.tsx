@@ -16,6 +16,8 @@ import {
   TextField,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
+
 import { saveCrisisPlan, type CrisisContactDraft } from '../services/registerClient';
 
 /**
@@ -76,7 +78,7 @@ export function CrisisPlanScreen({ initial }: { readonly initial: CrisisPlan | n
     contacts.some((contact) => contact.name.trim() !== '');
 
   return (
-    <Stack gap="4">
+    <PageSections>
       <Card variant="flat">
         <CardBody>
           <Text role="body-sm" tone="secondary">
@@ -202,7 +204,7 @@ export function CrisisPlanScreen({ initial }: { readonly initial: CrisisPlan | n
           </Stack>
         </CardBody>
       </Card>
-    </Stack>
+    </PageSections>
   );
 }
 

@@ -15,7 +15,7 @@ import { createAuthAuditRecorder } from '@naitikos/db';
 import { createServerSupabase } from '../../../../lib/supabase/clients';
 import { createWritableCookieAccessor } from '../../../../lib/supabase/next-cookies';
 import { createSupabaseAuthProvider } from '../../../../lib/auth/supabase-auth-provider';
-import { getAuthState, getDb } from '../../../../lib/auth/session';
+import { getAuthState, getControlDb } from '../../../../lib/auth/session';
 import { csrfGuard, traceIdFor } from '../../../../lib/auth/handler-context';
 // `unhandledErrorResponse` lives beside the platform guard chain rather than in
 // `handler-context` because that is where the shared route plumbing is kept; it
@@ -41,7 +41,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     await createSupabaseAuthProvider(supabase).signOut();
 
     if (state.status === 'authenticated') {
-      await createAuthAuditRecorder(getDb()).record({
+      await createAuthAuditRecorder(getControlDb()).record({
         kind: 'sign_out',
         email: state.actor.email,
         subjectId: state.actor.subjectId,

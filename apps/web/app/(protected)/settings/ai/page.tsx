@@ -23,7 +23,7 @@ export default async function AiSettingsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('settings:write');
   if (!authorized.ok) return <PermissionRevoked title="AI" permission="settings:write" />;
 
-  const settings = await loadAiSettings(getDb(), DEFAULT_PROFILE_ZONE);
+  const settings = await loadAiSettings(await getDb(), DEFAULT_PROFILE_ZONE);
 
   return (
     <PageContainer

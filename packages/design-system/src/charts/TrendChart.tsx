@@ -5,9 +5,13 @@ import { useMemo, useRef, useState, type PointerEvent, type ReactNode } from 're
 import { Text } from '../primitives/Text';
 import { ChartFrame } from './ChartFrame';
 import { axisLabel, dayIndex, dayKeyOf } from './calendar';
+import { ACTIVE_POINT, INK, SERIES, inkProps } from './ink';
 import {
+  X_TICK_BASELINE,
+  Y_TICK_GAP,
   bandPath,
   formatTick,
+  leftGutter,
   linePath,
   linearScale,
   placePoints,
@@ -97,8 +101,11 @@ function TrendPlot({
   const [activeDay, setActiveDay] = useState<number | null>(null);
 
   const geometry = useMemo(() => {
-    const box = plotBox(width, height);
     const yDomain = resolveYDomain(data.series, data.yAxis);
+    // The gutter is sized from the labels that will go in it, not guessed —
+    // see `scales.ts`. A `10,000` tick is 42.1px in Inter and the old fixed
+    // 42px margin put it entirely outside the chart.
+    const box = plotBox(width, height, leftGutter(yDomain.ticks, yDomain.step, width));
     const xDomain = resolveXDomain(data.series);
     const x = linearScale(xDomain, box.left, box.left + box.width);
     // Inverted: SVG's y grows downward and the axis does not.
@@ -115,10 +122,24 @@ function TrendPlot({
       ),
     ].sort((a, b) => a - b);
 
-    return { box, yDomain, xDomain, x, y, days };
+    /*
+     * Whether anything is actually plotted.
+     *
+     * An empty chart still draws its axes — §10.6 wants the shape visible
+     * before there is data for it — but `resolveYDomain` falls back to a 0–1
+     * domain when there is nothing to measure, and labelling that grid
+     * `0.00 … 1.00` invents an axis the reader has no reason to distrust. The
+     * frame says the chart is empty; the ticks stay unlabelled so they cannot
+     * contradict it.
+     */
+    const hasValues = data.series.some((series) =>
+      series.points.some((point) => point.value !== null && Number.isFinite(point.value)),
+    );
+
+    return { box, yDomain, xDomain, x, y, days, hasValues };
   }, [data, width, height]);
 
-  const { box, yDomain, xDomain, x, y, days } = geometry;
+  const { box, yDomain, xDomain, x, y, days, hasValues } = geometry;
 
   /*
    * Annotations that fall inside the plotted window, numbered in date order.
@@ -169,7 +190,7 @@ function TrendPlot({
           setActiveDay(null);
         }}
       >
-        {/* Grid and y ticks. Recessive: the data is the foreground. */}
+        {/* Tier 1 — the grid. Recessive: the data is the foreground (`ink.ts`). */}
         {yDomain.ticks.map((tick) => (
           <g key={tick}>
             <line
@@ -177,33 +198,46 @@ function TrendPlot({
               x2={box.left + box.width}
               y1={y(tick)}
               y2={y(tick)}
-              stroke="var(--chart-grid)"
-              strokeWidth={1}
+              {...inkProps(INK.grid)}
             />
-            <text
-              x={box.left - 6}
-              y={y(tick)}
-              textAnchor="end"
-              dominantBaseline="middle"
-              className="nos-plot__tick"
-            >
-              {formatTick(tick, yDomain.step)}
-            </text>
+            {hasValues && (
+              <text
+                x={box.left - Y_TICK_GAP}
+                y={y(tick)}
+                textAnchor="end"
+                dominantBaseline="middle"
+                className="nos-plot__tick"
+              >
+                {formatTick(tick, yDomain.step)}
+              </text>
+            )}
           </g>
         ))}
 
+        {/* Tier 2 — the axis. One line heavier and one step louder than the
+            grid it terminates, so the plot has an edge rather than just
+            stopping. */}
+        <line
+          x1={box.left}
+          x2={box.left + box.width}
+          y1={box.top + box.height}
+          y2={box.top + box.height}
+          {...inkProps(INK.axis)}
+        />
+
         {/* x ticks */}
-        {xDomain.ticks.map((tick) => (
-          <text
-            key={tick}
-            x={x(tick)}
-            y={box.top + box.height + 14}
-            textAnchor={tick === xDomain.min ? 'start' : tick === xDomain.max ? 'end' : 'middle'}
-            className="nos-plot__tick"
-          >
-            {axisLabel(tick, xDomain.spansYears)}
-          </text>
-        ))}
+        {hasValues &&
+          xDomain.ticks.map((tick) => (
+            <text
+              key={tick}
+              x={x(tick)}
+              y={box.top + box.height + X_TICK_BASELINE}
+              textAnchor={tick === xDomain.min ? 'start' : tick === xDomain.max ? 'end' : 'middle'}
+              className="nos-plot__tick"
+            >
+              {axisLabel(tick, xDomain.spansYears)}
+            </text>
+          ))}
 
         {/*
           §8.9(2). Interventions are drawn, not merely listed: "a mood chart
@@ -213,34 +247,38 @@ function TrendPlot({
         {visibleAnnotations.map((annotation, index) => {
           const start = dayIndex(annotation.at) ?? 0;
           const end = annotation.until === undefined ? null : dayIndex(annotation.until);
+          const isRange = annotation.kind === 'range' && end !== null;
+          const at = Math.min(Math.max(x(start), box.left), box.left + box.width);
 
-          if (annotation.kind === 'range' && end !== null) {
-            const from = Math.max(x(Math.max(start, xDomain.min)), box.left);
-            const to = Math.min(x(Math.min(end, xDomain.max)), box.left + box.width);
-            return (
-              <rect
-                key={annotation.id}
-                x={from}
-                y={box.top}
-                width={Math.max(0, to - from)}
-                height={box.height}
-                fill="var(--chart-annotation)"
-                opacity={0.12}
-              />
-            );
-          }
+          const from = Math.max(x(Math.max(start, xDomain.min)), box.left);
+          const to = end === null ? from : Math.min(x(Math.min(end, xDomain.max)), box.left + box.width);
 
           return (
             <g key={annotation.id}>
+              {isRange ? (
+                <rect
+                  x={from}
+                  y={box.top}
+                  width={Math.max(0, to - from)}
+                  height={box.height}
+                  fill="var(--chart-annotation)"
+                  opacity={SERIES.rangeOpacity}
+                />
+              ) : null}
+
+              {/* Tier 3 — a reference mark. Dashed so it never reads as data,
+                  and damped in `ink.ts` so it never out-shouts it either. A
+                  range gets the same rule at its start, because the shading
+                  alone does not say *when* it began. */}
               <line
-                x1={x(start)}
-                x2={x(start)}
+                x1={at}
+                x2={at}
                 y1={box.top}
                 y2={box.top + box.height}
-                stroke="var(--chart-annotation)"
-                strokeWidth={1}
+                {...inkProps(INK.annotation)}
                 strokeDasharray="3 3"
               />
+
               {/*
                 A numbered flag rather than the label itself.
                 §4.7 requires the marker to *say* what it is — "a mood trend
@@ -249,10 +287,16 @@ function TrendPlot({
                 two labels a fortnight apart overlap into illegibility, so the
                 number goes on the plot and the words go in the key below it,
                 where they can wrap.
+
+                Ranges are flagged too. They were not, and the key numbers every
+                annotation it lists — so a chart with one range and two instants
+                showed flags "1" and "3" with no "2" anywhere on it, which is the
+                exact failure the filter-before-numbering comment above exists to
+                prevent, arriving by the other door.
               */}
-              <circle cx={x(start)} cy={box.top + 6} r={7} fill="var(--chart-annotation)" />
+              <circle cx={at} cy={box.top + 6} r={7} fill="var(--chart-annotation)" />
               <text
-                x={x(start)}
+                x={at}
                 y={box.top + 6}
                 textAnchor="middle"
                 dominantBaseline="central"
@@ -273,7 +317,7 @@ function TrendPlot({
               key={`band-${series.id}`}
               d={path}
               fill={seriesColorVar(series.slot)}
-              opacity={0.15}
+              opacity={SERIES.bandOpacity}
               stroke="none"
             />
           );
@@ -290,28 +334,77 @@ function TrendPlot({
             x2={x(activeDay)}
             y1={box.top}
             y2={box.top + box.height}
-            stroke="var(--chart-axis)"
-            strokeWidth={1}
+            {...inkProps(INK.crosshair)}
           />
         )}
+
+        {/*
+          The scrubbed point, per series.
+
+          The cheapest refinement in the layer and the one most obviously
+          missing: scrubbing moved a crosshair and updated a number strip, and
+          nothing on the line itself acknowledged either. On a ninety-day
+          series there are no dots at all (`MAX_DOTS`), so the reader was
+          asked to trust that the strip described the place the crosshair
+          crossed. Now the place is marked.
+
+          §8.6 permits this: it is a response to direct input, not a load
+          animation, and nothing here eases or draws itself in — the mark is
+          simply present while the pointer is.
+        */}
+        {activeDay !== null &&
+          data.series.map((series) => {
+            const point = series.points.find((candidate) => candidate.at === dayKeyOf(activeDay));
+            if (point?.value === undefined || point.value === null || !Number.isFinite(point.value))
+              return null;
+            const colour = seriesColorVar(series.slot);
+            return (
+              <g key={`active-${series.id}`}>
+                <circle
+                  cx={x(activeDay)}
+                  cy={y(point.value)}
+                  r={ACTIVE_POINT.haloRadius}
+                  fill={colour}
+                  opacity={ACTIVE_POINT.haloOpacity}
+                />
+                <circle
+                  cx={x(activeDay)}
+                  cy={y(point.value)}
+                  r={ACTIVE_POINT.dotRadius}
+                  fill={colour}
+                  stroke="var(--color-surface-raised)"
+                  strokeWidth={ACTIVE_POINT.ring}
+                />
+              </g>
+            );
+          })}
 
         {/*
           The axis-break glyph (§8.9(1)).
           The badge above the plot is the primary signal — a glyph is what
           everyone misses — but a truncated axis should also *look* truncated at
-          the point it is truncated.
+          the point it is truncated. Tier 2 ink: it is part of the frame, and it
+          must not be the faintest thing on a chart whose axis is lying.
         */}
         {yDomain.isTruncated && (
           <path
             d={`M${String(box.left - 4)} ${String(box.top + box.height - 2)} l4 -4 l-4 -4`}
             fill="none"
-            stroke="var(--chart-axis)"
-            strokeWidth={1.5}
+            {...inkProps(INK.axis)}
           />
         )}
       </svg>
 
-      {activeDay !== null && <Readout day={activeDay} series={data.series} unit={data.yAxis.unit} />}
+      {/*
+        Always rendered, empty when nothing is scrubbed.
+
+        `.nos-plot__readout` reserves its own height precisely so that
+        scrubbing does not reflow the page under the finger — but the strip was
+        mounted only once a day was active, so the first touch pushed
+        everything below the chart down by exactly the height that had been
+        reserved to stop that happening.
+      */}
+      <Readout day={activeDay} series={data.series} unit={data.yAxis.unit} />
 
       {visibleAnnotations.length > 0 && (
         <ol className="nos-plot__markers">
@@ -408,34 +501,42 @@ function Readout({
   series,
   unit,
 }: {
-  readonly day: number;
+  readonly day: number | null;
   readonly series: readonly Series[];
   readonly unit: string | undefined;
 }): ReactNode {
-  const dayKey = dayKeyOf(day);
+  const dayKey = day === null ? null : dayKeyOf(day);
 
   return (
     <div className="nos-plot__readout" aria-live="off">
-      <Text role="caption" tone="secondary" as="span">
-        {axisLabel(day, true)}
-      </Text>
-      {series.map((one) => {
-        const point = one.points.find((candidate) => candidate.at === dayKey);
-        return (
-          <span key={one.id} className="nos-plot__readout-item">
-            <span
-              className="nos-chart__swatch"
-              style={{ background: seriesColorVar(one.slot) }}
-              aria-hidden="true"
-            />
-            <Text role="caption" as="span">
-              {/* An em dash for a gap, never a zero (§8.9(3)). */}
-              {point?.value ?? '—'}
-              {point?.value !== null && point?.value !== undefined ? ` ${one.unit ?? unit ?? ''}` : ''}
-            </Text>
-          </span>
-        );
-      })}
+      {day === null ? (
+        <span aria-hidden="true">&nbsp;</span>
+      ) : (
+        <>
+          <Text role="caption" tone="secondary" as="span">
+            {axisLabel(day, true)}
+          </Text>
+          {series.map((one) => {
+            const point = one.points.find((candidate) => candidate.at === dayKey);
+            return (
+              <span key={one.id} className="nos-plot__readout-item">
+                <span
+                  className="nos-chart__swatch"
+                  style={{ background: seriesColorVar(one.slot) }}
+                  aria-hidden="true"
+                />
+                <Text role="caption" as="span">
+                  {/* An em dash for a gap, never a zero (§8.9(3)). */}
+                  {point?.value ?? '—'}
+                  {point?.value !== null && point?.value !== undefined
+                    ? ` ${one.unit ?? unit ?? ''}`
+                    : ''}
+                </Text>
+              </span>
+            );
+          })}
+        </>
+      )}
     </div>
   );
 }

@@ -29,6 +29,7 @@ import {
   seriesColorVar,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { LifeTimeline, PaletteSlot } from '@/lib/platform/life-timeline';
 import { closeSpan, saveEvent, saveSpan } from '../services/lifeClient';
 
@@ -109,7 +110,7 @@ export function LifeTimelineScreen({
   });
 
   return (
-    <Stack gap="6">
+    <PageSections>
       <Inline gap="2" wrap>
         {TIMELINE_SCALES.map((option) => (
           <Button
@@ -289,7 +290,7 @@ export function LifeTimelineScreen({
           ))}
         </Stack>
       )}
-    </Stack>
+    </PageSections>
   );
 }
 

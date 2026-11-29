@@ -17,7 +17,7 @@ export default async function FocusPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Focus" permission="observation:read" />;
 
-  const board = await loadFocus(getDb(), DEFAULT_PROFILE_ZONE);
+  const board = await loadFocus(await getDb(), DEFAULT_PROFILE_ZONE);
 
   return (
     <PageContainer

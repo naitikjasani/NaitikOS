@@ -16,7 +16,7 @@ export default async function LabsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Labs" permission="observation:read" />;
 
-  const overview = await loadHealthOverview(getDb());
+  const overview = await loadHealthOverview(await getDb());
 
   return (
     <PageContainer title="Labs" description="Every analyte with a result, and the range printed beside it.">

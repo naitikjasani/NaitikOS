@@ -5,6 +5,7 @@ import { useMemo, type ReactNode } from 'react';
 import { Divider, Icon, IconButton, Text, cn } from '@naitikos/design-system';
 
 import { useNavigationStore } from '@/lib/stores/navigation.store';
+import { BrandLockup } from './BrandLockup';
 import { NAV_SECTIONS, navTrail, type NavNode } from './navigation-tree';
 import { NavLink, type NavLinkState } from './NavLink';
 
@@ -80,11 +81,22 @@ export function Sidebar(): ReactNode {
         screen at every width.
       */}
       <div className="sidebar__brand">
-        {!isCollapsed && (
-          <Text role="title-3" as="p">
-            Ekayu
-          </Text>
-        )}
+        {/*
+          The lockup, not a bare `<Text role="title-3">`.
+
+          `title-3` is the role a *card heading* uses, so until now the name of
+          the product was set identically to the phrase "Latest vitals". The
+          mark is what distinguishes chrome from content here; it is decorative
+          beside the wordmark and labelled as such inside `BrandLockup` (§8.5).
+
+          Still absent when collapsed. The rail is 2.75rem of usable width at
+          that point and the mark plus its 8px separation plus the collapse
+          control does not fit inside it — and a mark clipped by
+          `overflow: hidden` is worse than no mark. The top bar carries the
+          name below `lg`, so the only width with no visible brand is a
+          desktop rail the operator has deliberately narrowed.
+        */}
+        {!isCollapsed && <BrandLockup size="md" />}
         <IconButton
           icon={isCollapsed ? 'nav.forward' : 'nav.back'}
           label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}

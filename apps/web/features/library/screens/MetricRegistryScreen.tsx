@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Badge, Card, CardBody, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
 import type { MetricDefinition, MetricDomain } from '@naitikos/core';
 
+import { PageSections } from '@/components/page';
 import type { MetricRegistryBoard } from '@/lib/platform/library';
 
 /**
@@ -53,7 +54,7 @@ export function MetricRegistryScreen({ board }: { readonly board: MetricRegistry
   }
 
   return (
-    <Stack gap="6">
+    <PageSections>
       <Inline gap="2" wrap>
         <Badge tone="neutral">{`${String(board.total)} registered`}</Badge>
         <Badge tone="accent">{`${String(board.inDailyClose)} in the Daily Close`}</Badge>
@@ -74,7 +75,7 @@ export function MetricRegistryScreen({ board }: { readonly board: MetricRegistry
           ))}
         </Stack>
       ))}
-    </Stack>
+    </PageSections>
   );
 }
 

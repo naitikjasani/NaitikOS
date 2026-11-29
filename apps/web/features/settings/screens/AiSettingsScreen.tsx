@@ -24,6 +24,7 @@ import {
   useToast,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { AiSettings } from '@/lib/platform/settings';
 import { saveAiSettings } from '../services/settingsClient';
 
@@ -82,7 +83,7 @@ export function AiSettingsScreen({ settings }: AiSettingsScreenProps): ReactNode
   };
 
   return (
-    <Stack gap="5">
+    <PageSections>
       {/* --- what is true right now ------------------------------------- */}
       <Card variant="outlined">
         <CardBody>
@@ -205,7 +206,7 @@ export function AiSettingsScreen({ settings }: AiSettingsScreenProps): ReactNode
           </Button>
         </Inline>
       )}
-    </Stack>
+    </PageSections>
   );
 }
 

@@ -21,7 +21,7 @@ export default async function AskPage(): Promise<ReactNode> {
    * side a surface belongs on; the box does not, which is why it stays a client
    * component.
    */
-  const board = await loadThreads(getDb());
+  const board = await loadThreads(await getDb());
 
   return (
     <PageContainer

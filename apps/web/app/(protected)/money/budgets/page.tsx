@@ -17,7 +17,7 @@ export default async function BudgetsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Budgets" permission="observation:read" />;
 
-  const board = await loadBudgets(getDb(), DEFAULT_PROFILE_ZONE);
+  const board = await loadBudgets(await getDb(), DEFAULT_PROFILE_ZONE);
 
   return (
     <PageContainer

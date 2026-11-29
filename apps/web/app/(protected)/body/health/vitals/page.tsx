@@ -19,7 +19,7 @@ export default async function VitalsPage(): Promise<ReactNode> {
   if (!authorized.ok) return <PermissionRevoked title="Vitals" permission="observation:read" />;
 
   const nowMillis = systemClock.nowMillis();
-  const vitals = await createHealthRepository(getDb()).vitalsBetween(
+  const vitals = await createHealthRepository(await getDb()).vitalsBetween(
     isoFromMillis(nowMillis - HEALTH_WINDOW_DAYS * 86_400_000),
     isoFromMillis(nowMillis + 86_400_000),
   );

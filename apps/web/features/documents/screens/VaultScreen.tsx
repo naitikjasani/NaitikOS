@@ -21,6 +21,8 @@ import {
   TextField,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
+
 import { fileDocument, readPdfText } from '../services/documentClient';
 
 /**
@@ -90,7 +92,7 @@ export function VaultScreen({ documents }: { readonly documents: readonly VaultD
   const usable = title.trim() !== '';
 
   return (
-    <Stack gap="6">
+    <PageSections>
       {open ? (
         <Card variant="raised">
           <CardBody>
@@ -250,6 +252,6 @@ export function VaultScreen({ documents }: { readonly documents: readonly VaultD
           ))}
         </Stack>
       )}
-    </Stack>
+    </PageSections>
   );
 }

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Badge, Inline, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { InsightRow } from '@/lib/platform/insights';
 
 /**
@@ -26,7 +27,7 @@ export function InsightArchiveScreen({ insights }: { readonly insights: readonly
   const dismissed = insights.filter((entry) => entry.dismissedAt !== null).length;
 
   return (
-    <Stack gap="4">
+    <PageSections>
       <Text role="caption" tone="tertiary">
         {insights.length === 0
           ? 'Nothing has been surfaced yet.'
@@ -52,6 +53,6 @@ export function InsightArchiveScreen({ insights }: { readonly insights: readonly
           </Inline>
         ))}
       </Stack>
-    </Stack>
+    </PageSections>
   );
 }

@@ -19,6 +19,7 @@ import {
   TextField,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { TeethOverview } from '@/lib/platform/teeth';
 import { recordProcedure } from '../services/teethClient';
 
@@ -94,7 +95,7 @@ export function ProceduresScreen({
   const unattached = overview.byTooth.get('') ?? [];
 
   return (
-    <Stack gap="6">
+    <PageSections>
       {adding ? (
         <Card variant="raised">
           <CardBody>
@@ -256,6 +257,6 @@ export function ProceduresScreen({
           Back to Teeth
         </Link>
       </Text>
-    </Stack>
+    </PageSections>
   );
 }

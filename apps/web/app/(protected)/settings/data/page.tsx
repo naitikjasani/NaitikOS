@@ -12,6 +12,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Card, CardBody, Inline, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import { PageContainer } from '@/components/shell';
 import { requireServerPermission } from '@/lib/auth/session';
 import { PermissionRevoked } from '@/app/(protected)/_lib/access';
@@ -24,7 +25,7 @@ export default async function DataPage(): Promise<ReactNode> {
 
   return (
     <PageContainer title="Data" description="Getting the record out, and reading what has changed in it.">
-      <Stack gap="5">
+      <PageSections>
         <Card variant="outlined">
           <CardBody>
             <Stack gap="2">
@@ -158,7 +159,7 @@ export default async function DataPage(): Promise<ReactNode> {
             </Stack>
           </CardBody>
         </Card>
-      </Stack>
+      </PageSections>
     </PageContainer>
   );
 }

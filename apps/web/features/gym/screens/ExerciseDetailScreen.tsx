@@ -16,6 +16,7 @@ import {
   TrendChart,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import { queryKeys } from '@/lib/query/QueryProvider';
 import { fetchProgression, type WireProgressionPoint } from '../services/gymClient';
 
@@ -96,7 +97,7 @@ export function ExerciseDetailScreen({ exerciseId }: { readonly exerciseId: stri
   const hasAny = points.some((point) => point.value !== null);
 
   return (
-    <Stack gap="5">
+    <PageSections>
       <Stack gap="2">
         <Text role="title-2" as="h2">
           {data.exercise.name}
@@ -194,7 +195,7 @@ export function ExerciseDetailScreen({ exerciseId }: { readonly exerciseId: stri
             </Card>
           ))}
       </Stack>
-    </Stack>
+    </PageSections>
   );
 }
 

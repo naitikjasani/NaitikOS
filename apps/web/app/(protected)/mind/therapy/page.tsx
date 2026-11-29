@@ -26,7 +26,7 @@ export default async function TherapyPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('journal:read');
   if (!authorized.ok) return <PermissionRevoked title="Therapy" permission="journal:read" />;
 
-  const board = await loadTherapyBoard(getDb(), {
+  const board = await loadTherapyBoard(await getDb(), {
     nowIso: isoFromMillis(systemClock.nowMillis()),
   });
 

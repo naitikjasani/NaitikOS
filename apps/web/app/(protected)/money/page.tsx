@@ -23,7 +23,7 @@ export default async function MoneyPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Money" permission="observation:read" />;
 
-  const overview = await loadMoneyOverview(getDb(), DEFAULT_PROFILE_ZONE);
+  const overview = await loadMoneyOverview(await getDb(), DEFAULT_PROFILE_ZONE);
 
   return (
     <PageContainer

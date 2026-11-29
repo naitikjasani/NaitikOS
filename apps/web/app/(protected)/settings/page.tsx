@@ -13,7 +13,7 @@
 
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { Card, CardBody, Inline, Stack, Text } from '@naitikos/design-system';
+import { Card, CardBody, Grid, Inline, Stack, Text } from '@naitikos/design-system';
 
 import { PageContainer } from '@/components/shell';
 import { requireServerPermission } from '@/lib/auth/session';
@@ -63,6 +63,11 @@ const SECTIONS = [
     description: 'Export the whole record, and read the permanent audit log.',
   },
   {
+    href: '/settings/users',
+    title: 'People and access',
+    description: 'Invite another person to a separate, empty private record.',
+  },
+  {
     href: '/settings/developer',
     title: 'Developer',
     description: 'Feature flags, the nightly run, schema version, diagnostics.',
@@ -75,7 +80,9 @@ export default async function SettingsPage(): Promise<ReactNode> {
 
   return (
     <PageContainer title="Settings" description="What each surface decides, and where it is.">
-      <Stack gap="2">
+      {/* A grid rather than a column — see `/body/page.tsx` (§8.4). Nine
+          sections in one column is the same 992px-rectangle problem. */}
+      <Grid gap="4" minColumnWidth="18rem">
         {SECTIONS.map((section) => (
           <Card key={section.href} variant="interactive">
             <CardBody>
@@ -94,7 +101,7 @@ export default async function SettingsPage(): Promise<ReactNode> {
             </CardBody>
           </Card>
         ))}
-      </Stack>
+      </Grid>
     </PageContainer>
   );
 }

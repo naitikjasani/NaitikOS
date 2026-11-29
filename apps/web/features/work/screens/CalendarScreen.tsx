@@ -17,6 +17,7 @@ import {
   ToggleField,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { CalendarBoard } from '@/lib/platform/learning';
 import { importCalendar, setEventTravel, type CalendarImportOutcome } from '../services/learningClient';
 
@@ -91,7 +92,7 @@ export function CalendarScreen({
   const heavyDays = board.days.filter((day) => day.meetingMinutes >= board.heavyThreshold).length;
 
   return (
-    <Stack gap="6">
+    <PageSections>
       <Import zone={zone} onImported={refresh} />
 
       <Inline gap="6" wrap>
@@ -142,7 +143,7 @@ export function CalendarScreen({
       />
 
       <Events events={board.events} onChanged={refresh} />
-    </Stack>
+    </PageSections>
   );
 }
 

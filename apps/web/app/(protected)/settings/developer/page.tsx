@@ -74,7 +74,7 @@ export default async function DeveloperPage(): Promise<ReactNode> {
   if (!forValidation.ok) return <PermissionRevoked title="Developer" permission="observation:read" />;
 
   const zone = DEFAULT_PROFILE_ZONE;
-  const db = getDb();
+  const db = await getDb();
   const todayDayKey = dayKeyInZone(isoFromMillis(systemClock.nowMillis()), zone);
 
   const [diagnostics, report] = await Promise.all([

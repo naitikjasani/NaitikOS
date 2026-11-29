@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Badge, Card, CardBody, Divider, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { DeveloperDiagnostics } from '@/lib/platform/diagnostics';
 
 import { NightlyRunTrigger } from '../components/NightlyRunTrigger';
@@ -59,7 +60,7 @@ export function DiagnosticsScreen({
   const { nightly, schema, flags, runtime } = diagnostics;
 
   return (
-    <Stack gap="6">
+    <PageSections>
       {/* --- The nightly run (§5.2, §5.16) ------------------------------ */}
       <Stack gap="3">
         <Inline gap="3" justify="between" align="baseline">
@@ -426,7 +427,7 @@ export function DiagnosticsScreen({
           </CardBody>
         </Card>
       </Stack>
-    </Stack>
+    </PageSections>
   );
 }
 

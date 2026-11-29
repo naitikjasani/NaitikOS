@@ -16,6 +16,7 @@ import {
   Text,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { InsightRow } from '@/lib/platform/insights';
 import { setDisposition } from '../services/insightClient';
 
@@ -90,7 +91,7 @@ export function InsightInboxScreen({
   };
 
   return (
-    <Stack gap="6">
+    <PageSections>
       {/* 3 — State: what the system noticed, or the designed absence of it. */}
       {insights.length === 0 ? (
         /*
@@ -241,6 +242,6 @@ export function InsightInboxScreen({
           </Inline>
         </CardBody>
       </Card>
-    </Stack>
+    </PageSections>
   );
 }

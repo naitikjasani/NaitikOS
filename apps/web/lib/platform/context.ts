@@ -69,8 +69,8 @@ export type PlatformContext = {
   readonly zone: string;
 };
 
-export function createPlatformContext(traceId: string): PlatformContext {
-  const db = getDb();
+export async function createPlatformContext(traceId: string): Promise<PlatformContext> {
+  const db = await getDb();
   const timeline = createTimelineRepository(db);
   const observability = createObservability(db, {
     onWriteFailure: (error, what) => {
@@ -153,7 +153,7 @@ export async function guard(
     context: {
       traceId,
       actor: authorized.value,
-      platform: createPlatformContext(traceId),
+      platform: await createPlatformContext(traceId),
     },
   };
 }

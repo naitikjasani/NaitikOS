@@ -23,6 +23,7 @@ import {
   dayIndex,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { ComparisonPhoto, PhotoComparisonView, PhotoSeries } from '@/lib/platform/skin';
 
 /**
@@ -148,7 +149,7 @@ export function PhotoCompareScreen({ view }: { readonly view: PhotoComparisonVie
   const withheld = differences.length > 0 && acknowledged !== pairKey;
 
   return (
-    <Stack gap="5">
+    <PageSections>
       <Text role="body-sm" tone="secondary">
         Two photos from one series, and everything recorded about how each was taken. There is no
         change score here and there will not be one — see the note at the bottom.
@@ -260,7 +261,7 @@ export function PhotoCompareScreen({ view }: { readonly view: PhotoComparisonVie
       }
 
       <Provenance view={view} />
-    </Stack>
+    </PageSections>
   );
 }
 

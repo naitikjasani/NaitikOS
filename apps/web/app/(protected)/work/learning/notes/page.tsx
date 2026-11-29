@@ -16,7 +16,7 @@ export default async function LearningNotesPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Notes & synthesis" permission="observation:read" />;
 
-  const board = await loadLearning(getDb());
+  const board = await loadLearning(await getDb());
 
   return (
     <PageContainer

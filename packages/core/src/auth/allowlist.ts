@@ -69,7 +69,7 @@ export type Allowlist = {
 };
 
 /**
- * Build an allowlist from configured addresses.
+ * Build the single-owner allowlist from configured addresses.
  *
  * @throws {Error} when the list is empty. This is deliberate and it is the most
  *   important line in the file: an empty allowlist that silently permits nobody
@@ -87,6 +87,19 @@ export function createAllowlist(emails: readonly string[]): Allowlist {
     throw new Error(
       'The auth allowlist is empty. Blueprint §5.4 requires a hardcoded allowlist of ' +
         'at least one email address, checked server-side on every request. Set AUTH_ALLOWLIST.',
+    );
+  }
+
+  // The current database has one shared personal-data store and its identity
+  // repository binds every allowed subject to the same profile. A second
+  // allowlist entry would therefore grant that person access to the first
+  // person's records. Keep this guard until per-user storage routing is live;
+  // invitation support must replace this with an invitation-to-store lookup,
+  // not remove the guard or append addresses here.
+  if (entries.length > 1) {
+    throw new Error(
+      'AUTH_ALLOWLIST supports one account only until private user data stores are enabled. ' +
+        'Do not add invitees here; doing so would share the existing personal record.',
     );
   }
 

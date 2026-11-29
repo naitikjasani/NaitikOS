@@ -15,6 +15,7 @@ import {
   Text,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { TeethOverview } from '@/lib/platform/teeth';
 
 /**
@@ -66,7 +67,7 @@ export function TeethOverviewScreen({ overview }: { readonly overview: TeethOver
 
   if (nothingYet) {
     return (
-      <Stack gap="6">
+      <PageSections>
         <EmptyState
           icon="domain.clinical"
           title="Nothing on file yet"
@@ -83,12 +84,12 @@ export function TeethOverviewScreen({ overview }: { readonly overview: TeethOver
         {/* Band 5 renders here too. A module with nothing in it and no way
             further in is a module a person decides is not finished. */}
         <TeethDoors />
-      </Stack>
+      </PageSections>
     );
   }
 
   return (
-    <Stack gap="6">
+    <PageSections>
       {/* 1 — Act. The record is built one procedure at a time, usually on the
           evening of the appointment, and that is the write this page exists to
           make easy. */}
@@ -296,7 +297,7 @@ export function TeethOverviewScreen({ overview }: { readonly overview: TeethOver
 
       {/* 5 — Doors. */}
       <TeethDoors />
-    </Stack>
+    </PageSections>
   );
 }
 

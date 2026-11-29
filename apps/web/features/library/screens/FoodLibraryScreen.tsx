@@ -4,6 +4,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { PROTEIN_SOURCE_LABELS } from '@naitikos/core';
 import { Badge, Card, CardBody, EmptyState, Inline, SearchField, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { FoodEntry, FoodLibraryBoard } from '@/lib/platform/library';
 
 /**
@@ -52,7 +53,7 @@ export function FoodLibraryScreen({ board }: { readonly board: FoodLibraryBoard 
   }
 
   return (
-    <Stack gap="4">
+    <PageSections>
       <SearchField label="Find a food" value={term} onValueChange={setTerm} placeholder="yoghurt, oats, paneer…" />
 
       <Text role="body-sm" tone="secondary">
@@ -68,7 +69,7 @@ export function FoodLibraryScreen({ board }: { readonly board: FoodLibraryBoard 
           ))}
         </Stack>
       )}
-    </Stack>
+    </PageSections>
   );
 }
 

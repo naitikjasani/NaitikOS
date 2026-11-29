@@ -18,6 +18,8 @@ import {
   TextField,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
+
 import { CrisisCard } from '../components/CrisisCard';
 import { fetchMindOverview, logEpisode } from '../services/mindClient';
 
@@ -127,7 +129,7 @@ export function AnxietyScreen({
   const crisis = overview.data?.crisis ?? null;
 
   return (
-    <Stack gap="5">
+    <PageSections>
       {/* First on the page when it is on the page at all. See the file header. */}
       {crisis !== null && <CrisisCard plan={crisis.plan} />}
 
@@ -296,6 +298,6 @@ export function AnxietyScreen({
           })}
         </>
       )}
-    </Stack>
+    </PageSections>
   );
 }

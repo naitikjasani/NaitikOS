@@ -4,6 +4,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { MUSCLE_GROUP_LABELS, searchExercises, type MuscleGroup } from '@naitikos/core';
 import { Badge, Card, CardBody, EmptyState, Inline, SearchField, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { ExerciseLibraryBoard } from '@/lib/platform/library';
 
 /**
@@ -52,7 +53,7 @@ export function ExerciseLibraryScreen({ board }: { readonly board: ExerciseLibra
   }
 
   return (
-    <Stack gap="4">
+    <PageSections>
       <SearchField label="Find a movement" value={term} onValueChange={setTerm} placeholder="bench, squat, rdl…" />
 
       <Text role="body-sm" tone="secondary">
@@ -108,6 +109,6 @@ export function ExerciseLibraryScreen({ board }: { readonly board: ExerciseLibra
           </Stack>
         ))
       )}
-    </Stack>
+    </PageSections>
   );
 }

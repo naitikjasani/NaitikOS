@@ -20,6 +20,7 @@ import {
   ToggleField,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { AccountRow, AccountsBoard } from '@/lib/platform/money';
 import { recordBalance, saveAccount } from '../services/moneyClient';
 
@@ -76,7 +77,7 @@ export function AccountsScreen({ board }: { readonly board: AccountsBoard }): Re
   const closed = board.accounts.filter((account) => account.closedOn !== null);
 
   return (
-    <Stack gap="6">
+    <PageSections>
       <RecordBalance board={board} onSaved={refresh} />
       <AddAccount onSaved={refresh} />
 
@@ -123,7 +124,7 @@ export function AccountsScreen({ board }: { readonly board: AccountsBoard }): Re
           ))}
         </Stack>
       )}
-    </Stack>
+    </PageSections>
   );
 }
 

@@ -12,6 +12,7 @@ import { useCallback, type ReactNode } from 'react';
 
 import { signOut as signOutRequest } from '../services/authClient';
 import { SessionContext, useSessionValue, type ClientSession } from '../hooks/useSession';
+import { setLocalAccountScope } from '@/lib/offline/account-scope';
 
 export type SessionProviderProps = {
   readonly session: ClientSession | null;
@@ -19,6 +20,7 @@ export type SessionProviderProps = {
 };
 
 export function SessionProvider({ session, children }: SessionProviderProps): ReactNode {
+  if (session !== null) setLocalAccountScope(session.subjectId);
   const router = useRouter();
 
   const handleSignOut = useCallback(async () => {

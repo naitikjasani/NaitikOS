@@ -27,6 +27,7 @@ import {
   TextField,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { SleepBoard } from '@/lib/platform/sleep';
 import { recordNight } from '../services/sleepClient';
 
@@ -75,7 +76,7 @@ export function SleepScreen({
   const router = useRouter();
 
   return (
-    <Stack gap="6">
+    <PageSections>
       <LogNight
         board={board}
         zone={zone}
@@ -148,7 +149,7 @@ export function SleepScreen({
           ))
         )}
       </Stack>
-    </Stack>
+    </PageSections>
   );
 }
 

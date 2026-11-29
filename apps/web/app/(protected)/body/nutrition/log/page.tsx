@@ -23,7 +23,7 @@ export default async function MealLogPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:write');
   if (!authorized.ok) return <PermissionRevoked title="Log a meal" permission="observation:write" />;
 
-  const surface = await loadLogSurface(getDb(), DEFAULT_PROFILE_ZONE);
+  const surface = await loadLogSurface(await getDb(), DEFAULT_PROFILE_ZONE);
 
   return (
     <PageContainer title="Log a meal">

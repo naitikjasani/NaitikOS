@@ -1,0 +1,29 @@
+<!--
+  The Ekayu mark.
+
+  One continuous stroke: it enters from below, folds twice, and leaves above.
+  Ekayu is *eka* — one — carrying the sense of a single unbroken life-thread,
+  so the mark is one path drawn without lifting. The folds are where the record
+  turns, not where it stops, and both tails run off the ends because the record
+  began before today and does not finish at the bottom of a screen.
+
+  This is a copy of `MARK_PATH` in
+  `apps/web/components/shell/EkayuMark.tsx`, for the places a React component
+  cannot reach: the favicon and PWA icon pipeline, an <img>, an exported
+  document. The component is the original and this file follows it; nothing
+  enforces that, because the web suite covers `lib/` and `features/` only
+  (see `apps/web/vitest.config.ts`), so the pairing is a convention the
+  component's own header states in the other direction too.
+
+  `stroke="currentColor"` so an inlined copy inherits the surrounding text
+  colour and is therefore correct in both themes (§8.7) and in monochrome
+  print; used standalone via <img>, currentColor resolves to black, which is
+  the right default for a printed consultation pack (§8.13).
+
+  No gradient, no fill, no status colour — §8.2 reserves the status palette for
+  destructive actions, completion and system attention, and a permanent chrome
+  element in one of those would put a standing judgement on every screen.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Ekayu">
+  <path d="M6 20.5V7a3 3 0 0 1 6 0v10a3 3 0 0 0 6 0V3.5" />
+</svg>

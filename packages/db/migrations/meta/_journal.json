@@ -134,6 +134,20 @@
       "when": 1788764059367,
       "tag": "0018_app_event_dimensions",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1790786535080,
+      "tag": "0019_private_profile_stores",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1790787021279,
+      "tag": "0020_invitation_email_uniqueness",
+      "breakpoints": true
     }
   ]
 }

@@ -134,6 +134,9 @@ export type IdentityRepository = {
    */
   findRoleBySubject(subjectId: string): Promise<Result<Role | null, DomainError>>;
 
+  /** True only when an active identity is routed to its own non-public store. */
+  isPrivateTenantSubject?(subjectId: string): Promise<Result<boolean, DomainError>>;
+
   /**
    * Bind a provider subject to the singleton profile on first sign-in.
    *

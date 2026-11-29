@@ -8,6 +8,8 @@ import type {
   TherapySessionSummary,
 } from '@/lib/platform/therapy';
 
+import { PageSections } from '@/components/page';
+
 /**
  * `/mind/therapy` — sessions and between-session commitments (§3.2, §4.7).
  *
@@ -62,19 +64,19 @@ import type {
 export function TherapyScreen({ board }: { readonly board: TherapyBoard }): ReactNode {
   if (board.isEmpty) {
     return (
-      <Stack gap="4">
+      <PageSections>
         <EmptyState
           icon="domain.clinical"
           title="No sessions recorded"
           description="Sessions, what was agreed between them, and when the next one is. Nothing here is ever written by a model."
         />
         <NotYetWritable />
-      </Stack>
+      </PageSections>
     );
   }
 
   return (
-    <Stack gap="5">
+    <PageSections>
       {board.nextFollowUpAt !== null && (
         <Card variant="raised">
           <CardBody>
@@ -128,7 +130,7 @@ export function TherapyScreen({ board }: { readonly board: TherapyBoard }): Reac
 
       <Divider />
       <NotYetWritable />
-    </Stack>
+    </PageSections>
   );
 }
 

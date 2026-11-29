@@ -9,6 +9,7 @@ import { REVIEW_KINDS, REVIEW_KIND_LABELS, systemClock } from '@naitikos/core';
 import type { ReviewKind } from '@naitikos/core';
 import { Badge, Button, Card, CardBody, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { ReviewsBoard } from '@/lib/platform/reviews';
 import { draftReview } from '../services/reviewClient';
 
@@ -70,7 +71,7 @@ export function ReviewsScreen({
   });
 
   return (
-    <Stack gap="6">
+    <PageSections>
       <Card variant="outlined">
         <CardBody>
           <Text role="body-sm" tone="secondary">
@@ -198,7 +199,7 @@ export function ReviewsScreen({
           ))
         )}
       </Stack>
-    </Stack>
+    </PageSections>
   );
 }
 

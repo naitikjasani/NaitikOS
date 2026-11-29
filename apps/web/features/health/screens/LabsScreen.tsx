@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { LAB_FLAG_LABELS, RANGE_CAVEAT, formatDay, isOutOfRange } from '@naitikos/core';
 import { Badge, Card, CardBody, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { HealthOverview } from '@/lib/platform/health';
 
 /**
@@ -19,7 +20,7 @@ import type { HealthOverview } from '@/lib/platform/health';
 export function LabsScreen({ analytes }: { readonly analytes: HealthOverview['analytes'] }): ReactNode {
   if (analytes.length === 0) {
     return (
-      <Stack gap="4">
+      <PageSections>
         <EmptyState
           icon="domain.clinical"
           title="No lab results yet"
@@ -30,7 +31,7 @@ export function LabsScreen({ analytes }: { readonly analytes: HealthOverview['an
             Open the document vault
           </Link>
         </Text>
-      </Stack>
+      </PageSections>
     );
   }
 
@@ -40,7 +41,7 @@ export function LabsScreen({ analytes }: { readonly analytes: HealthOverview['an
   });
 
   return (
-    <Stack gap="4">
+    <PageSections>
       <Stack gap="2">
         {ordered.map((analyte) => (
           <Card key={analyte.slug} variant="outlined">
@@ -72,6 +73,6 @@ export function LabsScreen({ analytes }: { readonly analytes: HealthOverview['an
       <Text role="caption" tone="tertiary">
         {RANGE_CAVEAT}
       </Text>
-    </Stack>
+    </PageSections>
   );
 }

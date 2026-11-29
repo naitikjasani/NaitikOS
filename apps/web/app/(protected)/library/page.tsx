@@ -16,7 +16,7 @@ export default async function LibraryPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Library" permission="observation:read" />;
 
-  const board = await loadLibraryOverview(getDb());
+  const board = await loadLibraryOverview(await getDb());
 
   return (
     <PageContainer

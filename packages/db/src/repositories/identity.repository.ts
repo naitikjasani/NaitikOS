@@ -70,6 +70,24 @@ export function createIdentityRepository(db: Database): IdentityRepository {
       return ok(found.role);
     },
 
+    async isPrivateTenantSubject(subjectId: string): Promise<Result<boolean, DomainError>> {
+      const rows = await db
+        .select({ storageSchema: profile.storageSchema })
+        .from(authIdentity)
+        .innerJoin(profile, eq(authIdentity.profileId, profile.id))
+        .where(
+          and(
+            eq(authIdentity.subjectId, subjectId),
+            isNull(authIdentity.disabledAt),
+            isNull(authIdentity.deletedAt),
+            isNull(profile.deletedAt),
+          ),
+        )
+        .limit(1);
+
+      return ok(rows[0] !== undefined && rows[0].storageSchema !== 'public');
+    },
+
     /**
      * Bind a provider subject to the singleton profile.
      *
@@ -147,6 +165,25 @@ export function createIdentityRepository(db: Database): IdentityRepository {
       });
     },
   };
+}
+
+/** Resolve the active identity's data schema from the control-plane database. */
+export async function findProfileStorageSchema(db: Database, subjectId: string): Promise<string | null> {
+  const [row] = await db
+    .select({ storageSchema: profile.storageSchema })
+    .from(authIdentity)
+    .innerJoin(profile, eq(authIdentity.profileId, profile.id))
+    .where(
+      and(
+        eq(authIdentity.subjectId, subjectId),
+        isNull(authIdentity.disabledAt),
+        isNull(authIdentity.deletedAt),
+        isNull(profile.deletedAt),
+      ),
+    )
+    .limit(1);
+
+  return row?.storageSchema ?? null;
 }
 
 /** Exported for migrations, runbooks, and tests that need to address the row. */

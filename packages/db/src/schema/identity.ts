@@ -15,13 +15,14 @@ import { appRole, authStrategy, consentScope } from './enums';
 import { entityColumns, instant, reference, rowTimestamps } from './columns';
 
 /**
- * The operator. Exactly one row, forever (C1).
+ * The account directory. Personal data lives in the schema named by
+ * `storageSchema`; the public row is control metadata used to route a verified
+ * identity to that private store.
  *
- * The singleton is enforced in the database rather than trusted to the
- * application. C1 — "single user, forever" — is the constraint that eliminates
- * multi-tenancy, permission models, and conflict resolution from the entire
- * architecture; if a second profile row can appear, every query that assumes
- * one becomes subtly wrong and nothing fails loudly.
+ * The legacy owner's record remains in `public`. A new invite receives a
+ * generated tenant schema and a separate profile id. The tenant schema holds
+ * its own profile row and all personal domain tables; this public row contains
+ * only identity and routing metadata.
  *
  * Clinical context lives here rather than in `condition` because it is
  * demographic background the system reads constantly — age for reference
@@ -33,8 +34,11 @@ export const profile = pgTable(
   {
     ...entityColumns,
 
-    /** Always `true`. The check constraint plus the unique index is the singleton. */
+    /** Retained for compatibility with the owner's existing profile row. */
     singleton: boolean().notNull().default(true),
+
+    /** The only schema the authenticated application may search for this profile's data. */
+    storageSchema: text().notNull().default('public'),
 
     displayName: text().notNull(),
     dateOfBirth: text(),
@@ -54,10 +58,7 @@ export const profile = pgTable(
     /** Standing clinical background, free text. Read by the AI layer under consent. */
     clinicalContext: text(),
   },
-  (t) => [
-    check('profile_singleton_true', sql`${t.singleton} IS TRUE`),
-    uniqueIndex('profile_singleton_unique').on(t.singleton),
-  ],
+  (t) => [uniqueIndex('profile_storage_schema_unique').on(t.storageSchema)],
 );
 
 /**
@@ -139,6 +140,30 @@ export const authIdentity = pgTable(
       .on(t.subjectId)
       .where(sql`${t.disabledAt} IS NULL AND ${t.deletedAt} IS NULL`),
     index('auth_identity_email_idx').on(t.email),
+  ],
+);
+
+/** A one-use registration grant bound to one address and one empty data store. */
+export const authInvitation = pgTable(
+  'auth_invitation',
+  {
+    ...entityColumns,
+    email: text().notNull(),
+    displayName: text().notNull(),
+    tokenHash: text().notNull(),
+    profileId: reference().notNull().references(() => profile.id),
+    createdBySubjectId: text().notNull(),
+    expiresAt: instant().notNull(),
+    acceptedAt: instant(),
+    revokedAt: instant(),
+  },
+  (t) => [
+    uniqueIndex('auth_invitation_token_hash_unique').on(t.tokenHash),
+    uniqueIndex('auth_invitation_pending_email_unique')
+      .on(t.email)
+      .where(sql`${t.acceptedAt} IS NULL AND ${t.revokedAt} IS NULL AND ${t.deletedAt} IS NULL`),
+    index('auth_invitation_email_idx').on(t.email),
+    index('auth_invitation_profile_idx').on(t.profileId),
   ],
 );
 

@@ -39,6 +39,7 @@ import {
   type DehydratedState,
 } from '@tanstack/react-query';
 import { systemClock } from '@naitikos/core';
+import { accountStorageKey } from '@/lib/offline/account-scope';
 
 const CACHE_KEY = 'naitikos.query.cache';
 const CACHE_VERSION = 1;
@@ -65,7 +66,7 @@ type PersistedCache = {
 function readPersisted(): PersistedCache | null {
   if (typeof window === 'undefined') return null;
   try {
-    const raw = window.localStorage.getItem(CACHE_KEY);
+    const raw = window.localStorage.getItem(accountStorageKey(CACHE_KEY));
     if (raw === null) return null;
 
     const parsed: unknown = JSON.parse(raw);
@@ -106,7 +107,7 @@ function writePersisted(client: QueryClient): void {
       // failure mode differs by vendor — refusing up front does not.
       return;
     }
-    window.localStorage.setItem(CACHE_KEY, serialised);
+    window.localStorage.setItem(accountStorageKey(CACHE_KEY), serialised);
   } catch {
     // Quota, private mode, or a disabled store. The cache is an optimisation.
   }

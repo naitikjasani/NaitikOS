@@ -18,7 +18,7 @@ import { stepUpRequestSchema } from '@naitikos/api';
 import { createServerSupabase } from '../../../../lib/supabase/clients';
 import { createWritableCookieAccessor } from '../../../../lib/supabase/next-cookies';
 import { createSupabaseAuthProvider } from '../../../../lib/auth/supabase-auth-provider';
-import { getAuthState, getDb } from '../../../../lib/auth/session';
+import { getAuthState, getControlDb } from '../../../../lib/auth/session';
 import {
   csrfGuard,
   errorResponse,
@@ -76,7 +76,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       password: parsed.data.password,
     });
 
-    const audit = createAuthAuditRecorder(getDb());
+    const audit = createAuthAuditRecorder(getControlDb());
 
     if (result === undefined || isErr(result)) {
       await audit.record({

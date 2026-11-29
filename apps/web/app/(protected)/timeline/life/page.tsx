@@ -40,7 +40,7 @@ export default async function LifeTimelinePage({
   const scale: TimelineScale =
     typeof candidate === 'string' && isTimelineScale(candidate) ? candidate : 'decade';
 
-  const db = getDb();
+  const db = await getDb();
 
   return (
     <PageContainer

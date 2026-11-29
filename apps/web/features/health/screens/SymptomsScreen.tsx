@@ -29,6 +29,8 @@ import {
   TextField,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
+
 import { endSymptom, logSymptom } from '../services/healthClient';
 
 /**
@@ -98,7 +100,7 @@ export function SymptomsScreen({
   const frequency = symptomFrequency(symptoms);
 
   return (
-    <Stack gap="6">
+    <PageSections>
       <Card variant="raised">
         <CardBody>
           <Stack gap="4">
@@ -288,7 +290,7 @@ export function SymptomsScreen({
           </Text>
         </Stack>
       )}
-    </Stack>
+    </PageSections>
   );
 }
 

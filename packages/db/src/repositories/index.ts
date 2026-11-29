@@ -7,7 +7,15 @@
  * inheriting another request's client.
  */
 
-export { createIdentityRepository, SINGLETON_PROFILE_ID } from './identity.repository';
+export { createIdentityRepository, findProfileStorageSchema, SINGLETON_PROFILE_ID } from './identity.repository';
+export {
+  createAuthInvitation,
+  expireAuthInvitations,
+  findPendingAuthInvitation,
+  redeemAuthInvitation,
+  revokeAuthInvitation,
+} from './invitation.repository';
+export type { NewAuthInvitation } from './invitation.repository';
 export { createAuthAuditRecorder, AUTH_ENTITY_TYPE } from './audit.repository';
 export type { AuditRecorderOptions } from './audit.repository';
 export { createProfileRepository, PREFERENCES_KEY } from './profile.repository';

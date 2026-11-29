@@ -25,6 +25,7 @@ import {
   Text,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { HealthOverview } from '@/lib/platform/health';
 
 /**
@@ -106,7 +107,7 @@ export function HealthOverviewScreen({
 
   if (nothingYet) {
     return (
-      <Stack gap="6">
+      <PageSections>
         <EmptyState
           icon="domain.clinical"
           title="Nothing on file yet"
@@ -127,12 +128,12 @@ export function HealthOverviewScreen({
         {/* Band 5 renders even here. An empty module that is also a dead end is
             how a person concludes there is nothing behind it. */}
         <HealthDoors />
-      </Stack>
+      </PageSections>
     );
   }
 
   return (
-    <Stack gap="6">
+    <PageSections>
       {/* 1 — Act. §4.4's most frequent write by a wide margin: a symptom is
           recorded on the day it happens or it is not recorded at all. */}
       <Inline gap="3" wrap>
@@ -370,7 +371,7 @@ export function HealthOverviewScreen({
 
       {/* 5 — Doors. */}
       <HealthDoors />
-    </Stack>
+    </PageSections>
   );
 }
 

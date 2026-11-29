@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { Button, Card, CardBody, EmptyState, LoadingState, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
+
 import { fetchMindOverview } from '../services/mindClient';
 
 /**
@@ -72,7 +74,7 @@ export function PromptsScreen({
   const rest = promptLibrary.filter((entry) => entry.id !== prompt?.id);
 
   return (
-    <Stack gap="4">
+    <PageSections>
       {promptLibrary.length === 0 ?
         <EmptyState
           title="No prompts on file"
@@ -145,6 +147,6 @@ export function PromptsScreen({
           </Stack>
         </CardBody>
       </Card>
-    </Stack>
+    </PageSections>
   );
 }

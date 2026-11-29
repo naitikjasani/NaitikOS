@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Badge, Card, CardBody, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { TreatmentsBoard, TreatmentView } from '@/lib/platform/treatments';
 
 /**
@@ -44,7 +45,7 @@ export function TreatmentsScreen({ board }: { readonly board: TreatmentsBoard })
   const past = board.treatments.filter((entry) => !entry.isCurrent);
 
   return (
-    <Stack gap="5">
+    <PageSections>
       {board.cumulativeByUnit.length > 0 && (
         <Card variant="outlined">
           <CardBody>
@@ -85,7 +86,7 @@ export function TreatmentsScreen({ board }: { readonly board: TreatmentsBoard })
         carries a pillar — filtering would mean guessing, and a treatment missing from this page would be
         worse than one that is not strictly about skin appearing on it.
       </Text>
-    </Stack>
+    </PageSections>
   );
 }
 

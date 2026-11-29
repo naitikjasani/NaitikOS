@@ -17,6 +17,8 @@ import {
   Text,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
+
 import { fetchMindOverview, logPractice } from '../services/mindClient';
 
 /**
@@ -98,7 +100,7 @@ export function PracticesScreen({
   const practices = overview.data?.practices ?? [];
 
   return (
-    <Stack gap="5">
+    <PageSections>
       <Card variant="raised">
         <CardBody>
           <Stack gap="4">
@@ -239,6 +241,6 @@ export function PracticesScreen({
           })}
         </Stack>
       )}
-    </Stack>
+    </PageSections>
   );
 }

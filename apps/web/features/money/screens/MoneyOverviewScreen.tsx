@@ -15,6 +15,7 @@ import {
 } from '@naitikos/design-system';
 import type { BarDatum } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { MoneyOverview } from '@/lib/platform/money';
 
 /**
@@ -133,7 +134,7 @@ export function MoneyOverviewScreen({
   }));
 
   return (
-    <Stack gap="6">
+    <PageSections>
       {/* 1 — Act. This pillar has one write worth putting above the fold: the
           statement import, which is what makes every figure below it true. */}
       <Inline gap="3" wrap>
@@ -309,7 +310,7 @@ export function MoneyOverviewScreen({
           </Card>
         ))}
       </Stack>
-    </Stack>
+    </PageSections>
   );
 }
 

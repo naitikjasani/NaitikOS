@@ -43,6 +43,7 @@
  */
 
 import { systemClock } from '@naitikos/core';
+import { accountStorageKey } from '../offline/account-scope';
 
 /** Namespaced and versioned, so a shape change cannot be read as the old one. */
 const PRIOR_KEY_PREFIX = 'naitikos.prior.v1.';
@@ -96,7 +97,7 @@ export function readPrior(metricKey: string): number | null {
 
   let raw: string | null;
   try {
-    raw = store.getItem(`${PRIOR_KEY_PREFIX}${metricKey}`);
+    raw = store.getItem(accountStorageKey(`${PRIOR_KEY_PREFIX}${metricKey}`));
   } catch {
     return null;
   }
@@ -136,7 +137,7 @@ export function writePrior(metricKey: string, value: number): void {
 
   const entry: StoredPrior = { value, at: systemClock.nowMillis() };
   try {
-    store.setItem(`${PRIOR_KEY_PREFIX}${metricKey}`, JSON.stringify(entry));
+    store.setItem(accountStorageKey(`${PRIOR_KEY_PREFIX}${metricKey}`), JSON.stringify(entry));
   } catch {
     /* See above. A prior is never worth a failed capture. */
   }

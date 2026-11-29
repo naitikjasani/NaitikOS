@@ -18,7 +18,7 @@ export default async function InsightArchivePage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Insight history" permission="observation:read" />;
 
-  const db = getDb();
+  const db = await getDb();
 
   return (
     <PageContainer

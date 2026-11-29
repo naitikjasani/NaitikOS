@@ -14,15 +14,16 @@
  */
 
 import { cookies } from 'next/headers';
+import { createHash } from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
 import { isErr } from '@naitikos/shared';
-import { resolveActor, systemClock } from '@naitikos/core';
-import { createAuthAuditRecorder, createIdentityRepository } from '@naitikos/db';
+import { normaliseEmail, resolveActor, systemClock } from '@naitikos/core';
+import { createAuthAuditRecorder, createIdentityRepository, redeemAuthInvitation } from '@naitikos/db';
 
 import { createServerSupabase } from '../../../../lib/supabase/clients';
 import { createWritableCookieAccessor } from '../../../../lib/supabase/next-cookies';
 import { createSupabaseAuthProvider } from '../../../../lib/auth/supabase-auth-provider';
-import { getAllowlist, getDb } from '../../../../lib/auth/session';
+import { getAllowlist, getControlDb } from '../../../../lib/auth/session';
 import { AUTH_ERROR_PATH, DEFAULT_AUTHENTICATED_PATH } from '../../../../lib/auth/routes';
 
 /** Reasons surfaced to `/auth/error`. Coarse on purpose — see below. */
@@ -53,9 +54,24 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return failureRedirect(request, 'invalid_code');
   }
 
-  const db = getDb();
+  const db = getControlDb();
   const audit = createAuthAuditRecorder(db);
   const now = systemClock.now();
+
+  const inviteToken = request.nextUrl.searchParams.get('inviteToken');
+  if (inviteToken !== null) {
+    const redeemed = await redeemAuthInvitation(db, {
+      tokenHash: createHash('sha256').update(inviteToken).digest('hex'),
+      email: normaliseEmail(exchanged.value.email),
+      subjectId: exchanged.value.subjectId,
+      now: now.toISOString(),
+    });
+
+    if (!redeemed) {
+      await provider.signOut();
+      return failureRedirect(request, 'not_permitted');
+    }
+  }
 
   const state = await resolveActor(exchanged.value, {
     allowlist: getAllowlist(),
@@ -79,6 +95,10 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     strategy: state.value.actor.strategy,
     occurredAt: now,
   });
+
+  if (inviteToken !== null) {
+    return NextResponse.redirect(new URL('/auth/set-password', request.url));
+  }
 
   /**
    * The post-sign-in destination.

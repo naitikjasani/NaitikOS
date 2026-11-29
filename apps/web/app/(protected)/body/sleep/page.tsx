@@ -17,7 +17,7 @@ export default async function SleepPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Sleep" permission="observation:read" />;
 
-  const board = await loadSleep(getDb(), DEFAULT_PROFILE_ZONE);
+  const board = await loadSleep(await getDb(), DEFAULT_PROFILE_ZONE);
 
   return (
     <PageContainer

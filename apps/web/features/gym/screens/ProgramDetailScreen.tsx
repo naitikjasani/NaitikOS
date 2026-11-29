@@ -19,6 +19,7 @@ import {
   Text,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { ProgramDetail } from '@/lib/platform/programs';
 import { deleteBlock, retireProgram, saveBlock } from '../services/programsClient';
 
@@ -79,7 +80,7 @@ export function ProgramDetailScreen({ detail }: { readonly detail: ProgramDetail
   const byId = new Map(detail.exercises.map((exercise) => [exercise.id, exercise]));
 
   return (
-    <Stack gap="5">
+    <PageSections>
       {problem !== null && (
         <Text role="body-sm" tone="critical">
           {problem}
@@ -192,7 +193,7 @@ export function ProgramDetailScreen({ detail }: { readonly detail: ProgramDetail
           </Stack>
         </CardBody>
       </Card>
-    </Stack>
+    </PageSections>
   );
 }
 

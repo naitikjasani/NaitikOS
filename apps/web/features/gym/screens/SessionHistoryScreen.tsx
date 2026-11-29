@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { AdherenceGrid, Card, CardBody, EmptyState, ErrorState, Inline, LoadingState, Stack, Text } from '@naitikos/design-system';
 import { shiftDayKey } from '@naitikos/core';
 
+import { PageSections } from '@/components/page';
 import { queryKeys } from '@/lib/query/QueryProvider';
 import { fetchSessions } from '../services/gymClient';
 
@@ -60,7 +61,7 @@ export function SessionHistoryScreen({ todayDayKey }: { readonly todayDayKey: st
   }
 
   return (
-    <Stack gap="5">
+    <PageSections>
       <AdherenceGrid
         title="Training days"
         description={`The last ${String(WINDOW_DAYS)} days. Shade is sets logged.`}
@@ -108,6 +109,6 @@ export function SessionHistoryScreen({ todayDayKey }: { readonly todayDayKey: st
           </Card>
         ))}
       </Stack>
-    </Stack>
+    </PageSections>
   );
 }

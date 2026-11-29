@@ -27,6 +27,7 @@ import {
   TextField,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { LearningBoard } from '@/lib/platform/learning';
 import { createLearningItem, setLearningProgress } from '../services/learningClient';
 
@@ -68,7 +69,7 @@ export function LearningScreen({ board }: { readonly board: LearningBoard }): Re
   };
 
   return (
-    <Stack gap="6">
+    <PageSections>
       <AddItem onSaved={refresh} />
 
       <Stack gap="2">
@@ -86,7 +87,7 @@ export function LearningScreen({ board }: { readonly board: LearningBoard }): Re
       </Stack>
 
       <Crossover board={board} />
-    </Stack>
+    </PageSections>
   );
 }
 

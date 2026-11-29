@@ -16,7 +16,7 @@ export default async function MetricRegistryPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Metrics" permission="observation:read" />;
 
-  const board = await loadMetricRegistry(getDb());
+  const board = await loadMetricRegistry(await getDb());
 
   return (
     <PageContainer

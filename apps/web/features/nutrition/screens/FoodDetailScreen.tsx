@@ -27,6 +27,7 @@ import {
   useToast,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { FoodDetail } from '@/lib/platform/nutrition';
 import { addFoodVersion, parseLabelText } from '../services/nutritionClient';
 
@@ -71,7 +72,7 @@ export function FoodDetailScreen({ detail }: FoodDetailScreenProps): ReactNode {
   const ordered = [...detail.versions].sort((a, b) => b.versionNumber - a.versionNumber);
 
   return (
-    <Stack gap="5">
+    <PageSections>
       <Inline gap="2" align="center" wrap>
         <Text role="title-2" as="h1">
           {foodLabel(detail.food)}
@@ -124,7 +125,7 @@ export function FoodDetailScreen({ detail }: FoodDetailScreenProps): ReactNode {
         Versions are never edited. A reformulation is a new version with its own start date, so meals
         already logged keep the numbers that were true when they were eaten.
       </Text>
-    </Stack>
+    </PageSections>
   );
 }
 

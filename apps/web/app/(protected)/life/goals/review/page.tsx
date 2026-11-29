@@ -17,7 +17,7 @@ export default async function GoalReviewPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Review" permission="observation:read" />;
 
-  const review = await loadGoalReview(getDb(), DEFAULT_PROFILE_ZONE);
+  const review = await loadGoalReview(await getDb(), DEFAULT_PROFILE_ZONE);
 
   return (
     <PageContainer title="Review" description="What has changed since you last looked, and what that does not tell you.">

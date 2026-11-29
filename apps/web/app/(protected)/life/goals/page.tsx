@@ -17,7 +17,7 @@ export default async function GoalsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Goals" permission="observation:read" />;
 
-  const overview = await loadGoals(getDb(), DEFAULT_PROFILE_ZONE);
+  const overview = await loadGoals(await getDb(), DEFAULT_PROFILE_ZONE);
 
   return (
     <PageContainer title="Goals" description="Am I moving toward what I said mattered?">

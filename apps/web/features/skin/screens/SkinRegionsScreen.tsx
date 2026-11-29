@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { AdherenceGrid, Card, CardBody, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
 
 import { SKIN_STATE_LABELS } from '@naitikos/core';
+import { PageSections } from '@/components/page';
 import type { RegionHistory, SkinRegionsView } from '@/lib/platform/skin';
 
 /**
@@ -33,7 +34,7 @@ import type { RegionHistory, SkinRegionsView } from '@/lib/platform/skin';
  */
 export function SkinRegionsScreen({ view }: { readonly view: SkinRegionsView }): ReactNode {
   return (
-    <Stack gap="5">
+    <PageSections>
       <Text role="body-sm" tone="secondary">
         {view.recordedDays === 0 ?
           `Nothing recorded in the last ${String(view.windowDays)} days.`
@@ -51,7 +52,7 @@ export function SkinRegionsScreen({ view }: { readonly view: SkinRegionsView }):
           ))}
         </Stack>
       }
-    </Stack>
+    </PageSections>
   );
 }
 

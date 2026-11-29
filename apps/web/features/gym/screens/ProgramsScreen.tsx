@@ -20,6 +20,7 @@ import {
   Text,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { ProgramsBoard, ProgramSummary } from '@/lib/platform/programs';
 import { activateProgram, saveProgram } from '../services/programsClient';
 
@@ -74,7 +75,7 @@ export function ProgramsScreen({ board }: { readonly board: ProgramsBoard }): Re
   });
 
   return (
-    <Stack gap="5">
+    <PageSections>
       {problem !== null && (
         <Text role="body-sm" tone="critical">
           {problem}
@@ -132,7 +133,7 @@ export function ProgramsScreen({ board }: { readonly board: ProgramsBoard }): Re
           </Stack>
         </CardBody>
       </Card>
-    </Stack>
+    </PageSections>
   );
 }
 

@@ -20,6 +20,7 @@ import {
   type BarDatum,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { FocusBoard } from '@/lib/platform/learning';
 import { endFocus, startFocus } from '../services/learningClient';
 
@@ -82,7 +83,7 @@ export function FocusScreen({ board, zone }: { readonly board: FocusBoard; reado
     }));
 
   return (
-    <Stack gap="6">
+    <PageSections>
       {open === null ? (
         <StartSession board={board} zone={zone} onStarted={refresh} />
       ) : (
@@ -154,7 +155,7 @@ export function FocusScreen({ board, zone }: { readonly board: FocusBoard; reado
           yAxis: { zeroBaseline: true, unit: 'minutes' },
         }}
       />
-    </Stack>
+    </PageSections>
   );
 }
 

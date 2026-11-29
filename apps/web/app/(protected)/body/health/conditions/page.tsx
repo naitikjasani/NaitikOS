@@ -17,7 +17,7 @@ export default async function ConditionsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Conditions" permission="observation:read" />;
 
-  const conditions = await createHealthRepository(getDb()).conditions();
+  const conditions = await createHealthRepository(await getDb()).conditions();
 
   return (
     <PageContainer

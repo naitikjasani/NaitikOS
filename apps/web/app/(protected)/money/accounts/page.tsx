@@ -17,7 +17,7 @@ export default async function AccountsPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Accounts" permission="observation:read" />;
 
-  const board = await loadAccounts(getDb(), DEFAULT_PROFILE_ZONE);
+  const board = await loadAccounts(await getDb(), DEFAULT_PROFILE_ZONE);
 
   return (
     <PageContainer

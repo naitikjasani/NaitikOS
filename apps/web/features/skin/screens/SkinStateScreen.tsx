@@ -19,6 +19,8 @@ import {
   ToggleField,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
+
 import { fetchSkinOverview, logSkinDay } from '../services/skinClient';
 
 /**
@@ -132,7 +134,7 @@ export function SkinStateScreen({
   if (overview.isLoading) return <LoadingState label="Loading" />;
 
   return (
-    <Stack gap="5">
+    <PageSections>
       <Stack gap="1">
         <Text role="title-2" as="h2">
           Skin — {dayKey}
@@ -222,6 +224,6 @@ export function SkinStateScreen({
           </Stack>
         </CardBody>
       </Card>
-    </Stack>
+    </PageSections>
   );
 }

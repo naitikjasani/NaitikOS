@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { Badge, Button, Card, CardBody, Divider, Inline, Spinner, Stack, Text, TextAreaField } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { AskResult } from '@/lib/platform/ask';
 import { askQuestion } from '../services/askClient';
 import { AnsweredParagraph, UnresolvedNote } from '../components/AnsweredParagraph';
@@ -84,7 +85,7 @@ export function AskScreen(): ReactNode {
   };
 
   return (
-    <Stack gap="5">
+    <PageSections>
       <Stack gap="3">
         <TextAreaField
           label="Ask"
@@ -163,7 +164,7 @@ export function AskScreen(): ReactNode {
       )}
 
       {result !== null && <AnswerCard result={result} />}
-    </Stack>
+    </PageSections>
   );
 }
 

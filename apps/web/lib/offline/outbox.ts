@@ -31,6 +31,7 @@
 
 import { systemClock } from '@naitikos/core';
 import { uuidV7 } from '@naitikos/shared';
+import { accountStorageKey } from './account-scope';
 
 const DATABASE_NAME = 'naitikos-outbox';
 const DATABASE_VERSION = 1;
@@ -108,47 +109,52 @@ export type OutboxEntry = {
  * The database
  * ---------------------------------------------------------------------- */
 
-let connection: Promise<IDBDatabase> | null = null;
+const connections = new Map<string, Promise<IDBDatabase>>();
 
 function openDatabase(): Promise<IDBDatabase> {
-  connection ??= new Promise<IDBDatabase>((resolve, reject) => {
-    if (typeof indexedDB === 'undefined') {
-      reject(new Error('IndexedDB is unavailable.'));
-      return;
-    }
-
-    const request = indexedDB.open(DATABASE_NAME, DATABASE_VERSION);
-
-    request.onupgradeneeded = () => {
-      const database = request.result;
-      if (!database.objectStoreNames.contains(STORE)) {
-        const store = database.createObjectStore(STORE, { keyPath: 'id' });
-        // Drains scan by status and then by readiness; without the index this
-        // is a full cursor walk on every wake-up, including the ones a
-        // background sync fires while the tab is hidden.
-        store.createIndex(STATUS_INDEX, 'status', { unique: false });
+  const databaseName = accountStorageKey(DATABASE_NAME);
+  let connection = connections.get(databaseName);
+  if (connection === undefined) {
+    connection = new Promise<IDBDatabase>((resolve, reject) => {
+      if (typeof indexedDB === 'undefined') {
+        reject(new Error('IndexedDB is unavailable.'));
+        return;
       }
-    };
 
-    request.onsuccess = () => {
-      const database = request.result;
-      /*
-       * A second tab upgrading the schema blocks on this one holding the old
-       * version open. Closing on `versionchange` lets the upgrade proceed
-       * rather than hanging both tabs — the connection reopens on next use.
-       */
-      database.onversionchange = () => {
-        database.close();
-        connection = null;
+      const request = indexedDB.open(databaseName, DATABASE_VERSION);
+
+      request.onupgradeneeded = () => {
+        const database = request.result;
+        if (!database.objectStoreNames.contains(STORE)) {
+          const store = database.createObjectStore(STORE, { keyPath: 'id' });
+          // Drains scan by status and then by readiness; without the index this
+          // is a full cursor walk on every wake-up, including the ones a
+          // background sync fires while the tab is hidden.
+          store.createIndex(STATUS_INDEX, 'status', { unique: false });
+        }
       };
-      resolve(database);
-    };
 
-    request.onerror = () => {
-      connection = null;
-      reject(request.error ?? new Error('Could not open the outbox database.'));
-    };
-  });
+      request.onsuccess = () => {
+        const database = request.result;
+        /*
+         * A second tab upgrading the schema blocks on this one holding the old
+         * version open. Closing on `versionchange` lets the upgrade proceed
+         * rather than hanging both tabs — the connection reopens on next use.
+         */
+        database.onversionchange = () => {
+          database.close();
+          connections.delete(databaseName);
+        };
+        resolve(database);
+      };
+
+      request.onerror = () => {
+        connections.delete(databaseName);
+        reject(request.error ?? new Error('Could not open the outbox database.'));
+      };
+    });
+    connections.set(databaseName, connection);
+  }
 
   return connection;
 }
@@ -343,27 +349,29 @@ export async function readyEntries(): Promise<readonly OutboxEntry[]> {
   const outstanding = new Set(entries.map((entry) => entry.id));
   const blocked = new Set(entries.filter((entry) => entry.status === 'blocked').map((entry) => entry.id));
 
-  return entries
-    .filter(
-      (entry) =>
-        entry.status === 'pending' &&
-        entry.nextAttemptAt <= now &&
-        /*
-         * A dependency that has given up takes its dependants with it. Leaving
-         * them pending forever would be a silent stall — §5.7's "surface it in a
-         * visible unsynced state" applies to the whole chain, not just the link
-         * that broke. `drainOutbox` blocks them explicitly.
-         */
-        (entry.dependsOn === null || !outstanding.has(entry.dependsOn)) &&
-        (entry.dependsOn === null || !blocked.has(entry.dependsOn)),
-    )
-    /*
-     * Oldest first, and it matters more than it looks. Two closes of the same
-     * day queued offline must reach the server in the order they were made, or
-     * the *earlier* answer supersedes the later one and the correction chain
-     * records the operator changing their mind backwards.
-     */
-    .sort((a, b) => a.enqueuedAt - b.enqueuedAt);
+  return (
+    entries
+      .filter(
+        (entry) =>
+          entry.status === 'pending' &&
+          entry.nextAttemptAt <= now &&
+          /*
+           * A dependency that has given up takes its dependants with it. Leaving
+           * them pending forever would be a silent stall — §5.7's "surface it in a
+           * visible unsynced state" applies to the whole chain, not just the link
+           * that broke. `drainOutbox` blocks them explicitly.
+           */
+          (entry.dependsOn === null || !outstanding.has(entry.dependsOn)) &&
+          (entry.dependsOn === null || !blocked.has(entry.dependsOn)),
+      )
+      /*
+       * Oldest first, and it matters more than it looks. Two closes of the same
+       * day queued offline must reach the server in the order they were made, or
+       * the *earlier* answer supersedes the later one and the correction chain
+       * records the operator changing their mind backwards.
+       */
+      .sort((a, b) => a.enqueuedAt - b.enqueuedAt)
+  );
 }
 
 /**

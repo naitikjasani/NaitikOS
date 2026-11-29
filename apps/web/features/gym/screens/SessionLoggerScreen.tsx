@@ -16,6 +16,7 @@ import {
 
 import { useQuery } from '@tanstack/react-query';
 
+import { PageSections } from '@/components/page';
 import { queryKeys } from '@/lib/query/QueryProvider';
 import { fetchSessions } from '../services/gymClient';
 import { ExercisePicker } from '../components/ExercisePicker';
@@ -140,7 +141,7 @@ export function SessionLoggerScreen({ zone }: SessionLoggerScreenProps): ReactNo
 
   if (session.sessionId === null) {
     return (
-      <Stack gap="4">
+      <PageSections>
         <EmptyState
           icon="nav.body"
           title="No session in progress"
@@ -162,7 +163,7 @@ export function SessionLoggerScreen({ zone }: SessionLoggerScreenProps): ReactNo
         >
           Start a session
         </Button>
-      </Stack>
+      </PageSections>
     );
   }
 

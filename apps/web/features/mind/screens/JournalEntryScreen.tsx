@@ -5,6 +5,8 @@ import { useQuery } from '@tanstack/react-query';
 import { MIND_SCALES } from '@naitikos/core';
 import { Card, CardBody, ErrorState, Inline, LoadingState, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
+
 import { fetchJournalEntry } from '../services/mindClient';
 
 /**
@@ -61,7 +63,7 @@ export function JournalEntryScreen({ entryId }: { readonly entryId: string }): R
   const mood = data.moodAtWriting;
 
   return (
-    <Stack gap="4">
+    <PageSections>
       <Stack gap="1">
         <Text role="title-2" as="h2">
           {data.title ?? 'Entry'}
@@ -100,6 +102,6 @@ export function JournalEntryScreen({ entryId }: { readonly entryId: string }): R
       <Text role="caption" tone="tertiary">
         Read-only for now. Entries can be added to, but that surface is not built yet.
       </Text>
-    </Stack>
+    </PageSections>
   );
 }

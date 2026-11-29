@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Card, CardBody, Inline, Stack, Text, TrendChart } from '@naitikos/design-system';
 import type { ChartData } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { NetWorthBoard } from '@/lib/platform/money';
 
 /**
@@ -85,7 +86,7 @@ export function NetWorthScreen({ board }: { readonly board: NetWorthBoard }): Re
   };
 
   return (
-    <Stack gap="6">
+    <PageSections>
       <Inline gap="6" wrap>
         {/* Three figures. Never combined, and never a score. */}
         <Figure label={`Assets in ${board.currency}`} value={board.assets ?? 'No readings yet'} />
@@ -142,7 +143,7 @@ export function NetWorthScreen({ board }: { readonly board: NetWorthBoard }): Re
           </Text>
         )}
       </Stack>
-    </Stack>
+    </PageSections>
   );
 }
 

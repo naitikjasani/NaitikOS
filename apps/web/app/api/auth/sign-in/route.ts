@@ -20,7 +20,7 @@ import {
   PROVIDER_RATE_LIMITED_CODE,
   PROVIDER_RATE_LIMIT_FALLBACK_SECONDS,
 } from '../../../../lib/auth/supabase-auth-provider';
-import { getAllowlist, getDb } from '../../../../lib/auth/session';
+import { getAllowlist, getControlDb } from '../../../../lib/auth/session';
 import { DEFAULT_AUTHENTICATED_PATH } from '../../../../lib/auth/routes';
 import {
   csrfGuard,
@@ -73,7 +73,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       password: parsed.data.password,
     });
 
-    const db = getDb();
+    const db = getControlDb();
     const audit = createAuthAuditRecorder(db);
     const now = systemClock.now();
 

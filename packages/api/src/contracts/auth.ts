@@ -46,6 +46,13 @@ export const emailSchema = z
   .max(254, 'That email address is too long.')
   .email('Enter a valid email address.');
 
+/** Owner-entered invitation details. The display name is required and bound to the grant. */
+export const invitationRequestSchema = z.object({
+  email: emailSchema,
+  displayName: z.string().trim().min(1, 'Enter a display name.').max(120),
+});
+export type InvitationRequest = z.infer<typeof invitationRequestSchema>;
+
 /**
  * A password.
  *

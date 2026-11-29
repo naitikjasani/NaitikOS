@@ -17,7 +17,7 @@ export default async function ShoppingPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Shopping" permission="observation:read" />;
 
-  const board = await loadShopping(getDb());
+  const board = await loadShopping(await getDb());
 
   return (
     <PageContainer

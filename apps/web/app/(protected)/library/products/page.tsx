@@ -16,7 +16,7 @@ export default async function ProductLibraryPage(): Promise<ReactNode> {
   const authorized = await requireServerPermission('observation:read');
   if (!authorized.ok) return <PermissionRevoked title="Products" permission="observation:read" />;
 
-  const board = await loadProductLibrary(getDb());
+  const board = await loadProductLibrary(await getDb());
 
   return (
     <PageContainer

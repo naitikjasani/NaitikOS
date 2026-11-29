@@ -41,6 +41,8 @@
  * against a `Map`-backed fake in Node.
  */
 
+import { accountStorageKey } from '@/lib/offline/account-scope';
+
 /* -------------------------------------------------------------------------
  * Policy
  * ---------------------------------------------------------------------- */
@@ -207,7 +209,7 @@ function parseLoggedSet(value: unknown): LoggedSet | null {
 export function loadSession(store: KeyValueStore | null, now: number): SessionSnapshot | null {
   if (store === null) return null;
 
-  const raw = store.getItem(SESSION_KEY);
+  const raw = store.getItem(accountStorageKey(SESSION_KEY));
   if (raw === null) return null;
 
   let parsed: unknown;
@@ -256,7 +258,7 @@ export function saveSession(
 ): void {
   if (store === null) return;
   try {
-    store.setItem(SESSION_KEY, JSON.stringify({ ...snapshot, savedAt: now }));
+    store.setItem(accountStorageKey(SESSION_KEY), JSON.stringify({ ...snapshot, savedAt: now }));
   } catch {
     /* Quota, or a store that accepts a handle but refuses a write. The session
      * continues in memory exactly as it did before this file existed. */
@@ -266,7 +268,7 @@ export function saveSession(
 export function clearSession(store: KeyValueStore | null): void {
   if (store === null) return;
   try {
-    store.removeItem(SESSION_KEY);
+    store.removeItem(accountStorageKey(SESSION_KEY));
   } catch {
     /* Nothing to do about it, and nothing depends on it having worked. */
   }
@@ -294,7 +296,7 @@ export type RestSnapshot = {
 export function loadRest(store: KeyValueStore | null, now: number): RestSnapshot | null {
   if (store === null) return null;
 
-  const raw = store.getItem(REST_KEY);
+  const raw = store.getItem(accountStorageKey(REST_KEY));
   if (raw === null) return null;
 
   let parsed: unknown;
@@ -320,7 +322,7 @@ export function loadRest(store: KeyValueStore | null, now: number): RestSnapshot
 export function saveRest(store: KeyValueStore | null, snapshot: RestSnapshot): void {
   if (store === null) return;
   try {
-    store.setItem(REST_KEY, JSON.stringify(snapshot));
+    store.setItem(accountStorageKey(REST_KEY), JSON.stringify(snapshot));
   } catch {
     /* See `saveSession`. The timer keeps running in memory. */
   }
@@ -329,7 +331,7 @@ export function saveRest(store: KeyValueStore | null, snapshot: RestSnapshot): v
 export function clearRest(store: KeyValueStore | null): void {
   if (store === null) return;
   try {
-    store.removeItem(REST_KEY);
+    store.removeItem(accountStorageKey(REST_KEY));
   } catch {
     /* See `clearSession`. */
   }
@@ -355,7 +357,7 @@ export function clearRest(store: KeyValueStore | null): void {
 export function loadRecentExerciseIds(store: KeyValueStore | null): readonly string[] {
   if (store === null) return [];
 
-  const raw = store.getItem(RECENT_KEY);
+  const raw = store.getItem(accountStorageKey(RECENT_KEY));
   if (raw === null) return [];
 
   let parsed: unknown;
@@ -377,7 +379,7 @@ export function rememberExerciseId(store: KeyValueStore | null, exerciseId: stri
   );
   if (store !== null) {
     try {
-      store.setItem(RECENT_KEY, JSON.stringify(next));
+      store.setItem(accountStorageKey(RECENT_KEY), JSON.stringify(next));
     } catch {
       /* The picker falls back to search, which is where it was before. */
     }

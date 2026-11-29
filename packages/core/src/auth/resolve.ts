@@ -31,7 +31,7 @@ import { forbiddenError } from '../errors/domain-error';
 import type { AuthState } from './actor';
 import { ANONYMOUS, authenticated } from './actor';
 import type { Allowlist } from './allowlist';
-import { checkAllowlist } from './allowlist';
+import { checkAllowlist, normaliseEmail } from './allowlist';
 import type { AuthAuditRecorder, IdentityRepository, ProviderIdentity } from './ports';
 
 export type ResolveDependencies = {
@@ -75,16 +75,27 @@ export async function resolveActor(
 
   /* --- 3. The allowlist ---------------------------------------------- */
   const allowed = checkAllowlist(deps.allowlist, identity.email);
+  let email: string;
   if (isErr(allowed)) {
-    await deps.audit.record({
-      kind: 'allowlist_rejected',
-      email: identity.email,
-      subjectId: identity.subjectId,
-      strategy: identity.strategy,
-      occurredAt: deps.now,
-      ...(deps.traceId === undefined ? {} : { traceId: deps.traceId }),
-    });
-    return allowed;
+    // An invitee is permitted only after their one-use invite has been
+    // redeemed into an active identity routed to a private, non-public store.
+    // They never get added to the owner's environment allowlist.
+    const privateStore = await deps.identities.isPrivateTenantSubject?.(identity.subjectId);
+    if (privateStore === undefined || isErr(privateStore) || !privateStore.value) {
+      if (privateStore !== undefined && isErr(privateStore)) return privateStore;
+      await deps.audit.record({
+        kind: 'allowlist_rejected',
+        email: identity.email,
+        subjectId: identity.subjectId,
+        strategy: identity.strategy,
+        occurredAt: deps.now,
+        ...(deps.traceId === undefined ? {} : { traceId: deps.traceId }),
+      });
+      return allowed;
+    }
+    email = normaliseEmail(identity.email);
+  } else {
+    email = allowed.value;
   }
 
   /* --- 4. Role, linking on first sign-in ------------------------------ */
@@ -94,10 +105,9 @@ export async function resolveActor(
   let role = existing.value;
 
   if (role === null) {
-    // First sign-in on a fresh installation: the credential is valid and
-    // allowlisted, but no profile row exists yet. Linking is idempotent
-    // (see IdentityRepository), so two tabs racing here is safe.
-    const linked = await deps.identities.linkSubject(identity.subjectId, allowed.value);
+    // First sign-in for the owner: invitees are linked atomically by the
+    // redemption callback before resolveActor runs.
+    const linked = await deps.identities.linkSubject(identity.subjectId, email);
     if (isErr(linked)) return linked;
     role = linked.value;
   }
@@ -105,7 +115,7 @@ export async function resolveActor(
   return ok(
     authenticated({
       subjectId: identity.subjectId,
-      email: allowed.value,
+      email,
       role,
       authenticatedAt: identity.authenticatedAt,
       strategy: identity.strategy,

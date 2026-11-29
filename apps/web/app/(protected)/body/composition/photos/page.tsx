@@ -40,7 +40,7 @@ export default async function PhysiquePhotosPage({
   const raw = params['include'];
   const include = Array.isArray(raw) ? raw[0] : raw;
 
-  const db = getDb();
+  const db = await getDb();
 
   return (
     <PageContainer

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { AdherenceGrid, Badge, Card, CardBody, Inline, Stack, Text } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { DosePeriod, MedicationDetail } from '@/lib/platform/medication';
 
 /**
@@ -40,7 +41,7 @@ export function MedicationDetailScreen({ detail }: { readonly detail: Medication
   const { medication, adherence } = detail;
 
   return (
-    <Stack gap="5">
+    <PageSections>
       <Card variant="outlined">
         <CardBody>
           <Stack gap="3">
@@ -226,7 +227,7 @@ export function MedicationDetailScreen({ detail }: { readonly detail: Medication
           ← All medications
         </Text>
       </Link>
-    </Stack>
+    </PageSections>
   );
 }
 

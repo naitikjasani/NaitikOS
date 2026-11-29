@@ -25,7 +25,7 @@ export const dynamic = 'force-dynamic';
  * the shell as well as the content.
  */
 async function InsightInbox(): Promise<ReactNode> {
-  const db = getDb();
+  const db = await getDb();
   const todayDayKey = dayKeyInZone(isoFromMillis(systemClock.nowMillis()), DEFAULT_PROFILE_ZONE);
 
   /*

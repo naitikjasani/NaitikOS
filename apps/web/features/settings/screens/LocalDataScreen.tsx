@@ -16,6 +16,7 @@ import {
   useToast,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import { drainOutbox } from '@/lib/offline/drain';
 import {
   type DraftBackup,
@@ -26,6 +27,7 @@ import {
   restoreDrafts,
 } from '@/lib/offline/drafts';
 import { type OutboxHealth, allEntries, discardBlockedEntries, outboxHealth } from '@/lib/offline/outbox';
+import { accountStorageKey } from '@/lib/offline/account-scope';
 
 import {
   cacheLabel,
@@ -214,9 +216,8 @@ export function LocalDataScreen(): ReactNode {
       refresh();
       toast({
         title: 'Cached copies cleared',
-        description:
-          shellRemoved ?
-            'Each screen refetches from the server as it is opened, and the offline shell is fetched again on the next load.'
+        description: shellRemoved
+          ? 'Each screen refetches from the server as it is opened, and the offline shell is fetched again on the next load.'
           : 'Each screen refetches from the server as it is opened. The offline shell was left in place — see the note below.',
         tone: 'neutral',
       });
@@ -307,7 +308,7 @@ export function LocalDataScreen(): ReactNode {
   const draftsButton = snapshot === null ? null : draftsLabel(snapshot.drafts);
 
   return (
-    <Stack gap="4">
+    <PageSections>
       <Text role="body-sm" tone="secondary">
         Three separate stores sit in this browser, and clearing one is not clearing another. None of them is
         the record: everything below is a copy or a queue held on this machine, and removing any of it leaves
@@ -381,17 +382,17 @@ export function LocalDataScreen(): ReactNode {
             </Inline>
 
             <Text role="body-sm" tone="secondary">
-              {snapshot === null ?
-                READING
-              : !snapshot.storageAvailable ?
-                'This browser is not allowing local storage, so no draft has been kept and autosave is not in force. There is nothing here to clear.'
-              : draftsSummary(snapshot.drafts, systemClock.nowMillis())}
+              {snapshot === null
+                ? READING
+                : !snapshot.storageAvailable
+                  ? 'This browser is not allowing local storage, so no draft has been kept and autosave is not in force. There is nothing here to clear.'
+                  : draftsSummary(snapshot.drafts, systemClock.nowMillis())}
             </Text>
 
             <Text role="caption" tone="tertiary">
               Journal prose and Daily Close answers are held here in plain text while they are being written.
-              §4.7 makes that the most sensitive material in the system, which is why this control exists — and
-              why clearing it destroys work that is not saved anywhere else.
+              §4.7 makes that the most sensitive material in the system, which is why this control exists —
+              and why clearing it destroys work that is not saved anywhere else.
             </Text>
 
             <Inline gap="3" align="center">
@@ -431,16 +432,16 @@ export function LocalDataScreen(): ReactNode {
             </Inline>
 
             <Text role="body-sm" tone="secondary">
-              {snapshot === null ?
-                READING
-              : !snapshot.outboxReadable ?
-                'The queue could not be opened, so nothing can be said about what is in it. That is not the same as it being empty — reload before drawing a conclusion.'
-              : outboxSummary(outboxDisposition(snapshot.outbox))}
+              {snapshot === null
+                ? READING
+                : !snapshot.outboxReadable
+                  ? 'The queue could not be opened, so nothing can be said about what is in it. That is not the same as it being empty — reload before drawing a conclusion.'
+                  : outboxSummary(outboxDisposition(snapshot.outbox))}
             </Text>
 
             <Text role="caption" tone="tertiary">
-              This is the queue that makes a capture in a basement with no signal survive. §5.7 requires that a
-              failed send never silently discards a write, so this control will not offer to delete a write
+              This is the queue that makes a capture in a basement with no signal survive. §5.7 requires that
+              a failed send never silently discards a write, so this control will not offer to delete a write
               that is still trying — however much else is being cleared.
             </Text>
 
@@ -472,7 +473,10 @@ export function LocalDataScreen(): ReactNode {
               <Button
                 variant="secondary"
                 disabled={
-                  snapshot === null || !snapshot.outboxReadable || disposition?.kind === 'empty' || busy !== null
+                  snapshot === null ||
+                  !snapshot.outboxReadable ||
+                  disposition?.kind === 'empty' ||
+                  busy !== null
                 }
                 isLoading={busy === 'outbox'}
                 onClick={retryNow}
@@ -528,7 +532,7 @@ export function LocalDataScreen(): ReactNode {
         neither of which contains anything about you. Clearing site data that way also gives this device a new
         id, which is harmless: what it has already written is untouched.
       </Text>
-    </Stack>
+    </PageSections>
   );
 }
 
@@ -608,7 +612,7 @@ function forgetPersistedCache(): void {
     const keys: string[] = [];
     for (let index = 0; index < window.localStorage.length; index += 1) {
       const key = window.localStorage.key(index);
-      if (key !== null && key.startsWith('naitikos.query.')) keys.push(key);
+      if (key !== null && key.startsWith(accountStorageKey('naitikos.query.'))) keys.push(key);
     }
     for (const key of keys) window.localStorage.removeItem(key);
   } catch {

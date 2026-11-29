@@ -25,6 +25,8 @@ import {
   TextField,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
+
 import { addCondition, reviseCondition } from '../services/healthClient';
 
 /**
@@ -115,7 +117,7 @@ export function ConditionsScreen({
   const usable = name.trim() !== '' && /^\d{4}-\d{2}-\d{2}$/u.test(onsetDay);
 
   return (
-    <Stack gap="5">
+    <PageSections>
       {adding ? (
         <Card variant="raised">
           <CardBody>
@@ -253,6 +255,6 @@ export function ConditionsScreen({
           ))}
         </Stack>
       )}
-    </Stack>
+    </PageSections>
   );
 }

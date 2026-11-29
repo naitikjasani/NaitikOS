@@ -77,7 +77,7 @@ async function TodaySummary(): Promise<ReactNode> {
     );
   }
 
-  const db = getDb();
+  const db = await getDb();
   const zone = DEFAULT_PROFILE_ZONE;
   const dayKey = dayKeyInZone(isoFromMillis(systemClock.nowMillis()), zone);
 

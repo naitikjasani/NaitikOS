@@ -18,6 +18,7 @@ import {
   TextField,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import { type Draft, type DraftFields, type DraftScope, draftText } from '@/lib/offline/drafts';
 import { useDraft } from '@/lib/offline/useDraft';
 
@@ -207,7 +208,7 @@ export function JournalScreen({
   };
 
   return (
-    <Stack gap="5">
+    <PageSections>
       {/*
         Recovery is an offer, never a restoration.
 
@@ -404,6 +405,6 @@ export function JournalScreen({
           ))}
         </Stack>
       )}
-    </Stack>
+    </PageSections>
   );
 }

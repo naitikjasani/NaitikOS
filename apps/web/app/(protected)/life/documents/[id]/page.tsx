@@ -22,7 +22,7 @@ export default async function DocumentPage({
   if (!authorized.ok) return <PermissionRevoked title="Document" permission="observation:read" />;
 
   const { id } = await params;
-  const detail = await loadDocument(getDb(), id);
+  const detail = await loadDocument(await getDb(), id);
 
   return (
     <PageContainer

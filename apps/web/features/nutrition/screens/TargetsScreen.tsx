@@ -26,6 +26,8 @@ import {
   useToast,
 } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
+
 import { setTarget } from '../services/nutritionClient';
 
 /**
@@ -59,7 +61,7 @@ export function TargetsScreen({ targets, todayIso }: TargetsScreenProps): ReactN
   const past = targets.filter((target) => target.effectiveTo !== null);
 
   return (
-    <Stack gap="5">
+    <PageSections>
       {adding ? (
         <TargetForm
           todayIso={todayIso}
@@ -112,7 +114,7 @@ export function TargetsScreen({ targets, todayIso }: TargetsScreenProps): ReactN
           </Text>
         </Stack>
       )}
-    </Stack>
+    </PageSections>
   );
 }
 

@@ -5,6 +5,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { Badge, Button, Card, CardBody, Divider, EmptyState, Inline, Spinner, Stack, Text, TextAreaField } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { ThreadDetail, ThreadTurn } from '@/lib/platform/enquiry';
 import { askQuestion, deleteTurn } from '../services/askClient';
 import { AnsweredParagraph, UnresolvedNote } from '../components/AnsweredParagraph';
@@ -79,7 +80,7 @@ export function ThreadScreen({ detail }: { readonly detail: ThreadDetail }): Rea
   });
 
   return (
-    <Stack gap="5">
+    <PageSections>
       {detail.thread.note !== null && (
         <Text role="body-sm" tone="secondary">
           {detail.thread.note}
@@ -136,7 +137,7 @@ export function ThreadScreen({ detail }: { readonly detail: ThreadDetail }): Rea
           ))}
         </Stack>
       }
-    </Stack>
+    </PageSections>
   );
 }
 

@@ -15,17 +15,29 @@
   "dark": {
     "color": {
       "$comment_surfaces": [
-        "Four surfaces on an even ~3.4pp perceptual ladder (\u00a78.7). This is the",
+        "Four surfaces on an even 6pp perceptual ladder (\u00a78.7). This is the",
         "whole elevation system in dark mode: 'elevation is conveyed by",
         "lightness, not shadow, since shadows are near-invisible on dark",
         "surfaces.'",
+        "",
+        "The references below have not changed; their values have. The ladder",
+        "used to be 3.4pp and measured 1.04:1 sunken-to-surface, 1.07:1",
+        "raised-to-surface and 1.17:1 overlay-to-surface \u2014 which is to say",
+        "dark mode had no elevation on screen whatsoever, despite \u00a78.7 naming",
+        "this ladder as the only mechanism it gets. primitives.json carries",
+        "the regrade and the argument for why the base had to move up rather",
+        "than the floor down.",
+        "",
+        "  sunken  14.0%  #050910    surface  20.0%  #11161e",
+        "  raised  26.0%  #1e252d    overlay  32.0%  #2c333d",
         "",
         "`surface-sunken` was `pure.black`, which \u00a78.7 forbids by name \u2014 'pure",
         "black causes OLED smearing on scroll and excessive contrast fatigue'.",
         "It backs every form input and every table header, so the single",
         "largest expanse of it is a screen full of fields. It is now",
         "`neutral.975`, 14% lightness with chroma, which no OLED pixel switches",
-        "off for."
+        "off for \u2014 and it is the rung that stayed put through the regrade,",
+        "because it is the floor the rest of the ladder was built up from."
       ],
       "surface": "{color.neutral.950}",
       "surface-raised": "{color.neutral.900}",
@@ -53,10 +65,10 @@
       ],
       "text-on-accent": "{color.neutral.975}",
 
-      "$comment_border_subtle": "Was `neutral.850` \u2014 the same step as `surface-overlay`, which is what `--card-bg-raised` resolves to. A raised card therefore painted its border in exactly its own fill colour and had no border at all in dark mode. The contrast suite never saw it: it tests text-on-surface and non-text-on-*base*-surface, and nothing asserted that a border is distinguishable from the surface it sits on.",
+      "$comment_border_subtle": "Was `neutral.850` \u2014 the same step as `surface-overlay`, which is what `--card-bg-raised` resolves to. A raised card therefore painted its border in exactly its own fill colour and had no border at all in dark mode. The contrast suite never saw it: it tested text-on-surface and non-text-on-*base*-surface, and nothing asserted that a border is distinguishable from the surface it sits on. It does now \u2014 `contrast.test.ts` pairs every border token with every surface it is actually painted on, which is what fixes this class of bug rather than this instance of it. `neutral.800` sits exactly one rung above `surface-overlay` on the regraded ramp, so the subtle border is one ladder step brighter than the brightest surface it edges, in every combination.",
       "border-subtle": "{color.neutral.800}",
       "border-default": "{color.neutral.700}",
-      "$comment_border_strong": "Was `neutral.650`, which measured 2.2:1 against `surface-overlay` \u2014 a 'strong' border that WCAG 1.4.11 would not accept as a border at all. The suite only tested it against `surface`, where it scraped 3.01:1.",
+      "$comment_border_strong": "Was `neutral.650`, which measured 2.2:1 against `surface-overlay` \u2014 a 'strong' border that WCAG 1.4.11 would not accept as a border at all. The suite only tested it against `surface`, where it scraped 3.01:1. On the regraded ramp `neutral.550` clears 3:1 against all four surfaces including `surface-overlay`, which is the one that moved furthest and would otherwise have eaten the margin.",
       "border-strong": "{color.neutral.550}",
 
       "$comment_accent": "Hover LIGHTENS on dark and DARKENS on light, because on each theme that is the direction that moves away from the background. Both directions keep the label above 4.5:1, which the old scheme did not: dark hover was `accent.500` under white text, 3.72:1.",
@@ -70,6 +82,24 @@
       "critical": "{color.critical.400}",
 
       "focus-ring": "{color.accent.400}",
+
+      "$comment_scrim": [
+        "The modal backdrop fill (§8.12), composited at `--opacity-scrim`.",
+        "",
+        "Its own token rather than a reuse of `surface-sunken`, which is what",
+        "it used to be, because a scrim and a recessed surface want opposite",
+        "things from a theme: the sunken surface must stay close to the page",
+        "so a form does not punch a hole in it, and the scrim must get as far",
+        "from the page as it can.",
+        "",
+        "Dark is honest about its limits. A 20% page carries 0.8% relative",
+        "luminance, so there is essentially nothing for a scrim to remove —",
+        "even pure black at 70% dims it by 1.11:1. Dark separates a dialog",
+        "from the page the way §8.7 says it separates everything else, by",
+        "putting the dialog 12pp up the lightness ladder; the scrim's real",
+        "jobs here are catching the click and carrying the backdrop blur."
+      ],
+      "scrim": "{color.neutral.975}",
 
       "$comment_data": "Chart series. NEVER coloured by valence (\u00a78.2). Dark uses a distinct ramp rather than the light palette inverted, because saturated hues that read correctly on white vibrate unpleasantly on dark (\u00a78.7).",
       "data-1": "{color.dataSeries.1}",
@@ -85,11 +115,31 @@
       "data-annotation": "{color.neutral.400}"
     },
 
-    "$comment_elevation": "\u00a78.7: shadows are near-invisible on dark surfaces, so dark mode has none at all. The surface ladder above is the elevation system. Emitting `none` here rather than omitting the token means a component writes one `box-shadow` declaration and never branches on the theme.",
+    "$comment_elevation": [
+      "\u00a78.7: shadows are near-invisible on dark surfaces, so dark mode casts",
+      "none. The surface ladder above is the elevation system. Emitting a",
+      "value here rather than omitting the token means a component writes one",
+      "`box-shadow` declaration and never branches on the theme.",
+      "",
+      "`raised` and `overlay` are no longer `none`: they carry the inner top",
+      "highlight (see `shadow.highlight-top`). This is deliberately folded",
+      "INTO the elevation tokens rather than offered only as a separate one,",
+      "because every lifted component in the system \u2014 card, dialog, sheet,",
+      "toast, listbox \u2014 already references `{elevation.raised}` or",
+      "`{elevation.overlay}` through tier 3, so the lit edge arrives",
+      "everywhere it belongs with no stylesheet change and no chance of one",
+      "component being forgotten.",
+      "",
+      "`highlight` is the same cue exposed on its own, for surfaces that are",
+      "above the content but not on the shadow ladder \u2014 the app chrome. Do",
+      "NOT compose it with `raised` or `overlay`; in dark that paints the",
+      "line twice."
+    ],
     "elevation": {
       "flat": "{shadow.none}",
-      "raised": "{shadow.none}",
-      "overlay": "{shadow.none}"
+      "raised": "{shadow.highlight-top}",
+      "overlay": "{shadow.highlight-top}",
+      "highlight": "{shadow.highlight-top}"
     }
   },
 
@@ -102,8 +152,8 @@
 
       "text-primary": "{color.neutral.950}",
       "text-secondary": "{color.neutral.700}",
-      "$comment_tertiary": "`neutral.600`, not `550`. On the regraded ramp 550 is 59% lightness and measures 3.89:1 on `surface` \u2014 under the 4.5:1 \u00a78.13 asks of text that is glanced at rather than read.",
-      "text-tertiary": "{color.neutral.600}",
+      "$comment_tertiary": "`neutral.650`, not `600`. It was `600`, on the reasoning that `550` at 59% measured 3.89:1 on `surface` \u2014 under the 4.5:1 \u00a78.13 asks of text that is glanced at rather than read. The ramp moved underneath it: `600` is now 55.5% and measures 4.21:1 against `surface-sunken`, which is the input fill this token is the placeholder colour for. The suite never caught that because it only tested text against `surface`, `surface-raised` and `surface-overlay` \u2014 never against the sunken surface that every placeholder in the application sits on. It tests all four now. `650` is 50% and clears 5.34:1 on the worst of them.",
+      "text-tertiary": "{color.neutral.650}",
       "text-inverse": "{color.neutral.50}",
       "text-on-accent": "{color.pure.white}",
 
@@ -122,6 +172,22 @@
 
       "focus-ring": "{color.accent.600}",
 
+      "$comment_scrim": [
+        "Was `surface-sunken` — `neutral.100`, 95.9% lightness. Composited at",
+        "70% over a 98.2% page that is a 97% wash, measuring 1.05:1 against",
+        "the page it was supposed to be hiding. A dialog opened and every",
+        "word behind it stayed comfortably readable; nothing about the screen",
+        "said one layer was inert. §8.12 calls `Dialog` 'centred, modal', and",
+        "modality that is not visible is not modality.",
+        "",
+        "`neutral.800` at the same 70% dims the page by 4.13:1 and leaves the",
+        "white dialog standing 4.36:1 off it. Deliberately heavier than the",
+        "~2:1 a general-purpose scrim uses: this application is read at 6am",
+        "half-awake and in bed at night (§8.13), and a half-noticed modal is",
+        "how a confirmation gets dismissed without being read."
+      ],
+      "scrim": "{color.neutral.800}",
+
       "data-1": "{color.dataSeriesLight.1}",
       "data-2": "{color.dataSeriesLight.2}",
       "data-3": "{color.dataSeriesLight.3}",
@@ -135,72 +201,90 @@
       "data-annotation": "{color.neutral.500}"
     },
 
-    "$comment_elevation": "Light mode is where shadow does the work, because its surfaces are all within 4pp of white and lightness has nowhere left to go (\u00a78.8).",
+    "$comment_elevation": "Light mode is where shadow does the work, because its surfaces are all within 4pp of white and lightness has nowhere left to go (\u00a78.8). `highlight` is `inert`, not `none`: a white line on a white surface is invisible and would be pointless, but the token exists in both themes so a component can compose it, and `none` inside a comma-separated `box-shadow` list is a parse error that silently drops the whole declaration.",
     "elevation": {
       "flat": "{shadow.none}",
       "raised": "{shadow.raised}",
-      "overlay": "{shadow.overlay}"
+      "overlay": "{shadow.overlay}",
+      "highlight": "{shadow.inert}"
     }
   },
 
   "$comment_shared": "Theme-independent semantics. Typography, spacing, and motion do not change between light and dark.",
   "shared": {
-    "$comment_type": "Roles, not sizes (§8.3). `metric` roles carry tabular figures by default — non-tabular numerals make columns jitter, which reads as instability in a data-dense product.",
+    "$comment_type": [
+      "Roles, not sizes (§8.3). `metric` roles carry tabular figures by",
+      "default — non-tabular numerals make columns jitter, which reads as",
+      "instability in a data-dense product.",
+      "",
+      "Every role now names a `letterSpacing` whose key is its own",
+      "`fontSize` key, so a wrong pairing is visible in this file rather than",
+      "only on screen. The one exception is `mono`, which is JetBrains Mono",
+      "rather than Inter and therefore off the curve entirely.",
+      "",
+      "Every role also STATES its letter-spacing, including the three that",
+      "used to leave it out. `body`, `body-sm` and `mono` omitted the",
+      "declaration in base.css, so body copy nested inside a display or",
+      "metric container inherited that container's negative tracking. It was",
+      "harmless while every value was 0 and it is not harmless now."
+    ],
     "typography": {
+      "$comment_display": "The only role at 700. §8.3 calls `display` the 'hero metric on a pillar overview' — one per screen, and the thing the screen is about. At 600 and 36px it was the same weight as the 16px card header below it and read as a heavy paragraph. `metric-l` stays at 600 on purpose: a metric is a value to be read, not a headline, and holding the two apart by weight is what keeps `display` meaning 'this is the answer' rather than merely 'this is bigger'.",
       "display": {
         "fontSize": "{fontSize.36}",
         "lineHeight": "{lineHeight.40}",
-        "letterSpacing": "{letterSpacing.tight}",
-        "fontWeight": "{fontWeight.semibold}"
+        "letterSpacing": "{letterSpacing.36}",
+        "fontWeight": "{fontWeight.bold}"
       },
       "title-1": {
         "fontSize": "{fontSize.24}",
         "lineHeight": "{lineHeight.32}",
-        "letterSpacing": "{letterSpacing.snug}",
+        "letterSpacing": "{letterSpacing.24}",
         "fontWeight": "{fontWeight.semibold}"
       },
       "title-2": {
         "fontSize": "{fontSize.20}",
         "lineHeight": "{lineHeight.28}",
-        "letterSpacing": "{letterSpacing.snug}",
+        "letterSpacing": "{letterSpacing.20}",
         "fontWeight": "{fontWeight.semibold}"
       },
       "title-3": {
         "fontSize": "{fontSize.16}",
         "lineHeight": "{lineHeight.24}",
-        "letterSpacing": "{letterSpacing.normal}",
+        "letterSpacing": "{letterSpacing.16}",
         "fontWeight": "{fontWeight.semibold}"
       },
       "body": {
         "fontSize": "{fontSize.15}",
         "lineHeight": "{lineHeight.24}",
-        "letterSpacing": "{letterSpacing.normal}",
+        "letterSpacing": "{letterSpacing.15}",
         "fontWeight": "{fontWeight.regular}"
       },
       "body-sm": {
         "fontSize": "{fontSize.13}",
         "lineHeight": "{lineHeight.20}",
-        "letterSpacing": "{letterSpacing.normal}",
+        "letterSpacing": "{letterSpacing.13}",
         "fontWeight": "{fontWeight.regular}"
       },
       "caption": {
         "fontSize": "{fontSize.12}",
         "lineHeight": "{lineHeight.16}",
-        "letterSpacing": "{letterSpacing.wide}",
+        "letterSpacing": "{letterSpacing.12}",
         "fontWeight": "{fontWeight.medium}"
       },
       "metric-l": {
         "fontSize": "{fontSize.32}",
         "lineHeight": "{lineHeight.36}",
-        "letterSpacing": "{letterSpacing.tight}",
+        "letterSpacing": "{letterSpacing.32}",
         "fontWeight": "{fontWeight.semibold}"
       },
       "metric-m": {
         "fontSize": "{fontSize.20}",
         "lineHeight": "{lineHeight.24}",
-        "letterSpacing": "{letterSpacing.snug}",
+        "letterSpacing": "{letterSpacing.20}",
         "fontWeight": "{fontWeight.semibold}"
       },
+      "$comment_mono": "`letterSpacing.normal`, not `letterSpacing.13`. The curve above is Inter's; JetBrains Mono is a fixed-pitch face whose advance width is the whole point, and negative tracking on a monospace narrows the cell without narrowing the glyph, which is how a column of IDs stops lining up.",
       "mono": {
         "fontSize": "{fontSize.13}",
         "lineHeight": "{lineHeight.20}",

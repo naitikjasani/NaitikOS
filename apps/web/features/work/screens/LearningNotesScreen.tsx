@@ -7,6 +7,7 @@ import { uuidV7 } from '@naitikos/shared';
 import { LEARNING_KIND_LABELS, LEARNING_STATUS_LABELS, systemClock } from '@naitikos/core';
 import { Badge, Button, Card, CardBody, EmptyState, Inline, Stack, Text, TextAreaField } from '@naitikos/design-system';
 
+import { PageSections } from '@/components/page';
 import type { LearningBoard } from '@/lib/platform/learning';
 import { addLearningNote } from '../services/learningClient';
 
@@ -68,7 +69,7 @@ export function LearningNotesScreen({ board }: { readonly board: LearningBoard }
   }
 
   return (
-    <Stack gap="6">
+    <PageSections>
       <Compose
         board={board}
         onSaved={() => {
@@ -121,7 +122,7 @@ export function LearningNotesScreen({ board }: { readonly board: LearningBoard }
           );
         })
       )}
-    </Stack>
+    </PageSections>
   );
 }
 

@@ -286,13 +286,22 @@ describe.skipIf(client === undefined)('database invariants', () => {
   /* =====================================================================
    * §9.2 — the profile is a singleton (C1)
    * ================================================================== */
-  describe('profile singleton (C1)', () => {
-    it('refuses a second profile row', async () => {
+  describe('one profile per private store (ADR-0021)', () => {
+    it('refuses a second profile for the same store', async () => {
       await sql`INSERT INTO profile (id, display_name) VALUES (${id('51')}, 'First')`;
 
       await expect(
         sql`INSERT INTO profile (id, display_name) VALUES (${id('52')}, 'Second')`,
-      ).rejects.toThrow(/profile_singleton_unique/);
+      ).rejects.toThrow(/profile_storage_schema_unique/);
+    });
+
+    it('accepts a profile for a different private store', async () => {
+      await sql`INSERT INTO profile (id, display_name) VALUES (${id('53')}, 'Owner')`;
+
+      await expect(
+        sql`INSERT INTO profile (id, display_name, storage_schema)
+            VALUES (${id('54')}, 'Invitee', ${'tenant_' + 'a'.repeat(32)})`,
+      ).resolves.toBeDefined();
     });
   });
 });
