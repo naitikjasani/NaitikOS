@@ -2,7 +2,7 @@
 
 Ekayu is a private record of your health and life. It keeps your workouts, meals, sleep, mood, health records, goals, work and money in one place, and it works even when you have no internet.
 
-This guide takes you from your first email to using Ekayu every day.
+This guide takes you from your first link to using Ekayu every day. For every feature, see the full [A–Z guide](user-guide.md).
 
 ---
 
