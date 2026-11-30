@@ -274,6 +274,7 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           { href: '/settings/integrations', label: 'Integrations' },
           { href: '/settings/ai', label: 'AI & consent' },
           { href: '/settings/privacy', label: 'Privacy' },
+          { href: '/settings/users', label: 'People and access' },
           {
             href: '/settings/data',
             label: 'Data',
