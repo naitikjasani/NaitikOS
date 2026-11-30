@@ -8,7 +8,7 @@ import {
   createDatabase,
   expireAuthInvitations,
   findPendingAuthInvitation,
-  hasActiveIdentityForEmail,
+  findIdentityStoreByEmail,
   provisionTenantSchema,
   refreshAuthInvitationToken,
   revokeAuthInvitation,
@@ -48,12 +48,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const controlDb = getControlDb();
     const now = systemClock.nowMillis();
     const nowIso = isoFromMillis(now);
-    if (await hasActiveIdentityForEmail(controlDb, email)) {
+    const existingStore = await findIdentityStoreByEmail(controlDb, email);
+    if (existingStore === 'public') {
       return NextResponse.json(
         {
           error: {
             code: 'account_exists',
-            message: 'This address already has an Ekayu account.',
+            message: 'That is the owner account. It signs in with its own password.',
             traceId,
           },
         },
@@ -73,6 +74,15 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const tokenHash = createHash('sha256').update(token).digest('hex');
     const expiresAt = isoFromMillis(now + 7 * 24 * 60 * 60 * 1000);
 
+    if (existingStore !== null) {
+      // Someone already invited, who has no password yet or has forgotten it:
+      // a setup link signs them in to their own store and asks for a new one.
+      // Nothing is provisioned; there is no invitation to redeem.
+      const link = await generateLink(service, 'magiclink', email, parsed.data.displayName, logFailure);
+      if (link === null) return deliveryFailed(traceId);
+      return created(email, parsed.data.displayName, null, setupUrl(null, link));
+    }
+
     if (pending !== null) {
       // A fresh link for someone already invited: their store exists, so only
       // the secret changes. The Auth user exists too, so the provider issues a
@@ -80,7 +90,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       const link = await generateLink(service, 'magiclink', email, parsed.data.displayName, logFailure);
       if (link === null) return deliveryFailed(traceId);
       await refreshAuthInvitationToken(controlDb, { id: pending.id, tokenHash, expiresAt, now: nowIso });
-      return created(email, pending.displayName, expiresAt, inviteUrl(token, link));
+      return created(email, pending.displayName, expiresAt, setupUrl(token, link));
     }
 
     const profileId = randomUUID();
@@ -126,7 +136,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return deliveryFailed(traceId);
     }
 
-    return created(email, parsed.data.displayName, expiresAt, inviteUrl(token, link));
+    return created(email, parsed.data.displayName, expiresAt, setupUrl(token, link));
   } catch (error) {
     return unhandledErrorResponse('auth.invitations.post', traceId, error);
   }
@@ -161,15 +171,15 @@ async function generateLink(
   return { hashedToken, type };
 }
 
-function inviteUrl(token: string, link: { readonly hashedToken: string; readonly type: LinkType }): string {
+function setupUrl(token: string | null, link: { readonly hashedToken: string; readonly type: LinkType }): string {
   const url = new URL('/auth/callback', clientEnv.NEXT_PUBLIC_SITE_URL);
-  url.searchParams.set('inviteToken', token);
+  if (token !== null) url.searchParams.set('inviteToken', token);
   url.searchParams.set('token_hash', link.hashedToken);
   url.searchParams.set('type', link.type);
   return url.toString();
 }
 
-function created(email: string, displayName: string, expiresAt: string, url: string): NextResponse {
+function created(email: string, displayName: string, expiresAt: string | null, url: string): NextResponse {
   return NextResponse.json(
     { data: { email, displayName, expiresAt, inviteUrl: url } },
     // The link is a credential: never let anything between here and the owner keep a copy.

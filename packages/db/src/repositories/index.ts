@@ -12,7 +12,7 @@ export {
   createAuthInvitation,
   expireAuthInvitations,
   findPendingAuthInvitation,
-  hasActiveIdentityForEmail,
+  findIdentityStoreByEmail,
   refreshAuthInvitationToken,
   redeemAuthInvitation,
   revokeAuthInvitation,

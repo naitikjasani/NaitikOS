@@ -54,6 +54,17 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return failureRedirect(request, 'invalid_code');
   }
 
+  // Opening a link must not spend it: link previews and mail scanners fetch
+  // URLs too. A person confirms on the next page; see `confirm/page.tsx`.
+  if ((code === null || code === '') && emailLink !== null && params.get('confirm') !== '1') {
+    const confirmUrl = new URL('/auth/callback/confirm', request.url);
+    for (const key of ['token_hash', 'type', 'inviteToken']) {
+      const value = params.get(key);
+      if (value !== null) confirmUrl.searchParams.set(key, value);
+    }
+    return NextResponse.redirect(confirmUrl);
+  }
+
   const cookieStore = await cookies();
   const supabase = createServerSupabase(createWritableCookieAccessor(cookieStore));
 
@@ -62,8 +73,11 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   const exchanged =
     code !== null && code !== ''
       ? await provider.exchangeCodeForSession?.(code)
-      : emailLink !== null && params.get('inviteToken') !== null
-        ? await provider.verifyEmailLink?.(emailLink.tokenHash, emailLink.type)
+      : emailLink !== null && (params.get('inviteToken') !== null || emailLink.type === 'magiclink')
+        ? // A setup link for an existing invitee carries no invitation token. Only
+          // the server can mint a token hash, and resolveActor below still
+          // refuses anyone who is neither allowlisted nor bound to a private store.
+          await provider.verifyEmailLink?.(emailLink.tokenHash, emailLink.type)
         : undefined;
   if (exchanged === undefined || isErr(exchanged)) {
     return failureRedirect(request, 'invalid_code');
@@ -111,7 +125,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     occurredAt: now,
   });
 
-  if (inviteToken !== null) {
+  if (inviteToken !== null || emailLink !== null) {
     return NextResponse.redirect(new URL('/auth/set-password', request.url));
   }
 

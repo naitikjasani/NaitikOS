@@ -151,12 +151,24 @@ export async function refreshAuthInvitationToken(
     );
 }
 
-/** Whether an address already belongs to an active account, invited or not. */
-export async function hasActiveIdentityForEmail(db: Database, email: string): Promise<boolean> {
+/**
+ * The store an address's active account lives in: `public` for the original
+ * owner, a tenant schema for an invitee, or null when the address has no
+ * account.
+ */
+export async function findIdentityStoreByEmail(db: Database, email: string): Promise<string | null> {
   const [row] = await db
-    .select({ id: authIdentity.id })
+    .select({ storageSchema: profile.storageSchema })
     .from(authIdentity)
-    .where(and(eq(authIdentity.email, email), isNull(authIdentity.disabledAt), isNull(authIdentity.deletedAt)))
+    .innerJoin(profile, eq(authIdentity.profileId, profile.id))
+    .where(
+      and(
+        eq(authIdentity.email, email),
+        isNull(authIdentity.disabledAt),
+        isNull(authIdentity.deletedAt),
+        isNull(profile.deletedAt),
+      ),
+    )
     .limit(1);
-  return row !== undefined;
+  return row?.storageSchema ?? null;
 }
