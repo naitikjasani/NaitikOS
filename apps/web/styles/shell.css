@@ -707,6 +707,29 @@
   cursor: pointer;
 }
 
+/* The person's name beside their avatar, from `sm` up. On a phone the avatar
+ * alone keeps the bar's row free for the search trigger. */
+.topbar__profile:has(.topbar__name) {
+  gap: var(--space-2);
+}
+.topbar__name {
+  display: none;
+  max-width: 12rem;
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (min-width: 640px) {
+  .topbar__profile:has(.topbar__name) {
+    padding-inline: var(--space-1) var(--space-3);
+  }
+  .topbar__name {
+    display: inline;
+  }
+}
+
 /* ==========================================================================
    Route progress
    ========================================================================== */

@@ -35,7 +35,7 @@ import { TopBar } from './TopBar';
 export type AppShellProps = {
   readonly children: ReactNode;
   /** Rendered in the top bar and the profile menu. */
-  readonly account: { readonly email: string; readonly role: string };
+  readonly account: { readonly email: string; readonly role: string; readonly name: string | null };
   /** The profile's IANA zone — what a captured observation is stamped with (§5.3). */
   readonly zone: string;
 };

@@ -36,7 +36,7 @@ import { RouteProgress } from './RouteProgress';
 export function TopBar({
   account,
 }: {
-  readonly account: { readonly email: string; readonly role: string };
+  readonly account: { readonly email: string; readonly role: string; readonly name: string | null };
 }): ReactNode {
   const setCommandPaletteOpen = useNavigationStore((state) => state.setCommandPaletteOpen);
   const setSettingsOpen = useNavigationStore((state) => state.setSettingsOpen);
@@ -119,12 +119,18 @@ export function TopBar({
             <button
               type="button"
               className="topbar__profile"
-              aria-label={`Account: ${account.email}`}
+              aria-label={`Account: ${account.name ?? account.email}`}
             >
-              <Avatar name={account.email} size="sm" />
+              <Avatar name={account.name ?? account.email} size="sm" />
+              {account.name !== null ? (
+                <span className="topbar__name" aria-hidden="true">
+                  {account.name}
+                </span>
+              ) : null}
             </button>
           }
           items={[
+            ...(account.name !== null ? [{ id: 'name', label: account.name, disabled: true }] : []),
             { id: 'email', label: account.email, disabled: true },
             { id: 'role', label: `Role: ${account.role}`, disabled: true },
             {

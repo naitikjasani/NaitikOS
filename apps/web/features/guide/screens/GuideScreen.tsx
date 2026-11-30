@@ -110,18 +110,18 @@ const IMPORTS = [
   },
 ] as const;
 
-export function GuideScreen(): ReactNode {
+export function GuideScreen({ name = null }: { readonly name?: string | null }): ReactNode {
   return (
     <Stack gap="8">
       <Card variant="flat">
         <CardBody>
           <Stack gap="2">
             <Text role="title-3" as="h2">
-              Welcome to Ekayu
+              {name === null ? 'Welcome to Ekayu' : `Welcome to Ekayu, ${name}`}
             </Text>
             <Text role="body-sm" tone="secondary">
-              Ekayu is a personal place to keep information about your health, routines, work, life, and money.
-              Start with what is useful to you. You can skip any section and come back later.
+              Ekayu is your personal place to keep information about your health, routines, work, life, and
+              money. Start with what is useful to you. You can skip any section and come back later.
             </Text>
           </Stack>
         </CardBody>
@@ -225,7 +225,8 @@ export function GuideScreen(): ReactNode {
                 Your information and privacy
               </Text>
               <Text role="body-sm" tone="secondary">
-                Ekayu is currently set up for one person&rsquo;s private record. You can export your data in Settings.
+                {name === null ? 'Your record is private to you.' : `${name}, your record is private to you.`} Nobody
+                else with an Ekayu account can see it. You can export your data in Settings.
                 Photos are encrypted before upload. Documents such as lab reports are stored so the app can read
                 and organize their contents.
               </Text>

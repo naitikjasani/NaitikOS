@@ -20,6 +20,7 @@ import {
   createAuthAuditRecorder,
   createDatabase,
   createIdentityRepository,
+  createProfileRepository,
   findProfileStorageSchema,
 } from '@naitikos/db';
 import type { Database } from '@naitikos/db';
@@ -189,6 +190,26 @@ async function openTenantDb(storageSchema: string): Promise<Database> {
     throw error;
   }
 }
+
+/**
+ * The signed-in person's display name and time zone, from their own store.
+ *
+ * Used to address them by name across the shell. Deduplicated per request, and
+ * never throws: a page must not fail because a greeting could not be read, so
+ * any failure returns null and the interface falls back to unnamed copy.
+ */
+export const getProfileGreeting = cache(
+  async (): Promise<{ readonly name: string; readonly timezone: string } | null> => {
+    try {
+      const identity = await createProfileRepository(await getDb()).getIdentity();
+      if (!isOk(identity)) return null;
+      const name = identity.value.displayName.trim();
+      return name === '' ? null : { name, timezone: identity.value.timezone };
+    } catch {
+      return null;
+    }
+  },
+);
 
 /** The shared allowlist, for the sign-in handler. */
 export function getAllowlist(): Allowlist {

@@ -27,7 +27,8 @@ import { createDailyCloseRepository, createMetricRepository } from '@naitikos/db
 
 import { PageContainer } from '@/components/shell';
 import { NowPanel, SignalCard, type CloseState } from '@/features/today';
-import { getDb, requireServerPermission } from '@/lib/auth/session';
+import { getDb, getProfileGreeting, requireServerPermission } from '@/lib/auth/session';
+import { greetingTitle } from '@/lib/profile/greeting';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadInsights, topFinding } from '@/lib/platform/insights';
 import { withinBudget } from '@/app/(protected)/_lib/read-budget';
@@ -188,9 +189,12 @@ async function TodaySummary(): Promise<ReactNode> {
   );
 }
 
-export default function TodayPage(): ReactNode {
+export default async function TodayPage(): Promise<ReactNode> {
+  // Already read by the protected layout in this request, so this costs nothing.
+  const greeting = await getProfileGreeting();
+
   return (
-    <PageContainer title="Today">
+    <PageContainer title={greetingTitle(greeting, 'Today')}>
       {/*
         The Suspense boundary is what lets the shell paint before the two
         database reads finish. Without it the whole page waits on Postgres, and

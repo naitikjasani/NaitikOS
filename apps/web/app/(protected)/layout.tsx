@@ -17,7 +17,7 @@ import { visiblePermissions } from '@naitikos/api';
 import { SessionProvider } from '@/features/auth';
 import { AppShell } from '@/components/shell';
 import { QueryProvider } from '@/lib/query/QueryProvider';
-import { getAuthState } from '@/lib/auth/session';
+import { getAuthState, getProfileGreeting } from '@/lib/auth/session';
 import { RouteTelemetry } from '@/lib/telemetry/RouteTelemetry';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { SIGN_IN_PATH } from '@/lib/auth/routes';
@@ -32,6 +32,7 @@ export default async function ProtectedLayout({ children }: { children: ReactNod
   }
 
   const { actor } = state;
+  const greeting = await getProfileGreeting();
 
   return (
     <SessionProvider
@@ -56,7 +57,10 @@ export default async function ProtectedLayout({ children }: { children: ReactNod
           metric is about the operator's use.
         */}
         <RouteTelemetry />
-        <AppShell account={{ email: actor.email, role: actor.role }} zone={DEFAULT_PROFILE_ZONE}>
+        <AppShell
+          account={{ email: actor.email, role: actor.role, name: greeting?.name ?? null }}
+          zone={DEFAULT_PROFILE_ZONE}
+        >
           {children}
         </AppShell>
       </QueryProvider>
