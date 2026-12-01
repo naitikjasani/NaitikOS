@@ -10,6 +10,7 @@ You don't need to use all of it, Dhruvi. Start with one or two things, such as m
 
 - New to Ekayu? Read parts 1 to 4. That's about ten minutes.
 - Looking for something specific? Jump to the [A–Z index](#a-z-index) at the end.
+- Want a routine for using it every day? See the [daily playbook](daily-playbook.md).
 
 ---
 
