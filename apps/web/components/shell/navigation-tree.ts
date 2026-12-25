@@ -424,6 +424,38 @@ export function destinationFor(href: string): Destination | undefined {
 }
 
 /**
+ * The in-page tabs for a route below a pillar's second level.
+ *
+ * The sidebar stops at two levels (ADR-0022): a third level in a 15rem rail is
+ * a list nobody scans. Instead, a sub-area with its own pages — Gym, Nutrition,
+ * Health, Teeth, Learning, Goals — shows them as a row of tabs on every one of
+ * its pages, with the sub-area's own page as "Overview".
+ *
+ * @returns `null` when the route is not inside a sub-area that has pages.
+ */
+export function sectionTabs(
+  pathname: string,
+): { readonly label: string; readonly tabs: readonly { readonly href: string; readonly label: string }[] } | null {
+  for (const section of NAV_SECTIONS) {
+    for (const item of section.items) {
+      if (!covers(item.href, pathname)) continue;
+      for (const child of item.children ?? []) {
+        if (!covers(child.href, pathname) || child.children === undefined) continue;
+        return {
+          label: child.label,
+          tabs: [
+            { href: child.href, label: 'Overview' },
+            ...child.children.map((grandchild) => ({ href: grandchild.href, label: grandchild.label })),
+          ],
+        };
+      }
+      return null;
+    }
+  }
+  return null;
+}
+
+/**
  * The ancestor trail for a pathname, as breadcrumb data.
  *
  * The current page is deliberately *not* included. Its true name is the page's

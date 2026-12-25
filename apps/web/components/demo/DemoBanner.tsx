@@ -54,7 +54,7 @@ export function DemoBanner(): ReactNode {
       <Badge tone="neutral">Demo</Badge>
       <Text role="body-sm" tone="secondary" className="demo-banner__text">
         Sample data for a fictional person. Try anything; nothing is kept.{' '}
-        <a href={SOURCE_URL} target="_blank" rel="noreferrer">
+        <a href={SOURCE_URL} target="_blank" rel="noreferrer" className="nos-inline-link">
           See how it&apos;s built
         </a>
       </Text>

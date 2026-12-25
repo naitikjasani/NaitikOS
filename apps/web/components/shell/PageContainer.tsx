@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Container, Inline, Stack, Text } from '@naitikos/design-system';
 
 import { PageBreadcrumbs } from './PageBreadcrumbs';
+import { SectionTabs } from './SectionTabs';
 
 /**
  * Page-level composition.
@@ -77,6 +78,9 @@ export function PageContainer({
               </Inline>
             )}
           </Inline>
+
+          {/* A sub-area's other pages, under its title (see `sectionTabs`). */}
+          <SectionTabs />
         </Stack>
 
         {children}

@@ -182,6 +182,7 @@
       "item-text-active": "{color.text-primary}",
       "item-bg-active": "{color.surface-overlay}",
       "item-indicator": "{color.accent}",
+      "item-marker": "{color.pillar}",
       "border": "{color.border-subtle}",
       "highlight": "{elevation.highlight}"
     },

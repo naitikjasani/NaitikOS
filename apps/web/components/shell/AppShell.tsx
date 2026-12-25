@@ -10,6 +10,7 @@ import { MobileNav } from './MobileNav';
 import { Sidebar } from './Sidebar';
 import { SettingsDrawer } from './SettingsDrawer';
 import { TopBar } from './TopBar';
+import { pillarForPath } from '@/lib/theme/pillar';
 
 /**
  * The application shell.
@@ -118,7 +119,10 @@ export function AppShell({ children, account, zone, banner }: AppShellProps): Re
   }, [toggleCommandPalette]);
 
   return (
-    <div className="app-shell">
+    // `data-pillar` puts the whole shell in the page's section theme
+    // (ADR-0022): the page, the search field's focus ring and the capture
+    // button all take the section's accent. Each sidebar link carries its own.
+    <div className="app-shell" data-pillar={pillarForPath(pathname) ?? undefined}>
       {/* First tab stop on every page (§8.13). */}
       <a className="nos-skip-link" href="#main">
         Skip to content

@@ -312,3 +312,89 @@ describe('contrast maths', () => {
     expect(contrastBetween('transparent', 'oklch(50% 0 0)')).toBeNull();
   });
 });
+
+/* -------------------------------------------------------------------------
+ * Pillar themes (ADR-0022)
+ *
+ * Each section's accent has to meet the same contracts as the base accent in
+ * both themes, and its hue has to stay clear of the three status colours: a
+ * Gym page whose accent reads as `critical` would make every button look like
+ * a warning.
+ * ---------------------------------------------------------------------- */
+
+type PillarBlock = Record<'dark' | 'light', Record<string, { color: Record<string, string> }>>;
+
+const PILLAR_THEMES = (semantic as unknown as { pillars: PillarBlock }).pillars;
+const PILLAR_NAMES = Object.keys(PILLAR_THEMES.dark).filter((key) => !key.startsWith('$'));
+
+/** Status hues a section accent must not be confused with. */
+const STATUS_TOKENS = ['positive', 'caution', 'critical'] as const;
+const MIN_HUE_DISTANCE = 25;
+
+function resolvePillar(theme: 'dark' | 'light', pillar: string, token: string): string {
+  const raw = PILLAR_THEMES[theme][pillar]?.color[token];
+  if (raw === undefined) throw new Error(`Pillar "${pillar}" has no "${token}" in ${theme}.`);
+  const match = /^\{([^}]+)\}$/.exec(raw);
+  if (match === null) throw new Error(`Pillar "${pillar}" ${token} in ${theme} is a literal.`);
+  return lookup(match[1] as string);
+}
+
+function hueDistance(a: number, b: number): number {
+  const d = Math.abs(a - b) % 360;
+  return d > 180 ? 360 - d : d;
+}
+
+describe('pillar themes', () => {
+  it('declares the same pillars in dark and light', () => {
+    expect(Object.keys(PILLAR_THEMES.light).filter((key) => !key.startsWith('$'))).toEqual(PILLAR_NAMES);
+    expect(PILLAR_NAMES.length).toBeGreaterThan(0);
+  });
+
+  describe.each(['dark', 'light'] as const)('%s', (theme) => {
+    describe.each(PILLAR_NAMES)('%s', (pillar) => {
+      for (const token of ['accent', 'focus-ring', 'pillar'] as const) {
+        it(`${token} meets ${String(CONTRAST_THRESHOLDS.nonText)}:1 on the base surface`, () => {
+          const check = checkContrast(
+            `${pillar} ${token}`,
+            resolvePillar(theme, pillar, token),
+            resolve(theme, 'surface'),
+            CONTRAST_THRESHOLDS.nonText,
+          );
+          expect(check.passes, `${check.label} in ${theme}: ${String(check.actual)}:1`).toBe(true);
+        });
+      }
+
+      it('keeps text-on-accent legible on its accent fill', () => {
+        const check = checkContrast(
+          `text-on-accent on ${pillar} accent`,
+          resolve(theme, 'text-on-accent'),
+          resolvePillar(theme, pillar, 'accent'),
+          CONTRAST_THRESHOLDS.secondaryText,
+        );
+        expect(check.passes, `${check.label} in ${theme}: ${String(check.actual)}:1`).toBe(true);
+      });
+
+      it('stays in the sRGB gamut', () => {
+        const parsed = parseOklch(resolvePillar(theme, pillar, 'accent'));
+        expect(parsed).not.toBeNull();
+        expect(isInSrgbGamut(parsed as NonNullable<typeof parsed>)).toBe(true);
+      });
+
+      it(`sits at least ${String(MIN_HUE_DISTANCE)}° from every status hue`, () => {
+        const accent = parseOklch(resolvePillar(theme, pillar, 'accent'));
+        expect(accent).not.toBeNull();
+        for (const status of STATUS_TOKENS) {
+          const statusColour = parseOklch(resolve(theme, status));
+          expect(statusColour).not.toBeNull();
+          const distance = hueDistance(
+            (accent as NonNullable<typeof accent>).h,
+            (statusColour as NonNullable<typeof statusColour>).h,
+          );
+          expect(distance, `${pillar} accent vs ${status}: ${String(distance)}°`).toBeGreaterThanOrEqual(
+            MIN_HUE_DISTANCE,
+          );
+        }
+      });
+    });
+  });
+});

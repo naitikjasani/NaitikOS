@@ -2,13 +2,15 @@
 
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import type { Density, MotionPreference, Theme } from '@naitikos/core';
+import type { Density, MotionPreference, SectionColourMode, Theme } from '@naitikos/core';
 import {
   DEFAULT_DENSITY,
   DEFAULT_MOTION,
+  DEFAULT_SECTION_COLOURS,
   DEFAULT_THEME,
   DENSITIES,
   MOTION_PREFERENCES,
+  SECTION_COLOUR_MODES,
   THEMES,
 } from '@naitikos/core';
 
@@ -45,12 +47,15 @@ export type AppearanceState = {
   readonly theme: Theme;
   readonly density: Density;
   readonly motion: MotionPreference;
+  /** Each section's own colour, or one calm accent throughout (ADR-0022). */
+  readonly sectionColours: SectionColourMode;
   /** True once `localStorage` has been read; used to avoid a hydration mismatch. */
   readonly isHydrated: boolean;
 
   readonly setTheme: (theme: Theme) => void;
   readonly setDensity: (density: Density) => void;
   readonly setMotion: (motion: MotionPreference) => void;
+  readonly setSectionColours: (mode: SectionColourMode) => void;
   /** Overwrite from the server's `setting` row. The server wins. */
   readonly hydrateFromServer: (values: {
     theme: Theme;
@@ -74,6 +79,7 @@ export const useAppearanceStore = create<AppearanceState>()(
       theme: DEFAULT_THEME,
       density: DEFAULT_DENSITY,
       motion: DEFAULT_MOTION,
+      sectionColours: DEFAULT_SECTION_COLOURS,
       isHydrated: false,
 
       setTheme: (theme) => {
@@ -84,6 +90,9 @@ export const useAppearanceStore = create<AppearanceState>()(
       },
       setMotion: (motion) => {
         set({ motion });
+      },
+      setSectionColours: (sectionColours) => {
+        set({ sectionColours });
       },
       hydrateFromServer: (values) => {
         set({ ...values });
@@ -99,6 +108,7 @@ export const useAppearanceStore = create<AppearanceState>()(
         theme: state.theme,
         density: state.density,
         motion: state.motion,
+        sectionColours: state.sectionColours,
       }),
 
       /**
@@ -116,6 +126,7 @@ export const useAppearanceStore = create<AppearanceState>()(
           theme: oneOf(THEMES, stored['theme'], DEFAULT_THEME),
           density: oneOf(DENSITIES, stored['density'], DEFAULT_DENSITY),
           motion: oneOf(MOTION_PREFERENCES, stored['motion'], DEFAULT_MOTION),
+          sectionColours: oneOf(SECTION_COLOUR_MODES, stored['sectionColours'], DEFAULT_SECTION_COLOURS),
         };
       },
 

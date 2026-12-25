@@ -154,6 +154,52 @@ function densityVars(density: 'comfortable' | 'compact'): Variable[] {
 const comfortableVars = densityVars('comfortable');
 const compactVars = densityVars('compact');
 
+/* --- Tier 2: pillar themes (ADR-0022) ------------------------------ */
+type PillarTheme = { readonly pillar: string; readonly dark: Variable[]; readonly light: Variable[] };
+
+function pillarThemes(): PillarTheme[] {
+  const root = semantic['pillars'];
+  if (!isObject(root)) throw new Error('semantic.json is missing the "pillars" block.');
+  const dark = root['dark'];
+  const light = root['light'];
+  if (!isObject(dark) || !isObject(light)) {
+    throw new Error('semantic.json "pillars" needs both a "dark" and a "light" block.');
+  }
+  const names = Object.keys(dark).filter((key) => !isCommentKey(key));
+  return names.map((pillar) => {
+    const darkTheme = dark[pillar];
+    const lightTheme = light[pillar];
+    if (!isObject(darkTheme) || !isObject(lightTheme)) {
+      throw new Error(`Pillar "${pillar}" must be declared in both dark and light.`);
+    }
+    const darkOut: Variable[] = [];
+    const lightOut: Variable[] = [];
+    flatten(darkTheme, [], darkOut);
+    flatten(lightTheme, [], lightOut);
+    return { pillar, dark: darkOut, light: lightOut };
+  });
+}
+
+const pillars = pillarThemes();
+
+/*
+ * A pillar may only remap tokens the base theme already has. A new name here
+ * would exist inside a section and be undefined everywhere else, so a component
+ * using it would render correctly in Gym and invisibly on Today.
+ */
+{
+  const baseNames = new Set(darkVars.map((v) => v.name));
+  const strays = pillars.flatMap(({ pillar, dark, light }) =>
+    [...dark, ...light].filter((v) => !baseNames.has(v.name)).map((v) => `${pillar}: ${v.name}`),
+  );
+  if (strays.length > 0) {
+    throw new Error(
+      `Pillar themes declare ${String(strays.length)} token(s) the base theme does not have:\n` +
+        strays.map((line) => `  • ${line}`).join('\n'),
+    );
+  }
+}
+
 /* --- Tier 3 ------------------------------------------------------- */
 const componentVars: Variable[] = [];
 const componentRoot = component['component'];
@@ -195,6 +241,11 @@ const resolved = {
   comfortable: comfortableVars.map(resolve),
   compact: compactVars.map(resolve),
   component: componentVars.map(resolve),
+  pillars: pillars.map(({ pillar, dark, light }) => ({
+    pillar,
+    dark: dark.map(resolve),
+    light: light.map(resolve),
+  })),
 };
 
 if (danglingReferences.length > 0) {
@@ -225,7 +276,16 @@ if (danglingReferences.length > 0) {
  * A collision between two tiers is the only way to produce this, so checking
  * self-reference is sufficient and cheap.
  */
-const selfReferential = Object.values(resolved)
+const selfReferential = [
+  resolved.primitives,
+  resolved.dark,
+  resolved.light,
+  resolved.typography,
+  resolved.comfortable,
+  resolved.compact,
+  resolved.component,
+  ...resolved.pillars.flatMap(({ dark, light }) => [dark, light]),
+]
   .flat()
   .filter((v) => v.value === `var(${v.name})`);
 
@@ -289,6 +349,42 @@ blocks.push(
   },
 );
 
+/*
+ * Pillar themes: each section remaps the accent on the element that carries
+ * `data-pillar` (the page's <main>, a tile, a nav dot).
+ *
+ * `:root:not([data-pillar-themes='off'])` is Calm mode — one attribute on
+ * <html> turns every section theme off, in CSS, before any script runs.
+ * The light selectors carry one more attribute than the dark ones, so light
+ * wins whenever both match.
+ */
+for (const { pillar, dark, light } of resolved.pillars) {
+  blocks.push(
+    {
+      selector: `:root:not([data-pillar-themes='off']) [data-pillar='${pillar}']`,
+      comment: `TIER 2 — pillar theme: ${pillar} (dark)`,
+      variables: dark,
+    },
+    {
+      selector: `:root[data-theme='light']:not([data-pillar-themes='off']) [data-pillar='${pillar}']`,
+      comment: `TIER 2 — pillar theme: ${pillar} (light)`,
+      variables: light,
+    },
+  );
+}
+
+/*
+ * Tier 3 again, on every themed subtree. A custom property's `var()` is
+ * resolved on the element that declares it, so the component contracts above
+ * are fixed to the root accent by the time they inherit into <main>. Declaring
+ * them again here makes them resolve against the section's accent instead.
+ */
+blocks.push({
+  selector: '[data-pillar]',
+  comment: 'TIER 3 — component contracts, re-resolved inside a pillar theme',
+  variables: resolved.component,
+});
+
 function renderCss(): string {
   const header = [
     '/*',
@@ -348,6 +444,10 @@ function renderTs(): string {
     '/** Density identifiers. Comfortable is the default (§8.4). */',
     "export const DENSITIES = ['comfortable', 'compact'] as const;",
     'export type Density = (typeof DENSITIES)[number];',
+    '',
+    '/** Section themes, applied with `data-pillar` (ADR-0022). */',
+    `export const PILLARS = [${resolved.pillars.map(({ pillar }) => `'${pillar}'`).join(', ')}] as const;`,
+    'export type Pillar = (typeof PILLARS)[number];',
     '',
     '/** Chart series tokens, in the order a categorical scale should consume them. */',
     'export const DATA_SERIES_TOKENS = [',

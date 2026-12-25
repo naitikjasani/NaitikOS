@@ -998,3 +998,62 @@ kbd.palette__hint,
   flex: 1;
   min-width: 0;
 }
+
+/* ==========================================================================
+   Section colour on navigation (ADR-0022)
+   ========================================================================== */
+
+/* A pillar's icon carries its section colour, so the sidebar doubles as a key
+   to the colours used on the pages. Off in Calm mode, where every icon keeps
+   the ordinary text colour rather than turning indigo. */
+:root:not([data-pillar-themes='off']) .nav-link[data-pillar] > svg,
+:root:not([data-pillar-themes='off']) .tab-link[data-pillar] > svg {
+  color: var(--nav-item-marker);
+}
+
+/* ==========================================================================
+   Section tabs — a sub-area's pages, on the page (ADR-0022)
+   ========================================================================== */
+
+.section-tabs {
+  /* Scrolls sideways on a phone rather than wrapping into a second row. */
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: calc(-1 * var(--space-1));
+  padding-inline: var(--space-1);
+}
+
+.section-tabs__list {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.section-tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--size-touch-target) - var(--space-2));
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-full);
+  color: var(--nav-item-text);
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-ease-out),
+    color var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.section-tabs__tab:hover {
+  background: var(--nav-item-bg-active);
+  color: var(--nav-item-text-active);
+}
+
+/* The current page is a filled pill in the section's own colour. */
+.section-tabs__tab.is-active {
+  background: var(--button-primary-bg);
+  color: var(--button-primary-text);
+}

@@ -186,7 +186,9 @@ function SidebarNode({
   const override = useNavigationStore((state) => state.navGroupOverrides[node.href]);
   const toggleNavGroup = useNavigationStore((state) => state.toggleNavGroup);
 
-  const children = node.children ?? [];
+  // Two levels and no more (ADR-0022): a sub-area's own pages are tabs on the
+  // page (`SectionTabs`), not a third indented list in the rail.
+  const children = depth === 0 ? (node.children ?? []) : [];
   const isOpenByRoute = onTrail.has(node.href);
   const isTopLevel = depth === 0;
   const canDisclose = isTopLevel && children.length > 0 && !isCollapsed;

@@ -80,6 +80,38 @@ for, and `Text` exposes `critical` only for destructive labels.
 The one exception §8.2 allows: sync failure uses `caution`, because it is a
 *system* state requiring action, not a statement about the user.
 
+### Pillar themes
+
+Each pillar has its own accent hue ([ADR-0022](adr/ADR-0022-pillar-themes.md)).
+`AppShell` sets `data-pillar` from `pillarForPath()` in
+`apps/web/lib/theme/pillar.ts`, and the generated CSS remaps the accent tokens
+inside it:
+
+```css
+:root:not([data-pillar-themes='off']) [data-pillar='gym'] {
+  --color-accent: var(--color-pillar-hue-gym-400);
+  /* accent-hover, accent-active, accent-subtle, focus-ring,
+     pillar, pillar-subtle, pillar-strong */
+}
+```
+
+Components keep using `--color-accent*` and need no pillar awareness. Use
+`--color-pillar` only for section markers, such as the navigation icon. Never
+use it to colour a value.
+
+Adding a pillar means three things:
+
+1. A 300–800 ramp in `primitives.json`.
+2. An entry under `pillars` in `semantic.json`, for both themes.
+3. A route prefix in `pillarForPath()`.
+
+`contrast.test.ts` then checks the new pillar in both themes: accent, focus
+ring and marker against the surface, text on the accent, the sRGB gamut, and a
+hue distance of at least 25° from each status colour.
+
+`data-pillar-themes="off"` on `<html>` (the Calm setting) turns every pillar
+block off.
+
 ### The chart palette is adopted, not authored
 
 §8.9 designates the `dataviz` methodology as binding: *"its palette must be

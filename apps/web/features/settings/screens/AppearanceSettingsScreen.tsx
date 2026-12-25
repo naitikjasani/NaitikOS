@@ -1,8 +1,8 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { DENSITIES, MOTION_PREFERENCES, THEMES } from '@naitikos/core';
-import type { Density, MotionPreference, Theme } from '@naitikos/core';
+import { DENSITIES, MOTION_PREFERENCES, SECTION_COLOUR_MODES, THEMES } from '@naitikos/core';
+import type { Density, MotionPreference, SectionColourMode, Theme } from '@naitikos/core';
 import { Badge, Button, Card, CardBody, Inline, Stack, Text } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -49,6 +49,8 @@ export function AppearanceSettingsScreen(): ReactNode {
   const setDensity = useAppearanceStore((state) => state.setDensity);
   const motion = useAppearanceStore((state) => state.motion);
   const setMotion = useAppearanceStore((state) => state.setMotion);
+  const sectionColours = useAppearanceStore((state) => state.sectionColours);
+  const setSectionColours = useAppearanceStore((state) => state.setSectionColours);
 
   return (
     <PageSections>
@@ -69,6 +71,27 @@ export function AppearanceSettingsScreen(): ReactNode {
               Dark is the default, because Ekayu is mostly opened last thing at night for the Daily Close
               and in a dimly lit gym, and defaulting to light is optimising for the wrong context. System
               follows the operating system.
+            </Text>
+          </Stack>
+        </CardBody>
+      </Card>
+
+      <Card variant="outlined">
+        <CardBody>
+          <Stack gap="3">
+            <Text role="title-3" as="h2">
+              Section colours
+            </Text>
+            <OptionRow
+              groupLabel="Section colours"
+              value={sectionColours}
+              onSelect={setSectionColours}
+              options={SECTION_COLOUR_MODES.map((value) => ({ value, label: sectionColourLabel(value) }))}
+            />
+            <Text role="caption" tone="tertiary">
+              Vivid gives each part of Ekayu its own colour: ember for Gym, jade for Money, orchid for
+              Mind. Calm uses one quiet indigo everywhere and skips the small celebrations. Neither ever
+              colours a reading as good or bad.
             </Text>
           </Stack>
         </CardBody>
@@ -131,10 +154,9 @@ export function AppearanceSettingsScreen(): ReactNode {
               <Badge tone="caution">this device only</Badge>
             </Inline>
             <Text role="body-sm" tone="secondary">
-              All three are held in this browser&rsquo;s local storage and applied before the first paint,
+              All four are held in this browser&rsquo;s local storage and applied before the first paint,
               so there is no flash of the wrong theme on load. They are not written to the server, so they
-              do not follow you to another device and clearing site data resets them to dark, comfortable,
-              system.
+              do not follow you to another device and clearing site data resets them to dark, vivid, comfortable and system.
             </Text>
             <Text role="caption" tone="tertiary">
               The <code>setting</code> row has fields for all three and nothing writes them yet. When
@@ -198,6 +220,10 @@ function themeLabel(theme: Theme): string {
 
 function densityLabel(density: Density): string {
   return density === 'comfortable' ? 'Comfortable' : 'Compact';
+}
+
+function sectionColourLabel(mode: SectionColourMode): string {
+  return mode === 'vivid' ? 'Vivid' : 'Calm';
 }
 
 function motionLabel(motion: MotionPreference): string {

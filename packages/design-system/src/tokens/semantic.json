@@ -76,6 +76,9 @@
       "accent-hover": "{color.accent.300}",
       "accent-active": "{color.accent.500}",
       "accent-subtle": "{color.accent.800}",
+      "pillar": "{color.accent.400}",
+      "pillar-subtle": "{color.accent.800}",
+      "pillar-strong": "{color.accent.300}",
 
       "positive": "{color.positive.400}",
       "caution": "{color.caution.400}",
@@ -165,6 +168,9 @@
       "accent-hover": "{color.accent.700}",
       "accent-active": "{color.accent.800}",
       "accent-subtle": "{color.accent.300}",
+      "pillar": "{color.accent.600}",
+      "pillar-subtle": "{color.accent.300}",
+      "pillar-strong": "{color.accent.700}",
 
       "positive": "{color.positive.600}",
       "caution": "{color.caution.600}",
@@ -207,6 +213,179 @@
       "raised": "{shadow.raised}",
       "overlay": "{shadow.overlay}",
       "highlight": "{shadow.inert}"
+    }
+  },
+
+  "$comment_pillars": [
+    "Section themes (ADR-0022). Each pillar remaps the accent and the three",
+    "identity tokens, and nothing else. Applied to an element carrying",
+    "data-pillar=\"<name>\" unless the root carries data-pillar-themes=\"off\"",
+    "(Calm mode). Health data is still never coloured by valence (§8.2)."
+  ],
+  "pillars": {
+    "dark": {
+      "body": { "color": {
+        "accent": "{color.pillarHue.body.400}",
+        "accent-hover": "{color.pillarHue.body.300}",
+        "accent-active": "{color.pillarHue.body.500}",
+        "accent-subtle": "{color.pillarHue.body.800}",
+        "focus-ring": "{color.pillarHue.body.400}",
+        "pillar": "{color.pillarHue.body.400}",
+        "pillar-subtle": "{color.pillarHue.body.800}",
+        "pillar-strong": "{color.pillarHue.body.300}"
+      } },
+      "gym": { "color": {
+        "accent": "{color.pillarHue.gym.400}",
+        "accent-hover": "{color.pillarHue.gym.300}",
+        "accent-active": "{color.pillarHue.gym.500}",
+        "accent-subtle": "{color.pillarHue.gym.800}",
+        "focus-ring": "{color.pillarHue.gym.400}",
+        "pillar": "{color.pillarHue.gym.400}",
+        "pillar-subtle": "{color.pillarHue.gym.800}",
+        "pillar-strong": "{color.pillarHue.gym.300}"
+      } },
+      "nutrition": { "color": {
+        "accent": "{color.pillarHue.nutrition.400}",
+        "accent-hover": "{color.pillarHue.nutrition.300}",
+        "accent-active": "{color.pillarHue.nutrition.500}",
+        "accent-subtle": "{color.pillarHue.nutrition.800}",
+        "focus-ring": "{color.pillarHue.nutrition.400}",
+        "pillar": "{color.pillarHue.nutrition.400}",
+        "pillar-subtle": "{color.pillarHue.nutrition.800}",
+        "pillar-strong": "{color.pillarHue.nutrition.300}"
+      } },
+      "sleep": { "color": {
+        "accent": "{color.pillarHue.sleep.400}",
+        "accent-hover": "{color.pillarHue.sleep.300}",
+        "accent-active": "{color.pillarHue.sleep.500}",
+        "accent-subtle": "{color.pillarHue.sleep.800}",
+        "focus-ring": "{color.pillarHue.sleep.400}",
+        "pillar": "{color.pillarHue.sleep.400}",
+        "pillar-subtle": "{color.pillarHue.sleep.800}",
+        "pillar-strong": "{color.pillarHue.sleep.300}"
+      } },
+      "mind": { "color": {
+        "accent": "{color.pillarHue.mind.400}",
+        "accent-hover": "{color.pillarHue.mind.300}",
+        "accent-active": "{color.pillarHue.mind.500}",
+        "accent-subtle": "{color.pillarHue.mind.800}",
+        "focus-ring": "{color.pillarHue.mind.400}",
+        "pillar": "{color.pillarHue.mind.400}",
+        "pillar-subtle": "{color.pillarHue.mind.800}",
+        "pillar-strong": "{color.pillarHue.mind.300}"
+      } },
+      "life": { "color": {
+        "accent": "{color.pillarHue.life.400}",
+        "accent-hover": "{color.pillarHue.life.300}",
+        "accent-active": "{color.pillarHue.life.500}",
+        "accent-subtle": "{color.pillarHue.life.800}",
+        "focus-ring": "{color.pillarHue.life.400}",
+        "pillar": "{color.pillarHue.life.400}",
+        "pillar-subtle": "{color.pillarHue.life.800}",
+        "pillar-strong": "{color.pillarHue.life.300}"
+      } },
+      "work": { "color": {
+        "accent": "{color.pillarHue.work.400}",
+        "accent-hover": "{color.pillarHue.work.300}",
+        "accent-active": "{color.pillarHue.work.500}",
+        "accent-subtle": "{color.pillarHue.work.800}",
+        "focus-ring": "{color.pillarHue.work.400}",
+        "pillar": "{color.pillarHue.work.400}",
+        "pillar-subtle": "{color.pillarHue.work.800}",
+        "pillar-strong": "{color.pillarHue.work.300}"
+      } },
+      "money": { "color": {
+        "accent": "{color.pillarHue.money.400}",
+        "accent-hover": "{color.pillarHue.money.300}",
+        "accent-active": "{color.pillarHue.money.500}",
+        "accent-subtle": "{color.pillarHue.money.800}",
+        "focus-ring": "{color.pillarHue.money.400}",
+        "pillar": "{color.pillarHue.money.400}",
+        "pillar-subtle": "{color.pillarHue.money.800}",
+        "pillar-strong": "{color.pillarHue.money.300}"
+      } }
+    },
+    "light": {
+      "body": { "color": {
+        "accent": "{color.pillarHue.body.600}",
+        "accent-hover": "{color.pillarHue.body.700}",
+        "accent-active": "{color.pillarHue.body.800}",
+        "accent-subtle": "{color.pillarHue.body.300}",
+        "focus-ring": "{color.pillarHue.body.600}",
+        "pillar": "{color.pillarHue.body.600}",
+        "pillar-subtle": "{color.pillarHue.body.300}",
+        "pillar-strong": "{color.pillarHue.body.700}"
+      } },
+      "gym": { "color": {
+        "accent": "{color.pillarHue.gym.600}",
+        "accent-hover": "{color.pillarHue.gym.700}",
+        "accent-active": "{color.pillarHue.gym.800}",
+        "accent-subtle": "{color.pillarHue.gym.300}",
+        "focus-ring": "{color.pillarHue.gym.600}",
+        "pillar": "{color.pillarHue.gym.600}",
+        "pillar-subtle": "{color.pillarHue.gym.300}",
+        "pillar-strong": "{color.pillarHue.gym.700}"
+      } },
+      "nutrition": { "color": {
+        "accent": "{color.pillarHue.nutrition.600}",
+        "accent-hover": "{color.pillarHue.nutrition.700}",
+        "accent-active": "{color.pillarHue.nutrition.800}",
+        "accent-subtle": "{color.pillarHue.nutrition.300}",
+        "focus-ring": "{color.pillarHue.nutrition.600}",
+        "pillar": "{color.pillarHue.nutrition.600}",
+        "pillar-subtle": "{color.pillarHue.nutrition.300}",
+        "pillar-strong": "{color.pillarHue.nutrition.700}"
+      } },
+      "sleep": { "color": {
+        "accent": "{color.pillarHue.sleep.600}",
+        "accent-hover": "{color.pillarHue.sleep.700}",
+        "accent-active": "{color.pillarHue.sleep.800}",
+        "accent-subtle": "{color.pillarHue.sleep.300}",
+        "focus-ring": "{color.pillarHue.sleep.600}",
+        "pillar": "{color.pillarHue.sleep.600}",
+        "pillar-subtle": "{color.pillarHue.sleep.300}",
+        "pillar-strong": "{color.pillarHue.sleep.700}"
+      } },
+      "mind": { "color": {
+        "accent": "{color.pillarHue.mind.600}",
+        "accent-hover": "{color.pillarHue.mind.700}",
+        "accent-active": "{color.pillarHue.mind.800}",
+        "accent-subtle": "{color.pillarHue.mind.300}",
+        "focus-ring": "{color.pillarHue.mind.600}",
+        "pillar": "{color.pillarHue.mind.600}",
+        "pillar-subtle": "{color.pillarHue.mind.300}",
+        "pillar-strong": "{color.pillarHue.mind.700}"
+      } },
+      "life": { "color": {
+        "accent": "{color.pillarHue.life.600}",
+        "accent-hover": "{color.pillarHue.life.700}",
+        "accent-active": "{color.pillarHue.life.800}",
+        "accent-subtle": "{color.pillarHue.life.300}",
+        "focus-ring": "{color.pillarHue.life.600}",
+        "pillar": "{color.pillarHue.life.600}",
+        "pillar-subtle": "{color.pillarHue.life.300}",
+        "pillar-strong": "{color.pillarHue.life.700}"
+      } },
+      "work": { "color": {
+        "accent": "{color.pillarHue.work.600}",
+        "accent-hover": "{color.pillarHue.work.700}",
+        "accent-active": "{color.pillarHue.work.800}",
+        "accent-subtle": "{color.pillarHue.work.300}",
+        "focus-ring": "{color.pillarHue.work.600}",
+        "pillar": "{color.pillarHue.work.600}",
+        "pillar-subtle": "{color.pillarHue.work.300}",
+        "pillar-strong": "{color.pillarHue.work.700}"
+      } },
+      "money": { "color": {
+        "accent": "{color.pillarHue.money.600}",
+        "accent-hover": "{color.pillarHue.money.700}",
+        "accent-active": "{color.pillarHue.money.800}",
+        "accent-subtle": "{color.pillarHue.money.300}",
+        "focus-ring": "{color.pillarHue.money.600}",
+        "pillar": "{color.pillarHue.money.600}",
+        "pillar-subtle": "{color.pillarHue.money.300}",
+        "pillar-strong": "{color.pillarHue.money.700}"
+      } }
     }
   },
 

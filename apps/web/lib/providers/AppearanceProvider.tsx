@@ -47,6 +47,7 @@ export function AppearanceProvider({ children, serverValues }: AppearanceProvide
   const theme = useAppearanceStore((state) => state.theme);
   const density = useAppearanceStore((state) => state.density);
   const motion = useAppearanceStore((state) => state.motion);
+  const sectionColours = useAppearanceStore((state) => state.sectionColours);
   const hydrateFromServer = useAppearanceStore((state) => state.hydrateFromServer);
 
   /**
@@ -90,10 +91,14 @@ export function AppearanceProvider({ children, serverValues }: AppearanceProvide
       motion === 'reduced' ? 'reduced' : motion === 'full' ? 'full' : prefersReducedMotion ? 'reduced' : 'full';
     root.dataset['motion'] = effective;
 
+    // Calm mode (ADR-0022): every pillar theme selector in tokens.css requires
+    // this attribute not to be 'off'.
+    root.dataset['pillarThemes'] = sectionColours === 'calm' ? 'off' : 'on';
+
     // `color-scheme` makes native controls, scrollbars, and form widgets match
     // the theme. Without it a dark app has light scrollbars.
     root.style.colorScheme = resolved;
-  }, [theme, density, motion, prefersDark, prefersReducedMotion]);
+  }, [theme, density, motion, sectionColours, prefersDark, prefersReducedMotion]);
 
   return <>{children}</>;
 }
@@ -127,6 +132,7 @@ export function ThemeScript({ nonce }: { readonly nonce: string }): ReactNode {
     root.dataset.theme = resolved;
     root.dataset.density = density;
     if (motion !== 'system') root.dataset.motion = motion;
+    if (stored.sectionColours === 'calm') root.dataset.pillarThemes = 'off';
     root.style.colorScheme = resolved;
   } catch (e) {
     // Storage disabled, or corrupt JSON. Fall through to the dark default in

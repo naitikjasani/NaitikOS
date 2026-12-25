@@ -99,6 +99,80 @@
       "700": "oklch(47.6% 0.190 265)",
       "800": "oklch(39.2% 0.152 265)"
     },
+    "$comment_pillarHue": [
+      "Section hues (ADR-0022). One ramp per pillar, on the accent ramp's",
+      "lightness steps so contrast behaves like indigo's. Each hue sits at least",
+      "25 degrees from positive (152), caution (76) and critical (25), so a",
+      "section colour is never mistaken for a status. Identity only: like the",
+      "accent, never a statement about a health reading (\u00a78.2).",
+      "Generated against the contrast suite's thresholds, then checked by it."
+    ],
+    "pillarHue": {
+      "body": {
+        "300": "oklch(80.1% 0.087 200)",
+        "400": "oklch(70.4% 0.120 200)",
+        "500": "oklch(62.2% 0.106 200)",
+        "600": "oklch(53.8% 0.091 200)",
+        "700": "oklch(47.6% 0.080 200)",
+        "800": "oklch(39.2% 0.067 200)"
+      },
+      "gym": {
+        "300": "oklch(80.1% 0.125 50)",
+        "400": "oklch(70.4% 0.186 50)",
+        "500": "oklch(62.2% 0.164 50)",
+        "600": "oklch(54.8% 0.145 50)",
+        "700": "oklch(47.6% 0.126 50)",
+        "800": "oklch(39.2% 0.104 50)"
+      },
+      "nutrition": {
+        "300": "oklch(80.1% 0.121 125)",
+        "400": "oklch(70.4% 0.176 125)",
+        "500": "oklch(62.2% 0.156 125)",
+        "600": "oklch(54.3% 0.136 125)",
+        "700": "oklch(47.6% 0.120 125)",
+        "800": "oklch(39.2% 0.099 125)"
+      },
+      "sleep": {
+        "300": "oklch(80.1% 0.101 290)",
+        "400": "oklch(70.4% 0.150 290)",
+        "500": "oklch(62.2% 0.180 290)",
+        "600": "oklch(54.8% 0.195 290)",
+        "700": "oklch(47.6% 0.180 290)",
+        "800": "oklch(39.2% 0.142 290)"
+      },
+      "mind": {
+        "300": "oklch(80.1% 0.107 320)",
+        "400": "oklch(70.4% 0.160 320)",
+        "500": "oklch(62.2% 0.192 320)",
+        "600": "oklch(54.8% 0.208 320)",
+        "700": "oklch(47.6% 0.192 320)",
+        "800": "oklch(39.2% 0.152 320)"
+      },
+      "life": {
+        "300": "oklch(80.1% 0.107 355)",
+        "400": "oklch(70.4% 0.160 355)",
+        "500": "oklch(62.2% 0.192 355)",
+        "600": "oklch(54.8% 0.208 355)",
+        "700": "oklch(47.6% 0.192 355)",
+        "800": "oklch(39.2% 0.152 355)"
+      },
+      "work": {
+        "300": "oklch(80.1% 0.094 232)",
+        "400": "oklch(70.4% 0.140 232)",
+        "500": "oklch(62.2% 0.126 232)",
+        "600": "oklch(54.3% 0.110 232)",
+        "700": "oklch(47.6% 0.098 232)",
+        "800": "oklch(39.2% 0.081 232)"
+      },
+      "money": {
+        "300": "oklch(80.1% 0.087 180)",
+        "400": "oklch(70.4% 0.128 180)",
+        "500": "oklch(62.2% 0.112 180)",
+        "600": "oklch(53.8% 0.097 180)",
+        "700": "oklch(47.6% 0.086 180)",
+        "800": "oklch(39.2% 0.071 180)"
+      }
+    },
     "$comment_accent_650": [
       "There used to be an `accent.650` at 57.6% \u2014 LIGHTER than `accent.600` at",
       "54.8%, which inverted the one rule a numbered ramp has to keep. It",

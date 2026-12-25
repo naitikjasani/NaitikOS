@@ -6,6 +6,7 @@ import { Icon, Text, cn } from '@naitikos/design-system';
 import type { IconName } from '@naitikos/design-system';
 
 import { useNavigationStore } from '@/lib/stores/navigation.store';
+import { pillarForPath } from '@/lib/theme/pillar';
 
 export type NavLinkVariant = 'sidebar' | 'subnav' | 'tab';
 
@@ -59,6 +60,9 @@ export function NavLink({
   const beginNavigation = useNavigationStore((store) => store.beginNavigation);
 
   const isPending = pendingHref === href && state !== 'current';
+  // The link wears its section's theme (ADR-0022), so its active indicator and
+  // icon take the section colour without a colour prop on every row.
+  const pillar = pillarForPath(href) ?? undefined;
 
   const className = cn(
     variant === 'tab' ? 'tab-link' : 'nav-link',
@@ -94,7 +98,13 @@ export function NavLink({
    */
   if (!available) {
     return (
-      <button type="button" className={className} disabled aria-disabled="true">
+      <button
+        type="button"
+        className={className}
+        disabled
+        aria-disabled="true"
+        data-pillar={pillar}
+      >
         {contents}
         <span className="nos-visually-hidden">not built yet</span>
       </button>
@@ -125,6 +135,7 @@ export function NavLink({
     <Link
       href={href}
       className={className}
+      data-pillar={pillar}
       aria-current={state === 'current' ? 'page' : undefined}
       data-pending={isPending ? 'true' : undefined}
       onClick={handleClick}

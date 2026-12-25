@@ -72,6 +72,18 @@ export const MOTION_PREFERENCES = ['system', 'full', 'reduced'] as const;
 export type MotionPreference = (typeof MOTION_PREFERENCES)[number];
 export const DEFAULT_MOTION: MotionPreference = 'system';
 
+/**
+ * Section colours (ADR-0022).
+ *
+ * `vivid` gives each pillar its own accent — Gym ember, Money jade, Mind orchid.
+ * `calm` keeps the single indigo accent everywhere and turns off celebrations.
+ * Calm exists for the same duty of care as reduced motion (§4.7): colour is the
+ * fastest emotional channel in an interface, and someone may want less of it.
+ */
+export const SECTION_COLOUR_MODES = ['vivid', 'calm'] as const;
+export type SectionColourMode = (typeof SECTION_COLOUR_MODES)[number];
+export const DEFAULT_SECTION_COLOURS: SectionColourMode = 'vivid';
+
 /* =========================================================================
  * Units (§6.2)
  * ====================================================================== */

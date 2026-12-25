@@ -1189,6 +1189,8 @@ The semantic palette is deliberately restrained, because this application displa
 
 The one deliberate exception: sync failure and data loss risk use `--color-caution`, because those are *system* states requiring user action, not statements about the user.
 
+**Pillar themes ([ADR-0022](adr/ADR-0022-pillar-themes.md)).** Each pillar remaps `--color-accent*` and `--color-focus-ring` to its own hue: Body aqua, Gym ember, Nutrition lime, Sleep violet, Mind orchid, Life rose, Work cobalt-cyan, Money jade. The table above is unchanged; a pillar hue is still an accent, so it marks interactive elements and the current section, never a reading. Every pillar hue sits at least 25° from the positive, caution and critical hues, so a section colour cannot be mistaken for a status. Settings → Appearance → Section colours → Calm returns the whole app to the single brand accent.
+
 ### 8.3 Typography
 
 A two-family system:
