@@ -26,6 +26,7 @@ import {
 import { Grid, LiveTile } from '@naitikos/design-system';
 
 import { fetchSessions } from '@/features/gym/services/gymClient';
+import { useHydrated } from '@/lib/hooks/useHydrated';
 import { queryKeys } from '@/lib/query/QueryProvider';
 
 const WEIGHT = 'body.weight';
@@ -83,12 +84,14 @@ export function PulseTiles({
     },
   });
   const sessions = useQuery({ queryKey: queryKeys.gymSessions(), queryFn: fetchSessions });
+  const hydrated = useHydrated();
 
-  const weights = seriesFor(readings.data, WEIGHT);
-  const nights = seriesFor(readings.data, SLEEP).slice(-14);
-  const moods = seriesFor(readings.data, MOOD).slice(-14);
+  const data = hydrated ? readings.data : undefined;
+  const weights = seriesFor(data, WEIGHT);
+  const nights = seriesFor(data, SLEEP).slice(-14);
+  const moods = seriesFor(data, MOOD).slice(-14);
 
-  const recent = sessions.data?.recent ?? [];
+  const recent = (hydrated ? sessions.data?.recent : undefined) ?? [];
   const weekStart = shiftDayKey(todayDayKey, -6) ?? todayDayKey;
   const trainingDays = new Set(
     recent.filter((summary) => summary.dayKey >= weekStart).map((summary) => summary.dayKey),
@@ -105,7 +108,7 @@ export function PulseTiles({
         href="/body/gym"
         pillar="gym"
         label="Training days, last 7"
-        value={sessions.isLoading ? null : trainingDays}
+        value={!hydrated || sessions.isLoading ? null : trainingDays}
         {...(sets.length > 1 ? { series: sets } : {})}
         footnote="Line shows sets per session"
       />

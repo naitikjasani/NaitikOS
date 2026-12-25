@@ -20,6 +20,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { PageSections } from '@/components/page';
 import { displayDecimal } from '@/lib/format/decimal';
+import { useHydrated } from '@/lib/hooks/useHydrated';
 import { queryKeys } from '@/lib/query/QueryProvider';
 import { fetchSessions } from '../services/gymClient';
 import { ExercisePicker } from '../components/ExercisePicker';
@@ -135,7 +136,10 @@ export function SessionLoggerScreen({ zone }: SessionLoggerScreenProps): ReactNo
    * already makes this request; carrying one more field on it costs nothing.
    */
   const sessions = useQuery({ queryKey: queryKeys.gymSessions(), queryFn: fetchSessions });
-  const session = useLiveSession(zone, sessions.data?.bodyweightKg ?? null);
+  // Cached data waits for hydration; see `useHydrated`.
+  const hydrated = useHydrated();
+  const cachedBodyweight = hydrated ? (sessions.data?.bodyweightKg ?? null) : null;
+  const session = useLiveSession(zone, cachedBodyweight);
   const timer = useRestTimer();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [showAllSets, setShowAllSets] = useState(false);
@@ -146,7 +150,7 @@ export function SessionLoggerScreen({ zone }: SessionLoggerScreenProps): ReactNo
     readonly exerciseId: string;
   } | null>(null);
 
-  const bodyweightKg = sessions.data?.bodyweightKg ?? null;
+  const bodyweightKg = cachedBodyweight;
 
   if (session.sessionId === null) {
     return (

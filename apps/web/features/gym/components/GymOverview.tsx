@@ -17,6 +17,7 @@ import type { ProgramAdherence } from '@naitikos/core';
 import { shiftDayKey } from '@naitikos/core';
 import { Button, Meter, Metric, PageHero, Skeleton } from '@naitikos/design-system';
 
+import { useHydrated } from '@/lib/hooks/useHydrated';
 import { queryKeys } from '@/lib/query/QueryProvider';
 import { fetchSessions } from '../services/gymClient';
 
@@ -58,7 +59,8 @@ export function GymOverview({ todayDayKey }: { readonly todayDayKey: string }): 
     </Button>
   );
 
-  if (sessions.isLoading) {
+  const hydrated = useHydrated();
+  if (!hydrated || sessions.isLoading) {
     return <Skeleton height="12rem" />;
   }
 
