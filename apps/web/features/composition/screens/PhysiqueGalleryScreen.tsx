@@ -63,7 +63,7 @@ export function PhysiqueGalleryScreen({ gallery }: { readonly gallery: PhysiqueG
       <EmptyState
         icon="media.photo"
         title="No physique photographs yet"
-        description="Nothing has been captured, and nothing is hidden — this is an empty table rather than a filtered view. Physique photography needs the encrypted upload path, which §5.5 requires before a body photo leaves the device and which is not built yet."
+        description="Nothing has been captured, and nothing is hidden — this is an empty table rather than a filtered view. Physique photography needs encrypted uploads, so that a body photo is never sent unencrypted, and that is not built yet."
       />
     );
   }
@@ -106,7 +106,7 @@ function CaptureNotice({ gallery }: { readonly gallery: PhysiqueGallery }): Reac
             </Text>
             <Text role="caption" tone="tertiary">
               Physique photographs are encrypted on the device before they are uploaded, so the server
-              holds bytes it cannot read (§5.5). What it can tell you about each one is below: when it
+              holds bytes it cannot read. What it can tell you about each one is below: when it
               was taken, under what conditions, and whether those conditions match the rest of its
               series.
             </Text>
@@ -191,7 +191,7 @@ function ConsistencySummary({ series }: { readonly series: PhysiqueSeries }): Re
           ? 'Every plate in this series was shot under the same conditions, so the difference between the first and the last is a difference in the body.'
           : series.plates.length < 2
             ? 'One plate. A series begins at two, and there is nothing to compare yet.'
-            : 'These plates are not offered side by side. Their capture conditions differ, so apparent change between them would be dominated by the conditions rather than by the body (§4.2).'}
+            : 'These plates are not offered side by side. Their capture conditions differ, so apparent change between them would be dominated by the conditions rather than by the body.'}
       </Text>
     </Stack>
   );
@@ -332,7 +332,7 @@ function ComplianceFilter({ gallery }: { readonly gallery: PhysiqueGallery }): R
       <Text role="caption" tone="tertiary">
         {gallery.includeNonCompliant
           ? `Showing plates that scored below ${String(Math.round(COMPLIANCE_THRESHOLD * 100))}% protocol consistency. They are marked, and they are not a like-for-like comparison with the rest.`
-          : `${String(gallery.hiddenCount)} hidden — below ${String(Math.round(COMPLIANCE_THRESHOLD * 100))}% protocol consistency, which §9.8 keeps out of comparison views by default.`}
+          : `${String(gallery.hiddenCount)} hidden — below ${String(Math.round(COMPLIANCE_THRESHOLD * 100))}% protocol consistency, so they are left out of comparisons by default.`}
       </Text>
     </Inline>
   );

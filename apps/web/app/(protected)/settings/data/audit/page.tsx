@@ -35,7 +35,7 @@ export default async function AuditPage(): Promise<ReactNode> {
           label="settings.data.audit"
           read={() => loadAudit(db)}
           title="Could not read the audit log"
-          description="The log is append-only and retained forever (§9.4) — a failed read cannot remove an entry from it, and nothing was written by this attempt. Reloading usually returns the entries."
+          description="The log is append-only and retained forever — a failed read cannot remove an entry from it, and nothing was written by this attempt. Reloading usually returns the entries."
         >
           {(board) => <AuditScreen board={board} />}
         </BudgetedRead>

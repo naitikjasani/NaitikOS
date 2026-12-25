@@ -152,7 +152,7 @@ export function DeveloperScreen({ report }: { readonly report: ValidationReport 
                 grading them on their own dinner.
               */}
               <Text role="caption" tone="tertiary">
-                §2.2 gates Nutrition on this. The mix leads; the latency lags.
+                Nutrition is gated on this. The mix leads; the latency lags.
               </Text>
             </Stack>
 
@@ -234,7 +234,7 @@ export function DeveloperScreen({ report }: { readonly report: ValidationReport 
                 ))
             )}
             <Text role="caption" tone="tertiary">
-              Names and numbers only. §5.11: the schema cannot represent user content, which makes
+              Names and numbers only. The schema cannot represent user content, which makes
               leakage impossible rather than prohibited. Ninety-day retention, swept nightly.
             </Text>
           </Stack>

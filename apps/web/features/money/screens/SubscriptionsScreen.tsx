@@ -488,7 +488,7 @@ function AddSubscription({
 
           <TextField
             label="What it charges"
-            hint="A decimal, as written: 499.00. Sent as a string — a float is not money (§5.3)."
+            hint="A decimal, as written: 499.00. Kept exact to the paisa."
             inputMode="decimal"
             value={amount}
             onChange={(event) => {

@@ -66,7 +66,7 @@ export function AppearanceSettingsScreen(): ReactNode {
             />
             {/* §8.7, quoted rather than paraphrased: this is a decision, not a taste. */}
             <Text role="caption" tone="tertiary">
-              Dark is the default. §8.7: the application is opened last thing at night for the Daily Close
+              Dark is the default, because Ekayu is mostly opened last thing at night for the Daily Close
               and in a dimly lit gym, and defaulting to light is optimising for the wrong context. System
               follows the operating system.
             </Text>
@@ -88,7 +88,7 @@ export function AppearanceSettingsScreen(): ReactNode {
             />
             <Text role="caption" tone="tertiary">
               Compact tightens the gutter, section gap, card padding, control height and row height. It
-              changes spacing tokens only — no type size, and no touch target below §8.13&rsquo;s minimum.
+              changes spacing tokens only — no type size, and no touch target below the accessible minimum.
             </Text>
           </Stack>
         </CardBody>

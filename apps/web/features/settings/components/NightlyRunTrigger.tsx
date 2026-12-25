@@ -214,7 +214,7 @@ export function NightlyRunTrigger(): ReactNode {
           <Text role="body-sm" tone="secondary">
             Cron fires this at 03:00 in the profile zone. Pressing the button runs the same sequence
             through the same endpoint, flagged <code>is_manual</code> so it cannot satisfy the alert that
-            watches for the cron having stopped (§5.16).
+            watches for the cron having stopped.
           </Text>
 
           <Inline gap="3" align="center">

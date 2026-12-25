@@ -311,7 +311,7 @@ function RecordBalance({
             hint={
               selected?.isLiability === true
                 ? 'This is a liability. Enter what is owed as a positive number, exactly as the statement prints it — the account carries the sign, not the figure.'
-                : 'A decimal, as written: 1250.00. Not a number field — a float is not money (§5.3).'
+                : 'A decimal, as written: 1250.00. Kept exact to the paisa.'
             }
             inputMode="decimal"
             value={amount}

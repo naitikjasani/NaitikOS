@@ -243,13 +243,24 @@ async function openTenantDb(storageSchema: string): Promise<Database> {
  * never throws: a page must not fail because a greeting could not be read, so
  * any failure returns null and the interface falls back to unnamed copy.
  */
+/**
+ * A display name worth addressing someone by, or `null`.
+ *
+ * An account created from an invitation starts with its email as the display
+ * name. "Good evening, someone@example.com" reads as a bug, so an email-shaped
+ * name counts as no name and the interface asks for one instead.
+ */
+function usableName(displayName: string): string | null {
+  const name = displayName.trim();
+  return name === '' || name.includes('@') ? null : name;
+}
+
 export const getProfileGreeting = cache(
-  async (): Promise<{ readonly name: string; readonly timezone: string } | null> => {
+  async (): Promise<{ readonly name: string | null; readonly timezone: string } | null> => {
     try {
       const identity = await createProfileRepository(await getDb()).getIdentity();
       if (!isOk(identity)) return null;
-      const name = identity.value.displayName.trim();
-      return name === '' ? null : { name, timezone: identity.value.timezone };
+      return { name: usableName(identity.value.displayName), timezone: identity.value.timezone };
     } catch {
       return null;
     }

@@ -560,7 +560,7 @@ function NothingStored({ view }: { readonly view: PhotoComparisonView }): ReactN
     <Stack gap="4">
       <EmptyState
         title="No photos to compare"
-        description="Nothing has been stored yet. The capture protocol on the photos page runs, but the encrypted upload path is still to be built — §5.5 requires client-side encryption before a body photo leaves the device, and a half-wired version is worse than none."
+        description="Nothing has been stored yet. The capture protocol on the photos page runs, but the encrypted upload path is still to be built: a body photo is encrypted on the device before it leaves it, and a half-wired version is worse than none."
       />
       <Text role="body-sm" tone="secondary">
         <Link className="nos-inline-link" href="/body/skin/photos">
@@ -577,7 +577,7 @@ function NothingStored({ view }: { readonly view: PhotoComparisonView }): ReactN
 function Undated({ count }: { readonly count: number }): ReactNode {
   return (
     <Text role="caption" tone="tertiary">
-      {`${String(count)} stored ${count === 1 ? 'photo has' : 'photos have'} no capture time, so ${count === 1 ? 'it cannot' : 'they cannot'} be placed in a series. Counted here rather than dropped: a series with silent gaps is worse than one with none (§9.8).`}
+      {`${String(count)} stored ${count === 1 ? 'photo has' : 'photos have'} no capture time, so ${count === 1 ? 'it cannot' : 'they cannot'} be placed in a series. Counted here rather than dropped: a series with silent gaps is worse than one with none.`}
     </Text>
   );
 }
@@ -596,8 +596,7 @@ function Provenance({ view }: { readonly view: PhotoComparisonView }): ReactNode
         <Stack gap="2">
           <Text role="body-sm" tone="secondary">
             No change score, no similarity figure, no percentage improvement — not because it is
-            hard, but because apparent change between two photographs is dominated by how they were
-            taken (§4.2). A number derived from these two images would mostly be measuring the
+            hard, but because apparent change between two photographs is dominated by how they were taken. A number derived from these two images would mostly be measuring the
             light, and it would read as if it were measuring the skin.
           </Text>
           <Text role="caption" tone="tertiary">

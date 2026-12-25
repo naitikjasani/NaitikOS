@@ -192,7 +192,7 @@ function Compose({
           <TextAreaField
             label="Note"
             rows={5}
-            hint="Yours. Nothing here is shared with a model unless you say so — §10.10."
+            hint="Yours. Nothing here is shared with a model unless you say so."
             value={content}
             onChange={(event) => {
               setContent(event.target.value);

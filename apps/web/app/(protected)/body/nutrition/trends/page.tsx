@@ -24,7 +24,7 @@ export default async function NutritionTrendsPage(): Promise<ReactNode> {
       {trends.ok ? (
         <TrendsScreen series={trends.value.series} phase={trends.value.phase} windowDays={NUTRITION_TREND_DAYS} />
       ) : (
-        <ErrorState title="Could not read the nutrition trends" description="Nothing on this page is stored — every figure is computed from your log when you open it, and the log is intact. §8.9 holds: a trend that could not be read is shown as missing rather than estimated." />
+        <ErrorState title="Could not read the nutrition trends" description="Nothing on this page is stored — every figure is computed from your log when you open it, and the log is intact. A trend that could not be read is shown as missing rather than estimated." />
       )}
     </PageContainer>
   );

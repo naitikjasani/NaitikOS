@@ -391,7 +391,7 @@ export function LocalDataScreen(): ReactNode {
 
             <Text role="caption" tone="tertiary">
               Journal prose and Daily Close answers are held here in plain text while they are being written.
-              §4.7 makes that the most sensitive material in the system, which is why this control exists —
+              That is the most sensitive material in the system, which is why this control exists —
               and why clearing it destroys work that is not saved anywhere else.
             </Text>
 
@@ -440,8 +440,7 @@ export function LocalDataScreen(): ReactNode {
             </Text>
 
             <Text role="caption" tone="tertiary">
-              This is the queue that makes a capture in a basement with no signal survive. §5.7 requires that
-              a failed send never silently discards a write, so this control will not offer to delete a write
+              This is the queue that makes a capture in a basement with no signal survive. A failed send must never silently discard a write, so this control will not offer to delete a write
               that is still trying — however much else is being cleared.
             </Text>
 

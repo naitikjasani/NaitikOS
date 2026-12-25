@@ -43,8 +43,7 @@ export function IntegrationsSettingsScreen(): ReactNode {
             </Text>
             <Text role="caption" tone="tertiary">
               Events are imported into the zone the calendar declares, not the zone you are standing in.
-              Importing while travelling files a floating event at home time, which is the answer §5.3
-              wants.
+              Importing while travelling files a floating event at home time, which is what you want.
             </Text>
             <Inline gap="2">
               <Button asChild size="sm" variant="secondary">

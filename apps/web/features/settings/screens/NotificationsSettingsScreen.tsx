@@ -60,8 +60,7 @@ export function NotificationsSettingsScreen({ stored }: NotificationsSettingsScr
               it.
             </Text>
             <Text role="body-sm" tone="secondary">
-              When they are built they will be opt-in per category and off by default, with no exceptions
-              — §5.9. The commitment is recorded here rather than deferred to the day the feature lands,
+              When they are built they will be opt-in per category and off by default, with no exceptions. The commitment is recorded here rather than deferred to the day the feature lands,
               because the point of writing it down in advance is that it constrains the implementation.
             </Text>
           </Stack>

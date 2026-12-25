@@ -194,7 +194,7 @@ export function CalibrationScreen({ board }: { readonly board: CalibrationBoard 
       <Text role="caption" tone="tertiary">
         Predictions are capped at {String(board.maxHorizonDays)} days. Beyond that, extrapolating a
         fitted line is arithmetic rather than information — and nothing here predicts a clinical
-        outcome, a symptom course or a medication response, which §10.9 prohibits outright.
+        outcome, a symptom course or a medication response, and never will.
       </Text>
     </PageSections>
   );

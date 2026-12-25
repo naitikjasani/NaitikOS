@@ -317,7 +317,7 @@ function SaveBudget({
 
           <TextField
             label={`Allowance in ${board.currency}`}
-            hint="A decimal, as written: 8000.00. Sent as a string — a float is not money (§5.3)."
+            hint="A decimal, as written: 8000.00. Kept exact to the paisa."
             inputMode="decimal"
             value={amount}
             onChange={(event) => {

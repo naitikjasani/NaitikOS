@@ -31,4 +31,8 @@ describe('greetingTitle', () => {
   it('uses the fallback when no name is known', () => {
     expect(greetingTitle(null, 'Today', AT)).toBe('Today');
   });
+
+  it('greets without a name when the profile has none', () => {
+    expect(greetingTitle({ name: null, timezone: 'Asia/Kolkata' }, 'Today', AT)).toBe('Good afternoon');
+  });
 });

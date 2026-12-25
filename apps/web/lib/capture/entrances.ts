@@ -104,7 +104,7 @@ export const CAPTURE_ENTRANCES: readonly CaptureEntrance[] = Object.freeze([
     target: {
       kind: 'route',
       href: '/body/skin/photos',
-      why: '§4.2 makes the capture protocol the module — ghost overlay, time-of-day window, forced flash state. A photo captured outside it is stored and flagged, which is worse than a photo not taken.',
+      why: 'The capture protocol is the point: ghost overlay, time-of-day window, forced flash state. A photo captured outside it is stored and flagged, which is worse than a photo not taken.',
     },
   },
   {

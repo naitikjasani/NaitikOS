@@ -12,7 +12,7 @@ export default async function GuidePage(): Promise<ReactNode> {
     <PageContainer
       title="Getting started"
       description={
-        greeting === null
+        greeting?.name == null
           ? 'A short guide to the main parts of your personal record.'
           : `${greeting.name}, here is a short guide to the main parts of your record.`
       }

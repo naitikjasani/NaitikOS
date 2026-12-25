@@ -60,8 +60,7 @@ export default async function DataPage(): Promise<ReactNode> {
                 Audit log
               </Text>
               <Text role="body-sm" tone="secondary">
-                Every deletion, revision and restore, kept forever. §9.4 makes this domain data rather than
-                operational logging — application logs expire, this does not.
+                Every deletion, revision and restore, kept forever. This is part of your record, not operational logging — application logs expire, this does not.
               </Text>
               <Text role="caption" tone="tertiary">
                 Nothing can amend it. The log is what makes every soft delete trustworthy, and a log with a
@@ -85,8 +84,7 @@ export default async function DataPage(): Promise<ReactNode> {
                 Backup and restore
               </Text>
               <Text role="body-sm" tone="secondary">
-                Backups are the hosting provider&rsquo;s, taken automatically. §13.2 is explicit that the
-                control which matters is not the backup but the <em>tested restore</em> — the others are
+                Backups are the hosting provider&rsquo;s, taken automatically. The control which matters is not the backup but the <em>tested restore</em> — the others are
                 hypotheses without it.
               </Text>
               <Text role="caption" tone="tertiary">
@@ -146,8 +144,7 @@ export default async function DataPage(): Promise<ReactNode> {
                 and every stored entry are untouched by it.
               </Text>
               <Text role="caption" tone="tertiary">
-                Removing an entry from the record is a different act entirely: a soft delete with an audit
-                entry (§9.4), made from the entry itself rather than from a settings page.
+                Removing an entry from the record is a different act entirely: a soft delete with an audit entry, made from the entry itself rather than from a settings page.
               </Text>
               <Inline gap="2">
                 <Link className="nos-inline-link" href="/settings/privacy">

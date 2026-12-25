@@ -59,7 +59,7 @@ export function InsightDetailScreen({ insight, evidence }: InsightDetailScreenPr
             </Text>
             <Text role="body-sm" as="p">
               {insight.limitations ??
-                'No limitation was recorded. That is itself a defect — §10.6 makes the field required, and a finding without one should not have been surfaced.'}
+                'No limitation was recorded. That is a defect: every finding should state its limits, and one without them should not have been shown.'}
             </Text>
           </Stack>
         </CardBody>

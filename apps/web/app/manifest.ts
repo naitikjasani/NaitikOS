@@ -82,7 +82,7 @@ export default function manifest(): MetadataRoute.Manifest {
       {
         name: 'Log weight',
         short_name: 'Weight',
-        description: 'A single reading. The seven-day mean is what the record reads (§4.6).',
+        description: 'A single reading. The seven-day mean is what the record reads.',
         url: '/today/capture/weight',
       },
     ],

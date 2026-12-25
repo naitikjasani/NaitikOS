@@ -21,7 +21,8 @@
 
 import type { ReactNode } from 'react';
 import { Suspense } from 'react';
-import { Card, CardBody, ErrorState, LoadingState, Stack, Text } from '@naitikos/design-system';
+import Link from 'next/link';
+import { Button, Card, CardBody, ErrorState, LoadingState, Stack, Text } from '@naitikos/design-system';
 import { dayKeyInZone, systemClock, isoFromMillis } from '@naitikos/core';
 import { createDailyCloseRepository, createMetricRepository } from '@naitikos/db';
 
@@ -194,7 +195,16 @@ export default async function TodayPage(): Promise<ReactNode> {
   const greeting = await getProfileGreeting();
 
   return (
-    <PageContainer title={greetingTitle(greeting, 'Today')}>
+    <PageContainer
+      title={greetingTitle(greeting, 'Today')}
+      actions={
+        greeting !== null && greeting.name === null ? (
+          <Button asChild variant="secondary" size="sm">
+            <Link href="/settings/profile">Add your name</Link>
+          </Button>
+        ) : undefined
+      }
+    >
       {/*
         The Suspense boundary is what lets the shell paint before the two
         database reads finish. Without it the whole page waits on Postgres, and

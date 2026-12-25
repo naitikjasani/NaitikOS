@@ -173,8 +173,7 @@ export function WorkOverviewScreen({ overview }: { readonly overview: WorkOvervi
       />
       {maxClosed === 0 && (
         <Text role="caption" tone="tertiary">
-          Nothing closed in this window. The strip is drawn empty rather than hidden — §8.9: missing
-          data is shown as missing.
+          Nothing closed in this window. The strip is drawn empty rather than hidden: missing data is shown as missing.
         </Text>
       )}
 

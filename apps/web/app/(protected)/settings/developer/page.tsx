@@ -95,7 +95,7 @@ export default async function DeveloperPage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Developer"
-      description="What the machinery is doing, and the metrics that protect the metrics. §3.2, §5.2, §5.11."
+      description="What the machinery is doing, and the metrics that protect the metrics."
       width="wide"
     >
       {diagnostics.ok ?
@@ -121,7 +121,7 @@ export default async function DeveloperPage(): Promise<ReactNode> {
         <DeveloperScreen report={report.value} />
       : <ErrorState
           title="Telemetry is unavailable"
-          description="§1.4's counter-metrics could not be read. The events behind them are still being recorded in `app_event` — this is the view over them that failed, not the collection."
+          description="The usage counter-metrics could not be read. The events behind them are still being recorded in `app_event` — this is the view over them that failed, not the collection."
         />
       }
     </PageContainer>

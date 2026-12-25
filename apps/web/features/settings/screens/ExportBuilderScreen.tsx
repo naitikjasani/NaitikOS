@@ -46,7 +46,7 @@ export function ExportBuilderScreen(): ReactNode {
               </Text>
               <Text role="body-sm" tone="secondary">
                 The metric registry, so a bare <code>74.2</code> is still legible without this application —
-                which is the whole point of §9.2 keeping descriptions as data rather than documentation.
+                which is why descriptions are stored as data rather than documentation.
               </Text>
               <Text role="body-sm" tone="secondary">
                 The clinical history as Markdown, readable by a person with no software at all.

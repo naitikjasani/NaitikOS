@@ -974,3 +974,27 @@ kbd.palette__hint,
 .page__actions {
   flex-shrink: 0;
 }
+
+/* ==========================================================================
+   Demo banner (demo deployment only)
+   ========================================================================== */
+
+/* One quiet line on the page's own gutter, so it reads as a note about the
+   page rather than as a second header. */
+.demo-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-inline: var(--layout-gutter);
+  margin-block-end: var(--space-4);
+  padding-block: var(--space-1);
+  padding-inline: var(--space-3) var(--space-1);
+  border: var(--border-width-hairline) solid var(--color-border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+}
+
+.demo-banner__text {
+  flex: 1;
+  min-width: 0;
+}

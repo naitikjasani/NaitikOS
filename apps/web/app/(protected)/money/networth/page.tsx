@@ -31,7 +31,7 @@ export default async function NetWorthPage(): Promise<ReactNode> {
           label="money.networth"
           read={() => loadNetWorth(db, DEFAULT_PROFILE_ZONE)}
           title="Could not read your net worth"
-          description="Every balance this is built from was read rather than computed, and all of them are still stored. §8.9 holds: a figure that could not be read is shown as missing rather than estimated from the last one."
+          description="Every balance this is built from was read rather than computed, and all of them are still stored. A figure that could not be read is shown as missing rather than estimated from the last one."
         >
           {(board) => <NetWorthScreen board={board} />}
         </BudgetedRead>

@@ -25,11 +25,16 @@ export function partOfDay(timezone: string, at: Date = systemClock.now()): PartO
   return 'Good evening';
 }
 
-/** "Good evening, Dhruvi", or the fallback when no name is known. */
+/**
+ * "Good evening, Dhruvi"; "Good evening" when the profile has no usable name;
+ * the fallback when there is no profile to read the time zone from.
+ */
 export function greetingTitle(
-  profile: { readonly name: string; readonly timezone: string } | null,
+  profile: { readonly name: string | null; readonly timezone: string } | null,
   fallback: string,
   at: Date = systemClock.now(),
 ): string {
-  return profile === null ? fallback : `${partOfDay(profile.timezone, at)}, ${profile.name}`;
+  if (profile === null) return fallback;
+  const part = partOfDay(profile.timezone, at);
+  return profile.name === null ? part : `${part}, ${profile.name}`;
 }

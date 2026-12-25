@@ -29,7 +29,7 @@ export default async function VitalsPage(): Promise<ReactNode> {
       {vitals.ok ? (
         <VitalsScreen readings={pairReadings(vitals.value)} zone={DEFAULT_PROFILE_ZONE} />
       ) : (
-        <ErrorState title="Could not read your vitals" description="Every reading is still stored exactly as it was entered, and nothing on this page is derived or recalculated. §8.9 applies — a value that could not be read is missing, not zero." />
+        <ErrorState title="Could not read your vitals" description="Every reading is still stored exactly as it was entered, and nothing on this page is derived or recalculated. A value that could not be read is missing, not zero." />
       )}
     </PageContainer>
   );

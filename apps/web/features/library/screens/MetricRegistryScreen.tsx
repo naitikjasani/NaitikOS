@@ -62,7 +62,7 @@ export function MetricRegistryScreen({ board }: { readonly board: MetricRegistry
 
       <Text role="body-sm" tone="secondary">
         Every number this system holds is an observation of one of these keys. A metric that is not here cannot be
-        written — §9.2 rejects unregistered keys on write, which is what keeps the vocabulary from drifting.
+        written — unregistered keys are rejected, which keeps the vocabulary from drifting.
       </Text>
 
       {board.groups.map((group) => (

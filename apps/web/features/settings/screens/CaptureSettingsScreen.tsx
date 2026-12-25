@@ -112,8 +112,7 @@ export function CaptureSettingsScreen(): ReactNode {
               <Badge tone="caution">not built</Badge>
             </Inline>
             <Text role="body-sm" tone="secondary">
-              The rail cannot be edited. §3.2 names this route as its configuration surface, and no
-              mechanism exists behind it — the list above is compiled in.
+              The rail cannot be edited yet. The list above is built into the app; this is where editing it will live.
             </Text>
             {/*
               The gap is worth naming precisely, because it is not laziness: a

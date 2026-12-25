@@ -73,8 +73,7 @@ export function DiagnosticsScreen({
         </Inline>
 
         <Text role="body-sm" tone="secondary">
-          One scheduled entry point, at 03:00 in {runtime.zone} (§5.2). The badge follows §5.16&rsquo;s own
-          test — a <em>successful, non-manual</em> run inside 24 hours — so pressing the button below
+          One scheduled entry point, at 03:00 in {runtime.zone} . The badge follows the alert&rsquo;s own test — a <em>successful, non-manual</em> run inside 24 hours — so pressing the button below
           cannot turn it green. Debugging a dead cron must not be what makes the symptom disappear.
         </Text>
 
@@ -82,7 +81,7 @@ export function DiagnosticsScreen({
           <EmptyState
             icon="status.warning"
             title="No run has ever been recorded"
-            description="`job_run` is empty. Either the cron has never fired against this database or every invocation died before writing its completion record — and §5.16 alerts on exactly this absence, so it is a finding rather than a blank slate. The button below writes the first row."
+            description="`job_run` is empty. Either the cron has never fired against this database or every invocation died before writing its completion record — and the health alert fires on exactly this absence, so it is a finding rather than a blank slate. The button below writes the first row."
           />
         : <RunCard run={nightly.last} heading="Most recent run" />
         }
@@ -125,8 +124,7 @@ export function DiagnosticsScreen({
                 ))}
 
                 <Text role="body-sm" tone="secondary">
-                  These rows are <strong>marked, never deleted</strong>. §5.16&rsquo;s alert fires on the
-                  absence of a completion record, so a run that started and recorded no ending is the
+                  These rows are <strong>marked, never deleted</strong>. The health alert fires on the absence of a completion record, so a run that started and recorded no ending is the
                   evidence that alert exists to provide — deleting it would tidy the table on exactly the
                   mornings something went wrong. What the recorder does instead is adjudicate: when a run
                   finishes, it marks any earlier run of the same job that started over thirty minutes
@@ -138,7 +136,7 @@ export function DiagnosticsScreen({
                 <Text role="caption" tone="tertiary">
                   A marked row keeps <code>status = running</code> and a null <code>finished_at</code>:
                   nothing knows when the invocation died, and a plausible-looking instant would be a
-                  fabricated fact in a record §9.4 keeps for ever. Nor is it counted as a failure. The
+                  fabricated fact in a record that is kept for ever. Nor is it counted as a failure. The
                   table itself is still unbounded — every successful night keeps a row too — and bounding
                   it is a retention decision about the whole of <code>job_run</code> rather than an
                   excuse to drop the one subset that carries a signal.
@@ -248,8 +246,7 @@ export function DiagnosticsScreen({
         <Text role="caption" tone="tertiary">
           Each step also returns a short <code>note</code> — &ldquo;3 recovered, 12 pending&rdquo; — and
           it now reaches the record: the runner carries it into the summary, the recorder writes it into
-          the <code>steps</code> blob, and the run cards above print it under each step. Counts and codes
-          only (§5.11), clamped to two hundred characters, so a step cannot narrate. A step with no note
+          the <code>steps</code> blob, and the run cards above print it under each step. Counts and codes only, clamped to two hundred characters, so a step cannot narrate. A step with no note
           shows its counts alone, and a run from before the note was persisted shows none at all.
         </Text>
       </Stack>
@@ -281,8 +278,7 @@ export function DiagnosticsScreen({
               )}
 
               <Text role="body-sm" tone="secondary">
-                <code>schema_migration</code> is the ledger the <em>application</em> owns — §9.4 gives it
-                a checksum, an applied-by and a data-migration flag so that an archive opened in 2046 can
+                <code>schema_migration</code> is the ledger the <em>application</em> owns. It has a checksum, an applied-by and a data-migration flag so that an archive opened in 2046 can
                 state which schema produced it without understanding a particular migration tool. Nothing
                 writes to it. The ledger that actually records what has been applied is{' '}
                 <code>{schema.authoritativeLedger}</code>, maintained by drizzle-kit.
@@ -335,7 +331,7 @@ export function DiagnosticsScreen({
         </Inline>
 
         <Text role="body-sm" tone="secondary">
-          §5.15 wants a flag on anything touching the substrate, so a bad change can be turned off
+          Anything touching the foundations should have a flag, so a bad change can be turned off
           without a deploy. These rows are seeded and no code path consults any of them — including the
           AI kill switch, which is currently enforced by there being no model call to switch off rather
           than by the flag. Until something reads them, a deploy is the only rollback lever.
@@ -377,7 +373,7 @@ export function DiagnosticsScreen({
           There is no toggle here on purpose. A control that wrote <code>enabled</code> into a table
           nothing queries would look like a kill switch and be a checkbox, and the operator would
           discover the difference on the night they reached for it. A flag surface is worth building
-          when the first code path reads a flag — with an audit row per flip (§9.4) and the change
+          when the first code path reads a flag — with an audit row per flip and the change
           reason that column is waiting for.
         </Text>
       </Stack>
@@ -392,8 +388,8 @@ export function DiagnosticsScreen({
 
         <Text role="body-sm" tone="secondary">
           Only what is genuinely measurable from inside a request. There is no uptime figure, no error
-          rate and no request count on this page: §5.11 keeps telemetry in <code>app_event</code> with
-          names and numbers only, and the §1.4 metrics that table does support are on the panel below
+          rate and no request count on this page. Telemetry lives in <code>app_event</code> with
+          names and numbers only, and the usage metrics that table does support are on the panel below
           rather than invented again here.
         </Text>
 
@@ -420,7 +416,7 @@ export function DiagnosticsScreen({
               <Fact
                 label="Profile zone"
                 value={runtime.zone}
-                note="A constant in the platform context, not yet read from the profile row. The nightly's 03:00 and every day boundary in the record are local to it (§5.3)."
+                note="A constant in the platform context, not yet read from the profile row. The nightly's 03:00 and every day boundary in the record are local to it."
               />
               <Fact label="Rendered" value={formatInstant(runtime.generatedAt)} />
             </Stack>
@@ -473,7 +469,7 @@ function RunCard({ run, heading }: { readonly run: DeveloperDiagnostics['nightly
                 {run.errorMessage}
               </Text>
               <Text role="caption" tone="tertiary">
-                Step names and error codes only. §5.11&rsquo;s &ldquo;no payloads, ever&rdquo; applies to
+                Step names and error codes only. &ldquo;No payloads, ever&rdquo; applies to
                 a job&rsquo;s account of itself too, so the message from the underlying failure is in the
                 application log and not in this column.
               </Text>

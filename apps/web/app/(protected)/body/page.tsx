@@ -47,7 +47,7 @@ const MODULES = [
   {
     href: '/body/sleep',
     title: 'Sleep',
-    description: 'Duration, quality, timing and consistency — the variable §4.6 calls the highest-leverage one in the system.',
+    description: 'Duration, quality, timing and consistency: the one habit that moves almost everything else.',
   },
   {
     href: '/body/composition',

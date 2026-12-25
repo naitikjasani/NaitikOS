@@ -17,6 +17,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 
 import { PageSections } from '@/components/page';
+import { displayDecimal } from '@/lib/format/decimal';
 import { queryKeys } from '@/lib/query/QueryProvider';
 import { fetchSessions } from '../services/gymClient';
 import { ExercisePicker } from '../components/ExercisePicker';
@@ -148,7 +149,7 @@ export function SessionLoggerScreen({ zone }: SessionLoggerScreenProps): ReactNo
           description={
             bodyweightKg === null
               ? 'Start when you are at the gym. No bodyweight is recorded, so bodyweight movements will not count towards volume until one is.'
-              : `Start when you are at the gym. Bodyweight ${bodyweightKg} kg will be recorded against this session.`
+              : `Start when you are at the gym. Bodyweight ${displayDecimal(bodyweightKg)} kg will be recorded against this session.`
           }
         />
         <Button
@@ -207,7 +208,7 @@ export function SessionLoggerScreen({ zone }: SessionLoggerScreenProps): ReactNo
                   No bodyweight
                 </Badge>
               ) : (
-                <Badge tone="neutral">{session.bodyweightKg} kg</Badge>
+                <Badge tone="neutral">{displayDecimal(session.bodyweightKg)} kg</Badge>
               )}
             </Inline>
           </CardBody>

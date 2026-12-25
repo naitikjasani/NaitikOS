@@ -234,8 +234,7 @@ export function PhotoCaptureScreen({ localTime }: { readonly localTime: string }
         <CardBody>
           <Stack gap="2">
             <Text role="body-sm" tone="secondary">
-              Nothing is stored yet. The encrypted upload path is the next thing built — §5.5 requires
-              client-side encryption before a body photo leaves the device, and a half-wired version is
+              Nothing is stored yet. The encrypted upload path is the next thing built: a body photo is encrypted on the device before it leaves it, and a half-wired version is
               worse than none.
             </Text>
             <Text role="caption" tone="tertiary">

@@ -189,7 +189,7 @@ export function ReviewDetailScreen({ detail }: { readonly detail: ReviewDetail }
         {/* The reason, next to the disabled button rather than behind it. */}
         {untouched && (
           <Text role="body-sm" tone="secondary">
-            §4.12 — a review you did not edit is a review you did not do. Mark complete stays disabled while
+            A review you did not edit is a review you did not do. Mark complete stays disabled while
             this is empty or identical to the draft.
           </Text>
         )}

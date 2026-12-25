@@ -48,7 +48,7 @@ export function TagVocabularyScreen({ board }: { readonly board: TagVocabularyBo
                 packages/db/src/schema/substrate.ts — tag, entity_tag
               </Text>
               <Text role="caption" tone="tertiary">
-                §9.2 wants a controlled vocabulary applied across every domain, so that &ldquo;everything tagged
+                One controlled vocabulary applies across every area, so that &ldquo;everything tagged
                 travel&rdquo; is one query. Controlled rather than free-form: an uncontrolled tag set becomes
                 `travel`, `Travel` and `travelling` within a year and stops being queryable.
               </Text>

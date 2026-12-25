@@ -44,7 +44,9 @@ export function PageContainer({
   breadcrumbs = true,
 }: PageContainerProps): ReactNode {
   return (
-    <Container width={width} className="page">
+    // Left-aligned, not centred: every page then starts at the same place
+    // beside the sidebar, and only its right edge moves with `width`.
+    <Container width={width} className="page" style={{ marginInlineStart: 0 }}>
       <Stack gap="6">
         <Stack gap="2">
           {breadcrumbs && <PageBreadcrumbs title={title} />}

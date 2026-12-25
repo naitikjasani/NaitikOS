@@ -261,8 +261,7 @@ export function DailyCloseScreen({ dayKey, zone, isToday }: DailyCloseScreenProp
             <Text role="body-sm">
               The Close has {snapshot.budget.count} elements against a budget of{' '}
               {snapshot.budget.limit}. {snapshot.overflow.length} field
-              {snapshot.overflow.length === 1 ? ' is' : 's are'} not shown. §4.0: adding a field
-              requires removing a field.
+              {snapshot.overflow.length === 1 ? ' is' : 's are'} not shown. The Close stays short on purpose: adding a question means removing one.
             </Text>
           </CardBody>
         </Card>

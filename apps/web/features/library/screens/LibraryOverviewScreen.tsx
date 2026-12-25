@@ -53,7 +53,7 @@ export function LibraryOverviewScreen({ board }: { readonly board: LibraryOvervi
       href: '/library/metrics',
       title: 'Metrics',
       description:
-        'Every registered metric with its unit, range, aggregation and what it actually means. §9.2 calls this the most important table in the system.',
+        'Every registered metric with its unit, range, aggregation and what it actually means. Everything else in the record is built on it.',
       count: counts.metrics,
       unit: 'registered',
     },
