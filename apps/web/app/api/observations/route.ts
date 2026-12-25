@@ -24,6 +24,7 @@ import {
 import { withIdempotency } from '@/lib/platform/idempotent';
 import { captureObservations } from '@/lib/platform/capture';
 import { draftsForObservations } from '@/lib/platform/capture-events';
+import { decodedToJson } from '../../../lib/platform/decoded-json';
 
 export const dynamic = 'force-dynamic';
 
@@ -162,7 +163,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
           supersededById: observation.supersededById,
           // `null` when the row and its metric disagree — an ordinal past the
           // end of `allowedValues`, say. Honest, and a wrong label would not be.
-          decoded: metric === null ? null : decodeValue(metric, observation),
+          decoded: metric === null ? null : decodedToJson(decodeValue(metric, observation)),
           displayName: metric?.displayName ?? observation.metricKey,
         };
       }),

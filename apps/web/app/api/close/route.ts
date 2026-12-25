@@ -23,6 +23,7 @@ import {
 import { withIdempotency } from '@/lib/platform/idempotent';
 import { loadDailyClose, recordDailyClose } from '@/lib/platform/capture';
 import { draftForClose, draftsForObservations } from '@/lib/platform/capture-events';
+import { decodedToJson } from '../../../lib/platform/decoded-json';
 
 export const dynamic = 'force-dynamic';
 
@@ -63,7 +64,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
             metricKey,
             {
               ...stored,
-              decoded: metric === null ? null : decodeValue(metric, { ...stored, unit: metric.canonicalUnit }),
+              decoded: metric === null ? null : decodedToJson(decodeValue(metric, { ...stored, unit: metric.canonicalUnit })),
             },
           ];
         }),
