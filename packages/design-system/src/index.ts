@@ -21,10 +21,20 @@ export type { IconProps } from './icons/Icon';
 export { ICON_REGISTRY, ICON_NAMES, ICON_SIZES } from './icons/registry';
 export type { IconName, IconSize } from './icons/registry';
 
+/* Motion: the JS side of §8.6, for motion CSS cannot gate. */
+export {
+  haptic,
+  readMotionPreference,
+  resolveMotionPreference,
+  useMotionPreference,
+} from './motion/preference';
+export type { MotionPreference } from './motion/preference';
+
 /* Components */
 export * from './components/Button';
 export * from './components/Card';
 export * from './components/Display';
+export * from './components/Figure';
 export * from './components/Field';
 export * from './components/LinkComponent';
 export * from './components/Metric';

@@ -36,6 +36,7 @@ import {
   Sheet,
   Stack,
   Text,
+  haptic,
 } from '@naitikos/design-system';
 import { isoFromMillis, systemClock } from '@naitikos/core';
 
@@ -232,6 +233,9 @@ export function QuickCapture({ zone }: QuickCaptureProps): ReactNode {
       // leave a stale form behind it.
       void queryClient.invalidateQueries({ queryKey: ['close'] });
       void queryClient.invalidateQueries({ queryKey: ['observations'] });
+      // A short tick on phones: the sheet closing is the visual confirmation,
+      // this is the one for a hand that is already moving on.
+      haptic();
       closeCapture();
     } catch {
       /*

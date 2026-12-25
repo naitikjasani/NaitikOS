@@ -3,6 +3,8 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, type ReactNode } from 'react';
 
+import { readMotionPreference } from '@naitikos/design-system';
+
 import { useNavigationStore } from '@/lib/stores/navigation.store';
 import { QuickCapture, SyncBanner } from '@/features/capture';
 import { CommandPalette } from './CommandPalette';
@@ -80,6 +82,13 @@ export function AppShell({ children, account, zone, banner }: AppShellProps): Re
    *
    * `preventScroll` because Next has already restored the scroll position by
    * this point and refocusing must not undo that.
+   *
+   * ## The arrival
+   *
+   * The new page settles in: a short fade and a 6px rise, over
+   * `--motion-duration-normal`. It answers the click, so it runs only after a
+   * navigation, never on first load, and not at all when motion is reduced.
+   * It moves the page, never the data in it (§8.6).
    */
   const navigated = useRef(false);
   useEffect(() => {
@@ -96,6 +105,19 @@ export function AppShell({ children, account, zone, banner }: AppShellProps): Re
     const isSpentFocus =
       focused === null || focused === document.body || focused.closest('[data-shell-nav]') !== null;
     if (isSpentFocus) mainRef.current?.focus({ preventScroll: true });
+
+    const main = mainRef.current;
+    if (main !== null && typeof main.animate === 'function' && readMotionPreference().motion) {
+      const style = getComputedStyle(main);
+      const duration = Number.parseFloat(style.getPropertyValue('--motion-duration-normal')) || 250;
+      main.animate(
+        [
+          { opacity: 0.4, translate: '0 6px' },
+          { opacity: 1, translate: '0 0' },
+        ],
+        { duration, easing: style.getPropertyValue('--motion-ease-out').trim() || 'ease-out' },
+      );
+    }
   }, [pathname, closeAllOverlays, endNavigation, recordVisit]);
 
   /**

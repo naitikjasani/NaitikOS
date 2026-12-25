@@ -1,6 +1,13 @@
 'use client';
 
-import { useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import {
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 
 import { Text } from '../primitives/Text';
 import { ChartFrame } from './ChartFrame';
@@ -173,6 +180,30 @@ function TrendPlot({
     setActiveDay(nearest);
   };
 
+  /*
+   * Keyboard scrubbing: the same crosshair and readout, moved one reading at a
+   * time. Without it the readout strip was pointer-only, and a keyboard user
+   * had the data table but no way to point at a place on the line.
+   */
+  const ordered = days; // already sorted ascending, above
+  const onKey = (event: KeyboardEvent<SVGSVGElement>): void => {
+    if (ordered.length === 0) return;
+    const last = ordered.length - 1;
+    const current = activeDay === null ? -1 : ordered.indexOf(activeDay);
+    let next: number | null = null;
+    if (event.key === 'ArrowRight') next = current < 0 ? last : Math.min(last, current + 1);
+    else if (event.key === 'ArrowLeft') next = current < 0 ? last : Math.max(0, current - 1);
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = last;
+    else if (event.key === 'Escape') {
+      setActiveDay(null);
+      return;
+    }
+    if (next === null) return;
+    event.preventDefault();
+    setActiveDay(ordered[next] ?? null);
+  };
+
   return (
     <div className="nos-plot" ref={container}>
       <svg
@@ -183,7 +214,12 @@ function TrendPlot({
         // The plot is a picture of the table below it. Screen readers get the
         // table (§8.9(6)); duplicating every point here would be worse, not
         // better — a hundred unlabelled numbers in reading order.
-        aria-label={`${String(data.series.length)} series. The data table below carries the values.`}
+        aria-label={`${String(data.series.length)} series. Use the arrow keys to read values; the data table below carries them all.`}
+        tabIndex={hasValues ? 0 : undefined}
+        onKeyDown={onKey}
+        onBlur={() => {
+          setActiveDay(null);
+        }}
         onPointerMove={onPointer}
         onPointerDown={onPointer}
         onPointerLeave={() => {

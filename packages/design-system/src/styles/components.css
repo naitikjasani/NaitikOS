@@ -1703,6 +1703,11 @@
      on touch and the crosshair never moves. */
   touch-action: none;
 }
+.nos-plot__svg:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius-sm);
+}
 
 /* Recessive by §8.9: the data is the foreground, the scaffolding is not. */
 .nos-plot__tick {
@@ -2757,4 +2762,215 @@
 .nos-ask__gap {
   color: var(--color-text-tertiary);
   border-block-end: var(--border-width-hairline) dashed var(--color-border-strong);
+}
+
+/* ==========================================================================
+   Press and hover feedback that moves (§8.6, ADR-0022)
+   ==========================================================================
+
+   The colour change on press above says the tap landed. This adds a small
+   physical response on top of it: a button settles by 3%, and an interactive
+   card lifts by 2px on hover with a glow in the section's hue. Both are
+   multiplied by `--motion-travel`, which `base.css` sets to 0 under reduced
+   motion, so they vanish without a second rule.
+
+   The individual `scale` and `translate` properties are used rather than
+   `transform`, so they compose with any transform a component already sets. */
+
+.nos-button {
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-ease-out),
+    border-color var(--motion-duration-fast) var(--motion-ease-out),
+    scale var(--motion-duration-instant) var(--motion-ease-out);
+}
+.nos-button:active:not(:disabled) {
+  scale: calc(1 - 0.03 * var(--motion-travel));
+}
+
+.nos-card--interactive {
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-ease-out),
+    border-color var(--motion-duration-fast) var(--motion-ease-out),
+    box-shadow var(--motion-duration-fast) var(--motion-ease-out),
+    translate var(--motion-duration-fast) var(--motion-ease-out),
+    scale var(--motion-duration-instant) var(--motion-ease-out);
+}
+@media (hover: hover) {
+  .nos-card--interactive:hover {
+    translate: 0 calc(-2px * var(--motion-travel));
+    border-color: color-mix(in oklab, var(--color-pillar) 45%, var(--color-border-default));
+    box-shadow: 0 10px 28px -16px color-mix(in oklab, var(--color-pillar) 70%, transparent);
+  }
+}
+.nos-card--interactive:active {
+  translate: 0 0;
+  scale: calc(1 - 0.01 * var(--motion-travel));
+}
+
+/* ==========================================================================
+   Meter — one count against a target the person set
+   ========================================================================== */
+
+.nos-meter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.nos-meter__labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+.nos-meter__figure {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+/* The track is a lighter step of the fill's own hue, so the whole bar reads
+   as one quantity rather than a coloured part on a grey one. */
+.nos-meter__track {
+  block-size: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-subtle);
+  overflow: hidden;
+}
+.nos-meter__fill {
+  block-size: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  transition: inline-size var(--motion-duration-normal) var(--motion-ease-out);
+}
+
+/* ==========================================================================
+   PageHero — the one figure an overview is about
+   ========================================================================== */
+
+.nos-hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  border-radius: var(--radius-xl);
+  border: var(--border-width-hairline) solid
+    color-mix(in oklab, var(--color-pillar) 30%, var(--card-border));
+  background:
+    radial-gradient(
+      120% 140% at 0% 0%,
+      color-mix(in oklab, var(--color-pillar) 16%, transparent),
+      transparent 60%
+    ),
+    var(--card-bg);
+}
+.nos-hero__lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.nos-hero__figure-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.nos-hero__figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: 0;
+  font-size: clamp(3rem, 2.2rem + 3vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+.nos-hero__context {
+  font-size: var(--typography-body-font-size);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0;
+  color: var(--color-text-secondary);
+}
+.nos-hero__support {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-4) var(--space-6);
+}
+
+/* ==========================================================================
+   LiveTile — a metric that is also the way into its page
+   ========================================================================== */
+
+.nos-live-tile {
+  display: flex;
+  min-width: 0;
+}
+.nos-live-tile__link {
+  position: relative;
+  text-decoration: none;
+  overflow: hidden;
+}
+/* A 3px rule in the tile's own section colour, so a grid of tiles from
+   different sections can be told apart before any label is read. */
+.nos-live-tile__link::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 3px;
+  background: var(--color-pillar);
+}
+.nos-live-tile__link:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+.nos-live-tile__footnote {
+  margin-block-start: auto;
+}
+
+/* ==========================================================================
+   Celebrate — a short burst when something is finished
+   ========================================================================== */
+
+.nos-celebrate {
+  position: relative;
+  display: inline-flex;
+}
+.nos-celebrate__burst {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  inline-size: 140px;
+  block-size: 140px;
+  translate: -50% -50%;
+  pointer-events: none;
+  overflow: visible;
+}
+.nos-celebrate__ray {
+  stroke: var(--color-pillar);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transform-origin: 0 0;
+  animation: nos-celebrate-ray calc(var(--motion-duration-slow) * 1.6) var(--motion-ease-out) both;
+}
+.nos-celebrate__ray--short {
+  stroke: var(--color-pillar-strong);
+  stroke-width: 2;
+  animation-delay: calc(var(--motion-duration-instant) * 0.4);
+}
+@keyframes nos-celebrate-ray {
+  0% {
+    opacity: 0;
+    scale: 0.4;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.25;
+  }
 }
