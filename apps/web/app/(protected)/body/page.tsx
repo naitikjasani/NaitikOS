@@ -25,6 +25,11 @@ import Link from 'next/link';
 import { Card, CardBody, Grid, Stack, Text } from '@naitikos/design-system';
 
 import { PageContainer } from '@/components/shell';
+import { pillarForPath } from '@/lib/theme/pillar';
+import { dayKeyInZone, isoFromMillis, systemClock } from '@naitikos/core';
+import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
+
+import { BodyPulse } from './BodyPulse';
 
 export const metadata = { title: 'Body · Ekayu' };
 
@@ -47,7 +52,8 @@ const MODULES = [
   {
     href: '/body/sleep',
     title: 'Sleep',
-    description: 'Duration, quality, timing and consistency: the one habit that moves almost everything else.',
+    description:
+      'Duration, quality, timing and consistency: the one habit that moves almost everything else.',
   },
   {
     href: '/body/composition',
@@ -57,7 +63,8 @@ const MODULES = [
   {
     href: '/body/appearance',
     title: 'Appearance',
-    description: 'Skin and physique over the same window — two figures next to each other, and no number combining them.',
+    description:
+      'Skin and physique over the same window — two figures next to each other, and no number combining them.',
   },
   {
     href: '/body/devices',
@@ -77,10 +84,17 @@ const MODULES = [
   },
 ] as const;
 
+export const dynamic = 'force-dynamic';
+
 export default function BodyPage(): ReactNode {
+  const today = dayKeyInZone(isoFromMillis(systemClock.nowMillis()), DEFAULT_PROFILE_ZONE);
   return (
     <PageContainer title="Body" description="Am I getting stronger, and is what I am doing working?">
-      {/*
+      <Stack gap="8">
+        {/* The latest reading from each module that records one (ADR-0022:
+          each tile in its own section colour). */}
+        <BodyPulse todayDayKey={today} />
+        {/*
         A grid, not a column (§8.4).
 
         Nine doors stacked one per row made each card a 992px rectangle holding
@@ -91,29 +105,34 @@ export default function BodyPage(): ReactNode {
         progressive enhancement §8.4 asks for. Nothing here is data, so §8.2
         does not arise: these are navigation targets.
       */}
-      <Grid gap="4" minColumnWidth="18rem">
-        {MODULES.map((module) => (
-          <Card key={module.href} variant="interactive">
-            <CardBody>
-              <Link href={module.href} className="nos-card__link">
-                {/* A `Stack`, not the `Inline justify="between"` that wrapped a
+        <Grid gap="4" minColumnWidth="18rem">
+          {MODULES.map((module) => (
+            <Card
+              key={module.href}
+              variant="interactive"
+              data-pillar={pillarForPath(module.href) ?? undefined}
+            >
+              <CardBody>
+                <Link href={module.href} className="nos-card__link">
+                  {/* A `Stack`, not the `Inline justify="between"` that wrapped a
                     single child here: a flex row with one item distributes
                     nothing, and at 360px it added a wrap opportunity the title
                     and description do not want. §8.4's primitives are the
                     layout, so the layout should be the one that is meant. */}
-                <Stack gap="1">
-                  <Text role="title-3" as="h2">
-                    {module.title}
-                  </Text>
-                  <Text role="body-sm" tone="secondary">
-                    {module.description}
-                  </Text>
-                </Stack>
-              </Link>
-            </CardBody>
-          </Card>
-        ))}
-      </Grid>
+                  <Stack gap="1">
+                    <Text role="title-3" as="h2">
+                      {module.title}
+                    </Text>
+                    <Text role="body-sm" tone="secondary">
+                      {module.description}
+                    </Text>
+                  </Stack>
+                </Link>
+              </CardBody>
+            </Card>
+          ))}
+        </Grid>
+      </Stack>
     </PageContainer>
   );
 }

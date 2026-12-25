@@ -110,6 +110,14 @@ export type UseLiveSession = {
   /** Movements to offer first in the picker: this session's, then earlier ones. */
   readonly recentExercises: readonly Exercise[];
   readonly bodyweightKg: string | null;
+  /**
+   * The heaviest load on the current movement before this set, in kg: the
+   * top load of every earlier session, and every set already logged today.
+   * `null` with no earlier session, so a first session is never a "record".
+   * Bodyweight movements are excluded: their effective load includes the
+   * bodyweight, which a draft does not carry.
+   */
+  readonly heaviestKg: number | null;
 
   start: (bodyweightKg?: string | null) => Promise<void>;
   selectExercise: (exercise: Exercise) => void;
@@ -239,7 +247,8 @@ export function useLiveSession(zone: string, initialBodyweightKg: string | null 
   const sets = live?.sets ?? EMPTY_SETS;
 
   const currentExerciseSets = useMemo(
-    () => (currentExercise === null ? EMPTY_SETS : sets.filter((set) => set.exerciseId === currentExercise.id)),
+    () =>
+      currentExercise === null ? EMPTY_SETS : sets.filter((set) => set.exerciseId === currentExercise.id),
     [sets, currentExercise],
   );
 
@@ -430,9 +439,23 @@ export function useLiveSession(zone: string, initialBodyweightKg: string | null 
     return ordered;
   }, [sets, recentIds, exercises]);
 
+  const heaviestKg = useMemo(() => {
+    if (currentExercise === null || currentExercise.isBodyweight) return null;
+    const history = (progression.data?.points ?? [])
+      .map((point) => (point.topLoad === null ? Number.NaN : Number(point.topLoad)))
+      .filter((load) => Number.isFinite(load));
+    if (history.length === 0) return null;
+    const today = currentExerciseSets
+      .filter((set) => set.loadUnit === 'kg' && set.load !== null)
+      .map((set) => Number(set.load))
+      .filter((load) => Number.isFinite(load));
+    return Math.max(...history, ...today);
+  }, [currentExercise, progression.data, currentExerciseSets]);
+
   return {
     sessionId,
     startedAt: live?.startedAt ?? null,
+    heaviestKg,
     sets,
     exercises,
     currentExercise,

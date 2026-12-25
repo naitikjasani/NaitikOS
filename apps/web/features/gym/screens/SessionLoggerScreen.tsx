@@ -12,6 +12,8 @@ import {
   Inline,
   Stack,
   Text,
+  Celebrate,
+  haptic,
 } from '@naitikos/design-system';
 
 import { useQuery } from '@tanstack/react-query';
@@ -137,6 +139,12 @@ export function SessionLoggerScreen({ zone }: SessionLoggerScreenProps): ReactNo
   const timer = useRestTimer();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [showAllSets, setShowAllSets] = useState(false);
+  /* The latest record this session, keyed so each new one bursts once. */
+  const [record, setRecord] = useState<{
+    readonly key: number;
+    readonly label: string;
+    readonly exerciseId: string;
+  } | null>(null);
 
   const bodyweightKg = sessions.data?.bodyweightKg ?? null;
 
@@ -237,13 +245,33 @@ export function SessionLoggerScreen({ zone }: SessionLoggerScreenProps): ReactNo
               bodyweightKnown={session.bodyweightKg !== null}
               loggedSets={session.currentExerciseSets}
               onLog={(draft) => {
+                // Heavier than every earlier session's top set and every set
+                // already logged today. See `heaviestKg` for what is excluded.
+                const isRecord =
+                  draft.loadUnit === 'kg' &&
+                  draft.load !== null &&
+                  session.heaviestKg !== null &&
+                  draft.load > session.heaviestKg;
                 void session.logSet(draft).then(() => {
+                  haptic(isRecord ? [18, 60, 18] : 12);
+                  if (isRecord && draft.load !== null && session.currentExercise !== null) {
+                    const label = `${String(draft.load)} kg`;
+                    const exerciseId = session.currentExercise.id;
+                    setRecord((previous) => ({ key: (previous?.key ?? 0) + 1, label, exerciseId }));
+                  }
                   // Rest starts when the set ends, not when the operator
                   // remembers to press something.
                   timer.start();
                 });
               }}
             />
+
+            {/* Always mounted, so the first record of the session bursts too. */}
+            <Celebrate when={record?.key ?? null}>
+              {record !== null && record.exerciseId === session.currentExercise.id && (
+                <Badge tone="neutral">{`New heaviest set on this movement: ${record.label}`}</Badge>
+              )}
+            </Celebrate>
 
             <Button
               variant="secondary"

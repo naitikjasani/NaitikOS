@@ -15,6 +15,7 @@ export { ExerciseLibraryScreen } from './screens/ExerciseLibraryScreen';
 export { ExerciseDetailScreen } from './screens/ExerciseDetailScreen';
 export { VolumeScreen } from './screens/VolumeScreen';
 export { ProgramCard } from './components/ProgramCard';
+export { GymOverview } from './components/GymOverview';
 
 export { useRestTimer, DEFAULT_REST_SECONDS } from './hooks/useRestTimer';
 export type { RestTimer as RestTimerState } from './hooks/useRestTimer';

@@ -9,11 +9,13 @@
 
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { Button, Card, CardBody, Grid, Inline, Stack, Text } from '@naitikos/design-system';
+import { Card, CardBody, Grid, Inline, Stack, Text } from '@naitikos/design-system';
 
-import { PageColumns, PageSections } from '@/components/page';
+import { PageSections } from '@/components/page';
 import { PageContainer } from '@/components/shell';
-import { ProgramCard } from '@/features/gym';
+import { dayKeyInZone, isoFromMillis, systemClock } from '@naitikos/core';
+import { GymOverview } from '@/features/gym';
+import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 
 export const metadata = { title: 'Gym · Ekayu' };
 
@@ -28,27 +30,20 @@ const VIEWS = [
   },
 ] as const;
 
+export const dynamic = 'force-dynamic';
+
 export default function GymPage(): ReactNode {
+  const today = dayKeyInZone(isoFromMillis(systemClock.nowMillis()), DEFAULT_PROFILE_ZONE);
   return (
     <PageContainer title="Gym" description="Am I getting stronger, and is my training actually progressing?">
       <PageSections>
         {/*
-          The logger and the program, side by side once there is room for both
-          (§8.4). They were stacked, which on a laptop made a full-bleed button
-          the widest object on the page and left the program card alone on the
-          next row. `PageColumns` wraps to one column below ~42rem, so the
-          phone layout — where §4.1 wants a full-width target with a barbell
-          waiting — is unchanged.
+          The hero leads with this week's training and the one action the page
+          exists for. It replaced a full-width button beside the program card:
+          the program target now sits in the hero as a meter, so the figure and
+          the plan it is measured against are read together.
         */}
-        <PageColumns
-          primary={
-            <Button asChild variant="primary" size="lg" fullWidth iconStart="nav.body">
-              <Link href="/body/gym/log">Start logging</Link>
-            </Button>
-          }
-          /* Renders nothing when no program is active — see the component. */
-          companion={<ProgramCard />}
-        />
+        <GymOverview todayDayKey={today} />
 
         {/* A grid rather than a column — see `app/(protected)/body/page.tsx`. */}
         <Grid gap="4" minColumnWidth="18rem">

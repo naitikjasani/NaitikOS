@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Motion preference, for the few things CSS cannot gate.
  *

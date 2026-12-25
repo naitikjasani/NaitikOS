@@ -1,0 +1,123 @@
+'use client';
+
+/**
+ * The Body overview's live tiles: the latest reading from each module that
+ * records one, and the way into it.
+ *
+ * Each tile wears its own section colour (ADR-0022), so on this page Gym is
+ * ember and Sleep violet even though the page itself is Body aqua. A tile
+ * with no reading says so ("not enough yet") rather than disappearing, so the
+ * row keeps its shape while a new record fills in.
+ *
+ * Read-only; every figure is rolled up by `core` with the metric definition
+ * the server supplied, the same as the module pages do.
+ */
+
+import { useMemo, type ReactNode } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import {
+  dailyRollup,
+  isoFromMillis,
+  shiftDayKey,
+  systemClock,
+  type MetricDefinition,
+  type Observation,
+} from '@naitikos/core';
+import { Grid, LiveTile } from '@naitikos/design-system';
+
+import { fetchSessions } from '@/features/gym/services/gymClient';
+import { queryKeys } from '@/lib/query/QueryProvider';
+
+const WEIGHT = 'body.weight';
+const SLEEP = 'body.sleep.duration';
+const WINDOW_DAYS = 30;
+const DAY_MS = 86_400_000;
+
+type ObservationsResponse = {
+  readonly observations: readonly Observation[];
+  readonly metrics: Readonly<Record<string, Pick<MetricDefinition, 'key' | 'aggregation'>>>;
+};
+
+function seriesFor(response: ObservationsResponse | undefined, key: string): readonly number[] {
+  const metric = response?.metrics[key];
+  if (response === undefined || metric === undefined) return [];
+  const own = response.observations.filter((observation) => observation.metricKey === key);
+  return [...dailyRollup(own, metric)]
+    .sort((a, b) => (a.dayKey < b.dayKey ? -1 : a.dayKey > b.dayKey ? 1 : 0))
+    .map((day) => day.value);
+}
+
+export function BodyPulse({ todayDayKey }: { readonly todayDayKey: string }): ReactNode {
+  const params = useMemo(
+    () => ({
+      metricKeys: `${WEIGHT},${SLEEP}`,
+      from: isoFromMillis(systemClock.nowMillis() - WINDOW_DAYS * DAY_MS),
+      limit: 500,
+    }),
+    [],
+  );
+
+  const readings = useQuery({
+    queryKey: queryKeys.observations(params),
+    queryFn: async (): Promise<ObservationsResponse> => {
+      const query = new URLSearchParams({
+        metricKeys: params.metricKeys,
+        from: params.from,
+        limit: String(params.limit),
+      });
+      const response = await fetch(`/api/observations?${query.toString()}`, {
+        credentials: 'same-origin',
+        headers: { Accept: 'application/json' },
+      });
+      if (!response.ok) throw new Error(`Could not load readings (${String(response.status)}).`);
+      return (await response.json()) as ObservationsResponse;
+    },
+  });
+  const sessions = useQuery({ queryKey: queryKeys.gymSessions(), queryFn: fetchSessions });
+
+  const weights = seriesFor(readings.data, WEIGHT);
+  const nights = seriesFor(readings.data, SLEEP).slice(-14);
+
+  const recent = sessions.data?.recent ?? [];
+  const weekStart = shiftDayKey(todayDayKey, -6) ?? todayDayKey;
+  const trainingDays = new Set(
+    recent.filter((summary) => summary.dayKey >= weekStart).map((summary) => summary.dayKey),
+  ).size;
+  const sets = recent
+    .slice(0, 10)
+    .map((summary) => summary.setCount)
+    .reverse();
+
+  return (
+    <Grid gap="4" minColumnWidth="15rem">
+      <LiveTile
+        href="/body/gym"
+        pillar="gym"
+        label="Training days, last 7"
+        value={sessions.isLoading ? null : trainingDays}
+        {...(sets.length > 1 ? { series: sets } : {})}
+        footnote="Line shows sets per session"
+      />
+      <LiveTile
+        href="/body/composition"
+        pillar="body"
+        label="Bodyweight"
+        value={weights.at(-1) ?? null}
+        unit="kg"
+        precision={1}
+        {...(weights.length > 1 ? { series: weights } : {})}
+        footnote={`Line shows the last ${String(WINDOW_DAYS)} days`}
+      />
+      <LiveTile
+        href="/body/sleep"
+        pillar="sleep"
+        label="Sleep, latest night"
+        value={nights.at(-1) ?? null}
+        unit="h"
+        precision={1}
+        {...(nights.length > 1 ? { series: nights } : {})}
+        footnote="Line shows the last 14 nights"
+      />
+    </Grid>
+  );
+}
