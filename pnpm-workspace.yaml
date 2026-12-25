@@ -48,6 +48,10 @@ catalog:
   # --- Runtime: data ---------------------------------------------------------
   drizzle-orm: 0.45.2
   postgres: 3.4.9
+  # The demo deployment's in-process Postgres (packages/db/src/demo). Never
+  # loaded by the real deployment.
+  '@electric-sql/pglite': 0.6.4
+  '@electric-sql/pglite-pgvector': 0.2.0
   '@supabase/supabase-js': 2.111.0
 
   # Cookie-based session handling for the App Router. Separate package from

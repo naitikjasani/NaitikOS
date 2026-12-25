@@ -38,9 +38,11 @@ export type AppShellProps = {
   readonly account: { readonly email: string; readonly role: string; readonly name: string | null };
   /** The profile's IANA zone — what a captured observation is stamped with (§5.3). */
   readonly zone: string;
+  /** Shown above every page. The demo deployment's notice; absent otherwise. */
+  readonly banner?: ReactNode;
 };
 
-export function AppShell({ children, account, zone }: AppShellProps): ReactNode {
+export function AppShell({ children, account, zone, banner }: AppShellProps): ReactNode {
   const pathname = usePathname();
   const closeAllOverlays = useNavigationStore((state) => state.closeAllOverlays);
   const toggleCommandPalette = useNavigationStore((state) => state.toggleCommandPalette);
@@ -140,6 +142,7 @@ export function AppShell({ children, account, zone }: AppShellProps): ReactNode 
             wants the state "visible", which means visible on whatever route the
             operator happens to be on when a drain starts failing.
           */}
+          {banner}
           <SyncBanner />
           {children}
         </main>

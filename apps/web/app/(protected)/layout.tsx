@@ -21,6 +21,8 @@ import { getAuthState, getProfileGreeting } from '@/lib/auth/session';
 import { RouteTelemetry } from '@/lib/telemetry/RouteTelemetry';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { SIGN_IN_PATH } from '@/lib/auth/routes';
+import { isDemoMode } from '@/lib/demo/mode';
+import { DemoBanner } from '@/components/demo/DemoBanner';
 
 export const dynamic = 'force-dynamic';
 
@@ -60,6 +62,7 @@ export default async function ProtectedLayout({ children }: { children: ReactNod
         <AppShell
           account={{ email: actor.email, role: actor.role, name: greeting?.name ?? null }}
           zone={DEFAULT_PROFILE_ZONE}
+          banner={isDemoMode() ? <DemoBanner /> : null}
         >
           {children}
         </AppShell>

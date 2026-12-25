@@ -10,6 +10,13 @@ import type { NextConfig } from 'next';
  */
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  /**
+   * PGlite (the demo deployment's in-process Postgres) ships WebAssembly and a
+   * data bundle it loads from its own package directory. Bundling it would cut
+   * it off from those files, so it is resolved from node_modules at runtime.
+   * Production never imports it (lib/demo/mode.ts).
+   */
+  serverExternalPackages: ['@electric-sql/pglite', '@electric-sql/pglite-pgvector'],
 
   /**
    * Packages consumed as source (docs/adr/0003), so Next must transpile them

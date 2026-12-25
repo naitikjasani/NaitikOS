@@ -8,6 +8,7 @@
     ".": "./src/index.ts",
     "./schema": "./src/schema/index.ts",
     "./client": "./src/client.ts",
+    "./demo": "./src/demo/index.ts",
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -19,9 +20,12 @@
     "migrate": "tsx src/migrate.ts",
     "studio": "drizzle-kit studio",
     "seed": "tsx src/seed/index.ts",
-    "clean": "rm -rf .turbo coverage"
+    "clean": "rm -rf .turbo coverage",
+    "demo:bundle": "tsx scripts/bundle-demo-migrations.ts"
   },
   "dependencies": {
+    "@electric-sql/pglite": "catalog:",
+    "@electric-sql/pglite-pgvector": "catalog:",
     "@naitikos/core": "workspace:*",
     "@naitikos/shared": "workspace:*",
     "drizzle-orm": "catalog:",

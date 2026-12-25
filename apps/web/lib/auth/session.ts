@@ -27,6 +27,7 @@ import type { Database } from '@naitikos/db';
 import { requirePermission, requireSession } from '@naitikos/api';
 
 import { serverEnv } from '../env';
+import { isDemoMode } from '../demo/mode';
 import { createReadOnlyCookieAccessor, createServerSupabase } from '../supabase/clients';
 import { createSupabaseAuthProvider } from './supabase-auth-provider';
 
@@ -48,8 +49,50 @@ function allowlist(): Allowlist {
 }
 
 function database(): Database {
+  // In demo mode `cachedDb` is the in-process database, set by `demoDatabase()`
+  // before any caller can reach this line (every path enters via getAuthState).
   cachedDb ??= createDatabase(serverEnv().DATABASE_URL);
   return cachedDb;
+}
+
+/* -------------------------------------------------------------------------
+ * Demo mode (see lib/demo/mode.ts)
+ *
+ * The same app on a throwaway, in-process Postgres seeded with a fictional
+ * person, signed in through the real `resolveActor` so roles and permissions
+ * behave exactly as for the owner. Imported lazily: production never loads
+ * PGlite or the synthetic history.
+ * ---------------------------------------------------------------------- */
+
+async function demoDatabase(): Promise<Database> {
+  const [{ bootDemoDatabase }, { seedDemoHistory }] = await Promise.all([
+    import('@naitikos/db/demo'),
+    import('../demo/history'),
+  ]);
+  const db = await bootDemoDatabase(seedDemoHistory);
+  cachedDb = db;
+  return db;
+}
+
+async function demoAuthState(): Promise<AuthState> {
+  const db = await demoDatabase();
+  const { DEMO_PERSON } = await import('@naitikos/db/demo');
+  const resolved = await resolveActor(
+    {
+      subjectId: DEMO_PERSON.subjectId,
+      email: DEMO_PERSON.email,
+      emailVerified: true,
+      authenticatedAt: systemClock.now(),
+      strategy: 'password',
+    },
+    {
+      allowlist: createAllowlist([DEMO_PERSON.email]),
+      identities: createIdentityRepository(db),
+      audit: createAuthAuditRecorder(db),
+      now: systemClock.now(),
+    },
+  );
+  return isOk(resolved) ? resolved.value : ANONYMOUS;
 }
 
 /**
@@ -65,6 +108,8 @@ function database(): Database {
  * refusal is the guards' job, not this function's.
  */
 export const getAuthState = cache(async (): Promise<AuthState> => {
+  if (isDemoMode()) return demoAuthState();
+
   const cookieStore = await cookies();
 
   // Read-only: a Server Component cannot write cookies, and middleware has

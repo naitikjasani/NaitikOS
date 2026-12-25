@@ -40,6 +40,7 @@ import {
 import { csrfCookieAttributes } from './lib/auth/cookies';
 import { clientEnv, isDevelopment } from './lib/env';
 import { SESSION_COOKIE_OPTIONS } from './lib/supabase/clients';
+import { DEMO_REFUSAL_MESSAGE, isDemoMode, isRefusedInDemo } from './lib/demo/mode';
 import {
   DEFAULT_AUTHENTICATED_PATH,
   SIGN_IN_PATH,
@@ -81,6 +82,9 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   if (isUnguarded(pathname)) return NextResponse.next();
 
   const nonce = generateNonce();
+
+  // The demo has no Supabase project to ask: everyone is the demo person.
+  if (isDemoMode()) return demoProxy(request, nonce);
 
   /**
    * The response object must be created *before* the Supabase client, and the
@@ -225,6 +229,40 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
  * the one Supabase wrote refreshed cookies onto. Copying them across is what
  * stops a redirect silently signing the user out.
  */
+/**
+ * The demo deployment's proxy (lib/demo/mode.ts): no session to refresh, no
+ * sign-in to send anyone to. `/` and the auth pages go straight to Today, and
+ * the routes that need a real account or service answer 403 with a reason.
+ * Security headers and the CSRF seed are the same as production's.
+ */
+function demoProxy(request: NextRequest, nonce: string): NextResponse {
+  const { pathname } = request.nextUrl;
+  const response = NextResponse.next({ request: { headers: forwardedHeaders(request, nonce) } });
+
+  if (isRefusedInDemo(pathname)) {
+    return withSecurity(
+      NextResponse.json(
+        { error: { code: 'demo_read_only', message: DEMO_REFUSAL_MESSAGE, traceId: 'demo' } },
+        { status: 403 },
+      ),
+      nonce,
+    );
+  }
+
+  if (pathname === '/' || pathname.startsWith('/auth')) {
+    return withSecurity(NextResponse.redirect(new URL(DEFAULT_AUTHENTICATED_PATH, request.url)), nonce);
+  }
+
+  if (request.cookies.get(CSRF_COOKIE_OPTIONS.name) === undefined) {
+    response.cookies.set(
+      CSRF_COOKIE_OPTIONS.name,
+      generateCsrfToken(),
+      csrfCookieAttributes(clientEnv.NEXT_PUBLIC_SITE_URL),
+    );
+  }
+  return withSecurity(response, nonce, response);
+}
+
 function withSecurity(
   target: NextResponse,
   nonce: string,
