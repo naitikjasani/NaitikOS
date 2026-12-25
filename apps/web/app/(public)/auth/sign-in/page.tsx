@@ -10,6 +10,7 @@ import { redirectPathSchema } from '@naitikos/api';
 
 import { SignInScreen } from '@/features/auth';
 import { DEFAULT_AUTHENTICATED_PATH } from '@/lib/auth/routes';
+import { DEMO_SITE_URL } from '@/lib/demo/mode';
 
 export const metadata = { title: 'Sign in' };
 
@@ -34,5 +35,5 @@ export default async function SignInPage({
   const parsed = candidate === undefined ? null : redirectPathSchema.safeParse(candidate);
   const redirectTo = parsed?.success === true ? parsed.data : DEFAULT_AUTHENTICATED_PATH;
 
-  return <SignInScreen redirectTo={redirectTo} />;
+  return <SignInScreen redirectTo={redirectTo} demoUrl={DEMO_SITE_URL} />;
 }

@@ -20,6 +20,12 @@ const DEMO_FLAG = 'EKAYU_DEMO';
 /** The real app's hostname. Demo mode will never run under it. */
 const PRODUCTION_HOSTS: ReadonlySet<string> = new Set(['ekayu.vercel.app']);
 
+/**
+ * Where the public demo lives. The real sign-in page links here, so visitors
+ * who have no account can still see the app.
+ */
+export const DEMO_SITE_URL = 'https://ekayu-demo.vercel.app';
+
 /** Routes that only make sense with a real account: refused in the demo. */
 const DEMO_REFUSED_PREFIXES = ['/api/auth/', '/api/jobs/', '/api/media/uploads'] as const;
 

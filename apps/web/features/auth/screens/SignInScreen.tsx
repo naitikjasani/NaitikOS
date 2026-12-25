@@ -20,15 +20,17 @@
  */
 
 import type { ReactNode } from 'react';
-import { Card, CardBody, Stack, Text } from '@naitikos/design-system';
+import { Button, Card, CardBody, Stack, Text } from '@naitikos/design-system';
 
 import { SignInForm } from '../components/SignInForm';
 
 export type SignInScreenProps = {
   readonly redirectTo: string;
+  /** The public demo, for visitors without an account. Omitted, no link shows. */
+  readonly demoUrl?: string;
 };
 
-export function SignInScreen({ redirectTo }: SignInScreenProps): ReactNode {
+export function SignInScreen({ redirectTo, demoUrl }: SignInScreenProps): ReactNode {
   return (
     <main className="auth-shell" id="main">
       <Card className="auth-card">
@@ -49,6 +51,17 @@ export function SignInScreen({ redirectTo }: SignInScreenProps): ReactNode {
             </Stack>
 
             <SignInForm redirectTo={redirectTo} />
+
+            {demoUrl === undefined ? null : (
+              <Stack gap="2">
+                <Text role="body-sm" tone="secondary">
+                  No account? The demo is the whole app with a fictional person&apos;s sample data, no sign-in needed.
+                </Text>
+                <Button asChild variant="secondary">
+                  <a href={demoUrl}>Explore the demo</a>
+                </Button>
+              </Stack>
+            )}
           </Stack>
         </CardBody>
       </Card>
