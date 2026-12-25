@@ -217,7 +217,7 @@ function periodStartDayKey(period: BudgetPeriod, dayKey: string): string {
 export type SpendSlice = {
   readonly category: SpendCategory;
   readonly label: string;
-  /** Already formatted — `'₹1250.00'`. Never a `bigint`. */
+  /** Already formatted — `'₹1,250.00'`. Never a `bigint`. */
   readonly spent: string;
   /** Major units, for the bar's length only. See {@link majorUnits}. */
   readonly value: number;
@@ -434,7 +434,7 @@ export async function loadAccounts(
 export type TransactionRow = {
   readonly id: string;
   readonly dayKey: string;
-  /** Already formatted, sign included — `'-₹1250.00'`. */
+  /** Already formatted, sign included — `'-₹1,250.00'`. */
   readonly amount: string;
   readonly currency: string;
   /** Money leaving. Read from `core`, never from a `< 0` written at a call site. */

@@ -33,6 +33,7 @@ import { greetingTitle } from '@/lib/profile/greeting';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadInsights, topFinding } from '@/lib/platform/insights';
 import { withinBudget } from '@/app/(protected)/_lib/read-budget';
+import { PulseTiles } from '@/app/(protected)/_lib/PulseTiles';
 
 export const metadata = { title: 'Today · Ekayu' };
 export const dynamic = 'force-dynamic';
@@ -147,13 +148,16 @@ async function TodaySummary(): Promise<ReactNode> {
         : 'open';
 
   return (
-    <>
+    <Stack gap="6">
       <NowPanel
         dayKey={dayKey}
         closeState={closeState}
         compoundingDays={compounding !== null && compounding.ok ? compounding.value : null}
         windowDays={COMPOUNDING_WINDOW_DAYS}
       />
+      {/* One live figure from each pillar that records one, each in its
+          section colour (ADR-0022). */}
+      <PulseTiles todayDayKey={dayKey} tiles={['gym', 'sleep', 'mood', 'weight']} />
       {/*
         One card, never two. The cap lives in `topFinding`, server-side, so no
         component can widen it (§3.2).
@@ -186,7 +190,7 @@ async function TodaySummary(): Promise<ReactNode> {
           </CardBody>
         </Card>
       )}
-    </>
+    </Stack>
   );
 }
 

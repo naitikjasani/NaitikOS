@@ -11,10 +11,19 @@
  */
 
 import type { Database } from '@naitikos/db';
-import { createExerciseRepository, registerMedication } from '@naitikos/db';
+import { createExerciseRepository, createMoneyRepository, registerMedication } from '@naitikos/db';
+import type { ImportedTransaction } from '@naitikos/db';
 import { uuidV7 } from '@naitikos/shared';
 import type { ObservationInput } from '@naitikos/core';
-import { isoFromMillis, systemClock } from '@naitikos/core';
+import {
+  dayKeyInZone,
+  isoFromMillis,
+  parseAmount,
+  systemClock,
+  validateAccount,
+  validateBudget,
+  type SpendCategory,
+} from '@naitikos/core';
 
 import { captureObservations, recordDailyClose, type OfflineEnvelope } from '../platform/capture';
 import { closeWorkoutSession, logWorkoutSet, startWorkoutSession } from '../platform/gym';
@@ -91,6 +100,9 @@ export async function seedDemoHistory(db: Database, now: Date): Promise<void> {
   await seedDailyCloses(db, clock, random, supplementId);
   await seedGym(db, clock, random);
   await seedMind(db, clock, random);
+  // Last, and from its own generator, so adding it changed none of the data
+  // above: the earlier sections draw the same numbers they always did.
+  await seedMoney(db, clock, generator(20_261_227));
 }
 
 /** Ninety mornings of weight, plus steps and resting heart rate. */
@@ -312,5 +324,207 @@ async function seedMind(db: Database, clock: Clock, random: () => number): Promi
       ),
       'practice',
     );
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Money                                                               */
+/* ------------------------------------------------------------------ */
+
+const CURRENCY = 'INR';
+
+function minor(amount: string): bigint {
+  return must(parseAmount(amount, CURRENCY), `amount ${amount}`).amountMinor;
+}
+
+const rupees = (value: number): string => value.toFixed(2);
+
+/**
+ * Ninety days of a salaried person's money, in rupees: four accounts with
+ * balance readings, a salary, rent and bills, day-to-day spending, five
+ * budgets and five subscriptions. Every name is generic; no bank, shop or
+ * service here is real.
+ *
+ * Written through the money repository and the same validators the money API
+ * route runs, and imported as one batch the way a statement import lands.
+ */
+async function seedMoney(db: Database, clock: Clock, random: () => number): Promise<void> {
+  const money = createMoneyRepository(db);
+  const openedOn = clock.dayKey(400);
+
+  const account = async (
+    name: string,
+    kind: 'current' | 'savings' | 'credit_card' | 'investment',
+    isLiability = false,
+  ): Promise<string> => {
+    const valid = must(
+      validateAccount({ id: id(), name, kind, institution: null, currency: CURRENCY, isLiability, openedOn }),
+      `account ${name}`,
+    );
+    return must(await money.createAccount(valid), `account ${name}`).id;
+  };
+
+  const current = await account('Everyday current', 'current');
+  const savings = await account('Rainy-day savings', 'savings');
+  const card = await account('Credit card', 'credit_card', true);
+  const fund = await account('Index fund', 'investment');
+
+  /* Subscriptions first, so their charges can point at them. */
+  const nextDue = (dayOfMonth: number): string => {
+    for (let ahead = 0; ahead <= 31; ahead += 1) {
+      const key = clock.dayKey(-ahead);
+      if (Number(key.slice(8, 10)) === dayOfMonth) return key;
+    }
+    return clock.dayKey(-30);
+  };
+  const SUBSCRIPTIONS = [
+    { name: 'Streaming service', amount: 499, day: 12, category: 'subscriptions', account: card },
+    { name: 'Music app', amount: 119, day: 18, category: 'subscriptions', account: card },
+    { name: 'Cloud storage', amount: 130, day: 22, category: 'subscriptions', account: card },
+    { name: 'Gym membership', amount: 2500, day: 7, category: 'fitness', account: current },
+    { name: 'Language course', amount: 349, day: 26, category: 'education', account: card },
+  ] as const;
+  const subscriptionIds = new Map<string, string>();
+  for (const subscription of SUBSCRIPTIONS) {
+    const saved = must(
+      await money.saveSubscription({
+        id: id(),
+        name: subscription.name,
+        amountMinor: minor(rupees(subscription.amount)),
+        currency: CURRENCY,
+        cadence: 'monthly',
+        category: subscription.category,
+        accountId: subscription.account,
+        startedOn: clock.dayKey(200),
+        nextDueOn: nextDue(subscription.day),
+        lastReviewedOn: subscription.name === 'Language course' ? null : clock.dayKey(60),
+        note: null,
+      }),
+      `subscription ${subscription.name}`,
+    );
+    subscriptionIds.set(subscription.name, saved.id);
+  }
+
+  /* The ledger. */
+  const rows: ImportedTransaction[] = [];
+  const add = (
+    daysAgo: number,
+    hour: number,
+    amount: number,
+    category: SpendCategory,
+    merchant: string,
+    accountId: string,
+    subscriptionId: string | null = null,
+  ): void => {
+    const at = clock.at(daysAgo, hour, Math.floor(random() * 50));
+    if (at === null) return;
+    const occurredAt = isoFromMillis(at);
+    rows.push({
+      id: id(),
+      accountId,
+      amountMinor: minor(rupees(amount)),
+      currency: CURRENCY,
+      occurredAt,
+      zone: ZONE,
+      dayKey: dayKeyInZone(occurredAt, ZONE),
+      rawDescription: merchant.toUpperCase(),
+      merchant,
+      category,
+      subscriptionId,
+      importHash: `demo-${String(rows.length)}`,
+    });
+  };
+  const pick = <T,>(items: readonly T[]): T => items[Math.floor(random() * items.length)] as T;
+
+  for (let daysAgo = 89; daysAgo >= 0; daysAgo -= 1) {
+    const dayOfMonth = Number(clock.dayKey(daysAgo).slice(8, 10));
+    const weekend = [6, 7].includes(clock.weekday(daysAgo));
+
+    if (dayOfMonth === 1) add(daysAgo, 9, 95_000, 'income', 'Salary', current);
+    if (dayOfMonth === 2) add(daysAgo, 10, -15_000, 'transfer', 'To savings', current);
+    if (dayOfMonth === 3) add(daysAgo, 11, -24_000, 'rent', 'Rent', current);
+    if (dayOfMonth === 5) add(daysAgo, 18, -(1_400 + Math.round(random() * 900)), 'utilities', 'Electricity', current);
+    if (dayOfMonth === 10) add(daysAgo, 18, -999, 'utilities', 'Home internet', current);
+    if (dayOfMonth === 15) add(daysAgo, 12, -1_499, 'supplements', 'Protein powder', card);
+    if (dayOfMonth === 20) add(daysAgo, 19, -18_000, 'transfer', 'Card bill payment', current);
+    for (const subscription of SUBSCRIPTIONS) {
+      if (dayOfMonth === subscription.day) {
+        add(
+          daysAgo,
+          8,
+          -subscription.amount,
+          subscription.category,
+          subscription.name,
+          subscription.account,
+          subscriptionIds.get(subscription.name) ?? null,
+        );
+      }
+    }
+
+    if (random() < (weekend ? 0.7 : 0.25)) {
+      add(daysAgo, weekend ? 11 : 19, -Math.round(600 + random() * 1_800), 'groceries', pick(['Local market', 'Corner grocer', 'Weekly veg box']), card);
+    }
+    if (random() < (weekend ? 0.6 : 0.3)) {
+      add(daysAgo, weekend ? 20 : 13, -Math.round(220 + random() * 980), 'eating_out', pick(['Dosa corner', 'Cafe on 4th', 'Biryani place', 'Noodle bar']), card);
+    }
+    if (!weekend && random() < 0.8) {
+      add(daysAgo, 9, -Math.round(40 + random() * 180), 'transport', pick(['Metro top-up', 'Auto ride', 'Bike taxi']), current);
+    }
+    if (random() < 0.07) {
+      add(daysAgo, 16, -Math.round(800 + random() * 2_700), 'shopping', pick(['Bookshop', 'Shoe store', 'Home goods']), card);
+    }
+  }
+  must(await money.importTransactions(rows, isoFromMillis(clock.at(0, 0) ?? systemClock.nowMillis())), 'transactions');
+
+  /* Balances: a reading at the start of each month and one this week. */
+  const balanceDays = [89, 60, 30, 2];
+  const balances: Record<string, readonly number[]> = {
+    [current]: [41_200, 44_850, 47_300, 52_640],
+    [savings]: [180_000, 195_000, 210_000, 225_000],
+    // A liability's balance is what is owed, as a positive magnitude; net
+    // worth subtracts it (`netWorthOn`).
+    [card]: [16_400, 18_900, 17_250, 14_820],
+    [fund]: [310_000, 318_500, 322_900, 331_700],
+  };
+  for (const [accountId, amounts] of Object.entries(balances)) {
+    for (const [index, daysAgo] of balanceDays.entries()) {
+      const amount = amounts[index];
+      if (amount === undefined) continue;
+      must(
+        await money.recordBalance({
+          id: id(),
+          accountId,
+          asOfDayKey: clock.dayKey(daysAgo),
+          amountMinor: minor(rupees(amount)),
+          currency: CURRENCY,
+        }),
+        'balance',
+      );
+    }
+  }
+
+  /* Monthly budgets for the categories worth watching. */
+  const BUDGETS: readonly (readonly [SpendCategory, number])[] = [
+    ['groceries', 9_000],
+    ['eating_out', 6_000],
+    ['transport', 3_000],
+    ['shopping', 5_000],
+    ['subscriptions', 1_200],
+  ];
+  for (const [category, amount] of BUDGETS) {
+    const valid = must(
+      validateBudget({
+        id: id(),
+        category,
+        period: 'monthly',
+        amountMinor: minor(rupees(amount)),
+        currency: CURRENCY,
+        effectiveFrom: clock.dayKey(120),
+        effectiveTo: null,
+        note: null,
+      }),
+      `budget ${category}`,
+    );
+    must(await money.saveBudget(valid), `budget ${category}`);
   }
 }

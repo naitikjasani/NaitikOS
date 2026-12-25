@@ -185,6 +185,25 @@ export function parseAmount(input: string, currency: string): Result<Money, Doma
  * with the runtime's ICU build, so the same amount would render differently on
  * the server and in the browser.
  */
+/**
+ * Separators for the whole part. Rupees group the Indian way — the last three
+ * digits, then pairs (12,34,567) — because that is how an Indian reader parses
+ * a lakh at a glance; every other currency groups in threes. By hand, for the
+ * same reason as {@link formatAmount}: the result must not depend on the
+ * runtime's ICU data.
+ */
+function groupDigits(whole: string, code: string): string {
+  if (whole.length <= 3) return whole;
+  const last = whole.slice(-3);
+  const rest = whole.slice(0, -3);
+  const size = code === 'INR' ? 2 : 3;
+  const groups: string[] = [];
+  for (let end = rest.length; end > 0; end -= size) {
+    groups.unshift(rest.slice(Math.max(0, end - size), end));
+  }
+  return `${groups.join(',')},${last}`;
+}
+
 export function formatAmount(money: Money): string {
   const code = normaliseCurrency(money.currency);
   const units = minorUnitsFor(code);
@@ -192,7 +211,7 @@ export function formatAmount(money: Money): string {
   const magnitude = negative ? -money.amountMinor : money.amountMinor;
 
   const divisor = 10n ** BigInt(units);
-  const whole = (magnitude / divisor).toString();
+  const whole = groupDigits((magnitude / divisor).toString(), code);
   const digits =
     units === 0 ? whole : `${whole}.${(magnitude % divisor).toString().padStart(units, '0')}`;
 

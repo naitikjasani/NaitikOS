@@ -29,7 +29,7 @@ import { pillarForPath } from '@/lib/theme/pillar';
 import { dayKeyInZone, isoFromMillis, systemClock } from '@naitikos/core';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 
-import { BodyPulse } from './BodyPulse';
+import { PulseTiles } from '../_lib/PulseTiles';
 
 export const metadata = { title: 'Body · Ekayu' };
 
@@ -93,7 +93,7 @@ export default function BodyPage(): ReactNode {
       <Stack gap="8">
         {/* The latest reading from each module that records one (ADR-0022:
           each tile in its own section colour). */}
-        <BodyPulse todayDayKey={today} />
+        <PulseTiles todayDayKey={today} tiles={['gym', 'weight', 'sleep']} />
         {/*
         A grid, not a column (§8.4).
 

@@ -123,7 +123,14 @@ function BarPlot({
     3,
   );
 
-  const plotLeft = LABEL_WIDTH;
+  /*
+   * Text is measured by estimate rather than by the DOM: an SVG <text> has no
+   * width until it is laid out, and a second render to measure it would make
+   * the labels jump. ~7px per character at caption size is generous enough
+   * that a real label never spills into the plot.
+   */
+  const longestLabel = data.reduce((max, datum) => Math.max(max, datum.label.length), 0);
+  const plotLeft = Math.min(Math.max(LABEL_WIDTH, longestLabel * 7 + 16), Math.max(LABEL_WIDTH, width * 0.4));
   const plotWidth = Math.max(1, width - plotLeft - 8);
   const scale = (value: number): number =>
     domain.max === 0 ? 0 : (Math.max(0, value) / domain.max) * plotWidth;
@@ -184,18 +191,26 @@ function BarPlot({
                 is — and it is omitted when the bar is too short to hold it
                 without colliding with the next category.
               */}
-              {length > 40 && (
-                <text
-                  x={plotLeft + length - 6}
-                  y={y + rowHeight / 2}
-                  textAnchor="end"
-                  dominantBaseline="middle"
-                  className="nos-plot__value"
-                >
-                  {formatTick(datum.value, domain.step)}
-                  {unit === undefined ? '' : ` ${unit}`}
-                </text>
-              )}
+              {(() => {
+                const text = `${formatTick(datum.value, domain.step)}${unit === undefined ? '' : ` ${unit}`}`;
+                const textWidth = text.length * 7 + 12;
+                // Inside the bar's end when it fits, just past it when it does
+                // not, and nowhere when neither has room.
+                const inside = length >= textWidth;
+                const outside = !inside && plotLeft + length + textWidth <= width;
+                if (!inside && !outside) return null;
+                return (
+                  <text
+                    x={inside ? plotLeft + length - 6 : plotLeft + length + 6}
+                    y={y + rowHeight / 2}
+                    textAnchor={inside ? 'end' : 'start'}
+                    dominantBaseline="middle"
+                    className="nos-plot__value"
+                  >
+                    {text}
+                  </text>
+                );
+              })()}
             </g>
           );
         })}

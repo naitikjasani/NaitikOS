@@ -59,6 +59,7 @@ import {
   Button,
   Card,
   CardBody,
+  Celebrate,
   EmptyState,
   ErrorState,
   Inline,
@@ -242,11 +243,15 @@ export function DailyCloseScreen({ dayKey, zone, isToday }: DailyCloseScreenProp
         recorded look like they were lost.
       */}
       <Inline gap="2">
-        {snapshot.isClosed ? (
-          <Badge tone="positive">Closed</Badge>
-        ) : (
-          <Badge tone="neutral">Not yet closed</Badge>
-        )}
+        {/* Bursts once, at the moment the day becomes closed. Opening a day
+            that is already closed is quiet: Celebrate ignores its first value. */}
+        <Celebrate when={snapshot.isClosed ? dayKey : null}>
+          {snapshot.isClosed ? (
+            <Badge tone="positive">Closed</Badge>
+          ) : (
+            <Badge tone="neutral">Not yet closed</Badge>
+          )}
+        </Celebrate>
         {!isToday && <Badge tone="caution">Back-filling {dayKey}</Badge>}
       </Inline>
 

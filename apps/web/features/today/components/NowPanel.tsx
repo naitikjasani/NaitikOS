@@ -42,9 +42,9 @@ import Link from 'next/link';
 import {
   Badge,
   Button,
-  Card,
-  CardBody,
   Inline,
+  Meter,
+  PageHero,
   Stack,
   Text,
   axisLabel,
@@ -112,86 +112,64 @@ export function NowPanel({
   const index = dayIndex(dayKey);
   const dateLabel = index === null ? dayKey : axisLabel(index);
 
+  const action = (
+    // `asChild` so this stays an anchor: middle-click and open-in-new-tab keep
+    // working, which a `<button>` that navigates would break.
+    <Button asChild variant={closeState === 'closed' ? 'secondary' : 'primary'} size="lg">
+      <Link href="/today/close">
+        {closeState === 'closed'
+          ? 'Review the Close'
+          : closeState === 'unknown'
+            ? 'Open the Close'
+            : 'Start the Close'}
+      </Link>
+    </Button>
+  );
+
+  /*
+   * The hero is the count the whole record compounds on (§1.5), with the Close
+   * as its one action. A bare figure and a meter rather than a chart: "how many
+   * of the last ninety did I close?" is answered by the number itself. The
+   * meter's target is the window, which is real, not an invented goal.
+   */
   return (
-    <Stack gap="4">
-      <Card>
-        <CardBody>
-          <Stack gap="4">
-            <Stack gap="1">
-              {/* Orientation first, and at the top rather than stranded at the
-                  bottom of the panel where it used to sit — a date below the
-                  action it dates is a caption for nothing. */}
-              <Text role="caption" tone="tertiary" as="p">
-                {dateLabel}
-              </Text>
-              <Inline gap="2">
-                <Text role="title-2" as="h2">
-                  {closeState === 'closed' ? 'Today is closed' : 'Close the day'}
-                </Text>
-                {closeState === 'closed' && <Badge tone="positive">Done</Badge>}
-              </Inline>
-            </Stack>
-
-            <Text role="body" tone="secondary">
-              {closeState === 'closed'
-                ? 'Nothing else is needed today. Open it again to change an answer — the original is kept either way.'
-                : closeState === 'unknown'
-                  ? 'Today’s status could not be read just now, so this may already be recorded. Opening the Close will show you, and re-answering never overwrites what is there.'
-                  : 'About a minute. Every field is optional, and a partial close still counts.'}
-            </Text>
-
-            {/*
-              `asChild` so this stays an anchor: middle-click, open-in-new-tab
-              and the browser's own link affordances all keep working, which a
-              `<button>` that navigates would break.
-            */}
-            <Button asChild variant={closeState === 'closed' ? 'secondary' : 'primary'} fullWidth>
-              <Link href="/today/close">
-                {closeState === 'closed'
-                  ? 'Review the Close'
-                  : closeState === 'unknown'
-                    ? 'Open the Close'
-                    : 'Start the Close'}
-              </Link>
-            </Button>
-          </Stack>
-        </CardBody>
-      </Card>
-
-      <Card variant="outlined">
-        <CardBody>
-          <Stack gap="2">
-            <Text role="caption" tone="tertiary">
-              Compounding Days
-            </Text>
-            {/*
-              A bare number, not a chart. §8.9 reserves charts for questions a
-              trend answers, and "how many of the last ninety days did I close?"
-              is answered by the number itself. `metric-l` rather than `display`
-              because §8.3 assigns that role to "primary metric value" and
-              carries tabular figures with it — the count changes daily and
-              non-tabular digits make it jump.
-            */}
-            <Inline gap="2" align="baseline">
-              <Text role="metric-l" as="p">
-                {/* An em dash, and never a zero. See {@link NowPanelProps}. */}
-                {compoundingDays === null ? '—' : compoundingDays}
-              </Text>
-              <Text role="body-sm" tone="tertiary" as="span">
-                / {windowDays}
-              </Text>
-            </Inline>
-            <Text role="body-sm" tone="secondary">
-              {compoundingDays === null
-                ? 'This count could not be read just now. Nothing is lost — it is a read that failed, and reloading usually resolves it.'
-                : recordFraming(compoundingDays, windowDays)}
-            </Text>
-            <Text role="caption" tone="tertiary" as="p">
-              Not a streak — a missed day costs one day, never the days before it.
-            </Text>
-          </Stack>
-        </CardBody>
-      </Card>
-    </Stack>
+    <PageHero
+      label={`Days closed in the last ${String(windowDays)}`}
+      // An em dash, and never a zero. See {@link NowPanelProps}.
+      figure={compoundingDays === null ? '—' : String(compoundingDays)}
+      context={`of ${String(windowDays)}`}
+      action={action}
+    >
+      <Stack gap="2">
+        <Inline gap="2" align="center">
+          <Text role="title-3" as="h2">
+            {closeState === 'closed' ? `${dateLabel} is closed` : `Close ${dateLabel}`}
+          </Text>
+          {closeState === 'closed' && <Badge tone="positive">Done</Badge>}
+        </Inline>
+        <Text role="body-sm" tone="secondary">
+          {closeState === 'closed'
+            ? 'Nothing else is needed today. Open it again to change an answer — the original is kept either way.'
+            : closeState === 'unknown'
+              ? 'Today’s status could not be read just now, so this may already be recorded. Opening the Close will show you, and re-answering never overwrites what is there.'
+              : 'About a minute. Every field is optional, and a partial close still counts.'}
+        </Text>
+      </Stack>
+      <Stack gap="2">
+        {compoundingDays !== null && (
+          <Meter
+            label="Not a streak: a missed day costs one day"
+            value={compoundingDays}
+            max={windowDays}
+            figure={`${String(Math.round((compoundingDays / windowDays) * 100))}%`}
+          />
+        )}
+        <Text role="caption" tone="tertiary" as="p">
+          {compoundingDays === null
+            ? 'This count could not be read just now. Nothing is lost — it is a read that failed, and reloading usually resolves it.'
+            : recordFraming(compoundingDays, windowDays)}
+        </Text>
+      </Stack>
+    </PageHero>
   );
 }

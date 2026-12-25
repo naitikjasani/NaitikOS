@@ -10,8 +10,12 @@ import {
   CardHeader,
   Grid,
   Inline,
+  Metric,
+  PageHero,
   Stack,
   Text,
+  axisLabel,
+  dayIndex,
 } from '@naitikos/design-system';
 import type { BarDatum } from '@naitikos/design-system';
 
@@ -137,14 +141,7 @@ export function MoneyOverviewScreen({
     <PageSections>
       {/* 1 — Act. This pillar has one write worth putting above the fold: the
           statement import, which is what makes every figure below it true. */}
-      <Inline gap="3" wrap>
-        <Button asChild variant="primary">
-          <Link href="/money/transactions">Import a statement</Link>
-        </Button>
-        <Button asChild variant="secondary">
-          <Link href="/money/accounts">Update a balance</Link>
-        </Button>
-      </Inline>
+      <MoneyHero overview={overview} />
 
       {/* 2 — Attend. Both are statements about the *data*, not about the
           operator's finances — which is the only kind of thing this band is
@@ -311,6 +308,37 @@ export function MoneyOverviewScreen({
         ))}
       </Stack>
     </PageSections>
+  );
+}
+
+/** The month's spend, and the two writes that keep every figure true. */
+function MoneyHero({ overview }: { readonly overview: MoneyOverview }): ReactNode {
+  const actions = (
+    <Inline gap="3" wrap>
+      <Button asChild variant="primary">
+        <Link href="/money/transactions">Import a statement</Link>
+      </Button>
+      <Button asChild variant="secondary">
+        <Link href="/money/accounts">Update a balance</Link>
+      </Button>
+    </Inline>
+  );
+  if (overview.monthSpent === null) return actions;
+
+  const start = dayIndex(overview.monthStartDayKey);
+  const since = start === null ? overview.monthStartDayKey : axisLabel(start);
+  /* Outflows only: the same total as the chart below, so the two always agree. */
+  return (
+    <PageHero
+      label={`Spent since ${since}`}
+      figure={overview.monthSpent}
+      context={`${String(overview.monthTransactions)} transactions`}
+      action={actions}
+    >
+      <Metric label="Net worth" value={overview.netWorth} absent="no balances yet" size="sm" />
+      <Metric label="Budgets in force" value={overview.activeBudgets} size="sm" />
+      <Metric label="Subscriptions" value={overview.activeSubscriptions} size="sm" />
+    </PageHero>
   );
 }
 

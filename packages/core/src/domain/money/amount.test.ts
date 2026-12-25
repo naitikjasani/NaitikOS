@@ -91,7 +91,7 @@ describe('formatAmount', () => {
   });
 
   it('omits the fractional part for a currency that has none', () => {
-    expect(formatAmount(money(1250n, 'JPY'))).toBe('¥1250');
+    expect(formatAmount(money(1250n, 'JPY'))).toBe('¥1,250');
   });
 
   it('leads with the sign so both forms read the same way round', () => {
@@ -102,6 +102,15 @@ describe('formatAmount', () => {
   it('pads the minor units rather than dropping them', () => {
     expect(formatAmount(money(5n))).toBe('₹0.05');
     expect(formatAmount(money(0n))).toBe('₹0.00');
+  });
+
+  it('groups rupees the Indian way and other currencies in threes', () => {
+    expect(formatAmount(money(99_900n))).toBe('₹999.00');
+    expect(formatAmount(money(5_985_700n))).toBe('₹59,857.00');
+    expect(formatAmount(money(59_452_000n))).toBe('₹5,94,520.00');
+    expect(formatAmount(money(-1_234_567_800n))).toBe('-₹1,23,45,678.00');
+    expect(formatAmount(money(123_456_789n, 'USD'))).toBe('$1,234,567.89');
+    expect(formatAmount(money(1_250_000n, 'JPY'))).toBe('¥1,250,000');
   });
 });
 

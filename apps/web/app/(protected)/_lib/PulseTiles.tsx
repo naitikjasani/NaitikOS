@@ -1,8 +1,8 @@
 'use client';
 
 /**
- * The Body overview's live tiles: the latest reading from each module that
- * records one, and the way into it.
+ * Live tiles: the latest reading from a module that records one, and the way
+ * into it. Body shows its own modules; Today shows one from each pillar.
  *
  * Each tile wears its own section colour (ADR-0022), so on this page Gym is
  * ember and Sleep violet even though the page itself is Body aqua. A tile
@@ -30,6 +30,9 @@ import { queryKeys } from '@/lib/query/QueryProvider';
 
 const WEIGHT = 'body.weight';
 const SLEEP = 'body.sleep.duration';
+const MOOD = 'mind.mood';
+
+export type PulseTile = 'gym' | 'weight' | 'sleep' | 'mood';
 const WINDOW_DAYS = 30;
 const DAY_MS = 86_400_000;
 
@@ -47,10 +50,16 @@ function seriesFor(response: ObservationsResponse | undefined, key: string): rea
     .map((day) => day.value);
 }
 
-export function BodyPulse({ todayDayKey }: { readonly todayDayKey: string }): ReactNode {
+export function PulseTiles({
+  todayDayKey,
+  tiles,
+}: {
+  readonly todayDayKey: string;
+  readonly tiles: readonly PulseTile[];
+}): ReactNode {
   const params = useMemo(
     () => ({
-      metricKeys: `${WEIGHT},${SLEEP}`,
+      metricKeys: `${WEIGHT},${SLEEP},${MOOD}`,
       from: isoFromMillis(systemClock.nowMillis() - WINDOW_DAYS * DAY_MS),
       limit: 500,
     }),
@@ -77,6 +86,7 @@ export function BodyPulse({ todayDayKey }: { readonly todayDayKey: string }): Re
 
   const weights = seriesFor(readings.data, WEIGHT);
   const nights = seriesFor(readings.data, SLEEP).slice(-14);
+  const moods = seriesFor(readings.data, MOOD).slice(-14);
 
   const recent = sessions.data?.recent ?? [];
   const weekStart = shiftDayKey(todayDayKey, -6) ?? todayDayKey;
@@ -88,9 +98,10 @@ export function BodyPulse({ todayDayKey }: { readonly todayDayKey: string }): Re
     .map((summary) => summary.setCount)
     .reverse();
 
-  return (
-    <Grid gap="4" minColumnWidth="15rem">
+  const rendered: Record<PulseTile, ReactNode> = {
+    gym: (
       <LiveTile
+        key="gym"
         href="/body/gym"
         pillar="gym"
         label="Training days, last 7"
@@ -98,7 +109,10 @@ export function BodyPulse({ todayDayKey }: { readonly todayDayKey: string }): Re
         {...(sets.length > 1 ? { series: sets } : {})}
         footnote="Line shows sets per session"
       />
+    ),
+    weight: (
       <LiveTile
+        key="weight"
         href="/body/composition"
         pillar="body"
         label="Bodyweight"
@@ -108,7 +122,10 @@ export function BodyPulse({ todayDayKey }: { readonly todayDayKey: string }): Re
         {...(weights.length > 1 ? { series: weights } : {})}
         footnote={`Line shows the last ${String(WINDOW_DAYS)} days`}
       />
+    ),
+    sleep: (
       <LiveTile
+        key="sleep"
         href="/body/sleep"
         pillar="sleep"
         label="Sleep, latest night"
@@ -118,6 +135,26 @@ export function BodyPulse({ todayDayKey }: { readonly todayDayKey: string }): Re
         {...(nights.length > 1 ? { series: nights } : {})}
         footnote="Line shows the last 14 nights"
       />
+    ),
+    // Mood is shown as a position on its line, never coloured (§8.2).
+    mood: (
+      <LiveTile
+        key="mood"
+        href="/mind/mood"
+        pillar="mind"
+        label="Mood, latest day"
+        value={moods.at(-1) ?? null}
+        unit="of 5"
+        precision={1}
+        {...(moods.length > 1 ? { series: moods } : {})}
+        footnote="Line shows the last 14 days"
+      />
+    ),
+  };
+
+  return (
+    <Grid gap="3" minColumnWidth="10rem">
+      {tiles.map((tile) => rendered[tile])}
     </Grid>
   );
 }
