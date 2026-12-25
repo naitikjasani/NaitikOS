@@ -125,9 +125,16 @@ function Grid({
     if (months.at(-1)?.label !== label) months.push({ column, label });
   }
 
+  /*
+   * Columns are capped at 28px. With `1fr` and square cells, a short window in
+   * a wide container drew 190px day cells: four weeks filled a laptop screen.
+   * The month row uses the same template so its labels stay over their weeks.
+   */
+  const template = `auto repeat(${String(columns)}, minmax(8px, 28px))`;
+
   return (
     <div className="nos-grid" role="group" aria-label="Adherence calendar">
-      <div className="nos-grid__months">
+      <div className="nos-grid__months" style={{ gridTemplateColumns: template }}>
         {months.map((month) => (
           <span
             key={month.label}
@@ -139,7 +146,7 @@ function Grid({
         ))}
       </div>
 
-      <div className="nos-grid__body" style={{ gridTemplateColumns: `auto repeat(${String(columns)}, 1fr)` }}>
+      <div className="nos-grid__body" style={{ gridTemplateColumns: template }}>
         {WEEKDAY_INITIALS.map((initial, weekday) => (
           <Row
             key={weekday}

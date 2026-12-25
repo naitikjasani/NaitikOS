@@ -9,6 +9,8 @@ import {
   CardHeader,
   Grid,
   Inline,
+  Metric,
+  PageHero,
   Stack,
   Text,
 } from '@naitikos/design-system';
@@ -67,14 +69,7 @@ export function WorkOverviewScreen({ overview }: { readonly overview: WorkOvervi
     <PageSections>
       {/* 1 — Act. §4.8's protocol is one line on the day it ships, so the door
           to writing that line is the first control on the page. */}
-      <Inline gap="3" wrap>
-        <Button asChild variant="primary">
-          <Link href="/work/career">Log something shipped</Link>
-        </Button>
-        <Button asChild variant="secondary">
-          <Link href="/work/tasks">Open the task board</Link>
-        </Button>
-      </Inline>
+      <WorkHero overview={overview} activeProjects={active.length} />
 
       {/* 2 — Attend. Both conditional, and neither is rendered as a placeholder
           when there is nothing to say. */}
@@ -270,5 +265,41 @@ export function WorkOverviewScreen({ overview }: { readonly overview: WorkOvervi
         </CardBody>
       </Card>
     </PageSections>
+  );
+}
+
+/** Tasks closed over the window, and the two doors this pillar is opened for. */
+function WorkHero({
+  overview,
+  activeProjects,
+}: {
+  readonly overview: WorkOverview;
+  readonly activeProjects: number;
+}): ReactNode {
+  const actions = (
+    <Inline gap="3" wrap>
+      <Button asChild variant="primary">
+        <Link href="/work/career">Log something shipped</Link>
+      </Button>
+      <Button asChild variant="secondary">
+        <Link href="/work/tasks">Open the task board</Link>
+      </Button>
+    </Inline>
+  );
+  const total = overview.closures.reduce((sum, day) => sum + day.closed, 0);
+  if (total === 0) return actions;
+
+  const perDay = overview.closures.map((day) => day.closed);
+  const lastWeek = perDay.slice(-7).reduce((sum, count) => sum + count, 0);
+  return (
+    <PageHero
+      label={`Tasks closed, last ${String(overview.closures.length)} days`}
+      figure={String(total)}
+      context={total === 1 ? 'task' : 'tasks'}
+      action={actions}
+    >
+      <Metric label="Closed, last 7 days" value={lastWeek} series={perDay} hint={`line shows ${String(perDay.length)} days`} size="sm" />
+      <Metric label="Active projects" value={activeProjects} size="sm" />
+    </PageHero>
   );
 }

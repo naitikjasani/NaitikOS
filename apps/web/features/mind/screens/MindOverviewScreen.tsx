@@ -13,6 +13,8 @@ import {
   ErrorState,
   Inline,
   LoadingState,
+  Metric,
+  PageHero,
   Stack,
   Text,
   TrendChart,
@@ -93,14 +95,7 @@ export function MindOverviewScreen({
           and the journal is the other thing this pillar is opened to do. Both
           were reachable only by scrolling past three charts to a caption-sized
           link at the bottom of the page. */}
-      <Inline gap="3" wrap>
-        <Button asChild variant="primary">
-          <Link href="/today/close">Record today</Link>
-        </Button>
-        <Button asChild variant="secondary">
-          <Link href="/mind/journal">Write in the journal</Link>
-        </Button>
-      </Inline>
+      <MindHero scales={data.scales} />
 
       {/*
         2 — Attend. The invitation, and only on a settled stretch.
@@ -351,3 +346,53 @@ type MindAnnotations = readonly {
   readonly medicationId: string;
   readonly label: string;
 }[];
+
+/**
+ * The recent mood average against its own baseline, and the two things this
+ * pillar is opened to do. Uncoloured, like every reading here (§8.2): the
+ * figure and its baseline sit side by side and the difference is read, not
+ * signalled.
+ */
+function MindHero({ scales }: { readonly scales: readonly ScaleSeries[] }): ReactNode {
+  const actions = (
+    <Inline gap="3" wrap>
+      <Button asChild variant="primary">
+        <Link href="/today/close">Record today</Link>
+      </Button>
+      <Button asChild variant="secondary">
+        <Link href="/mind/journal">Write in the journal</Link>
+      </Button>
+    </Inline>
+  );
+  const mood = scales.find((scale) => scale.id === 'mood');
+  if (mood === undefined || mood.movement.recent === null) return actions;
+
+  const others = scales.filter((scale) => scale.id !== 'mood');
+  return (
+    <PageHero
+      label={`Mood, last ${String(mood.movement.recentDays)} recorded days`}
+      figure={mood.movement.recent.toFixed(1)}
+      context={
+        mood.movement.baseline === null
+          ? 'of 5'
+          : `of 5, baseline ${mood.movement.baseline.toFixed(1)}`
+      }
+      action={actions}
+    >
+      {others.map((scale) => (
+        <Metric
+          key={scale.id}
+          label={`${scale.label}, recent average`}
+          value={scale.movement.recent}
+          precision={1}
+          unit="of 5"
+          {...(scale.movement.baseline === null
+            ? {}
+            : { hint: `baseline ${scale.movement.baseline.toFixed(1)}` })}
+          {...(scale.points.length > 1 ? { series: scale.points.slice(-14).map((point) => point.value) } : {})}
+          size="sm"
+        />
+      ))}
+    </PageHero>
+  );
+}

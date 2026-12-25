@@ -22,6 +22,10 @@ import {
   DateField,
   EmptyState,
   Inline,
+  Metric,
+  PageHero,
+  axisLabel,
+  dayIndex,
   Stack,
   Text,
   TextField,
@@ -77,6 +81,8 @@ export function SleepScreen({
 
   return (
     <PageSections>
+      <SleepHero board={board} />
+
       <LogNight
         board={board}
         zone={zone}
@@ -150,6 +156,51 @@ export function SleepScreen({
         )}
       </Stack>
     </PageSections>
+  );
+}
+
+/**
+ * The latest night, and the window it sits in. A reading, so uncoloured
+ * (§8.2); the 8-hour target stays where it already is, in the card below,
+ * stated as a setting rather than a finding.
+ */
+function SleepHero({ board }: { readonly board: SleepBoard }): ReactNode {
+  const latest = board.nights.find((night) => night.durationHours !== null);
+  if (latest === undefined || latest.durationHours === null) return null;
+
+  const recent = board.series
+    .map((day) => day.durationHours)
+    .filter((hours): hours is number => hours !== null);
+  const report = board.consistency;
+  const index = dayIndex(latest.dayKey);
+  const ending = index === null ? latest.dayKey : axisLabel(index);
+
+  return (
+    <PageHero
+      label={`Latest night, ending ${ending}`}
+      figure={Number(latest.durationHours).toFixed(1)}
+      context="hours asleep"
+    >
+      <Metric
+        label={`Mean, last ${String(board.windowDays)} nights`}
+        value={report.meanDurationHours}
+        unit="h"
+        precision={1}
+        {...(recent.length > 1 ? { series: recent } : {})}
+        size="sm"
+      />
+      <Metric
+        label="Midpoint spread"
+        value={report.midpointSpreadMinutes === null ? null : `± ${String(Math.round(report.midpointSpreadMinutes))}`}
+        unit="min"
+        size="sm"
+      />
+      <Metric
+        label="Nights recorded"
+        value={`${String(report.nights)} of ${String(board.windowDays)}`}
+        size="sm"
+      />
+    </PageHero>
   );
 }
 

@@ -11,7 +11,13 @@
  */
 
 import type { Database } from '@naitikos/db';
-import { createExerciseRepository, createMoneyRepository, registerMedication } from '@naitikos/db';
+import {
+  createExerciseRepository,
+  createMoneyRepository,
+  createSleepRepository,
+  createWorkRepository,
+  registerMedication,
+} from '@naitikos/db';
 import type { ImportedTransaction } from '@naitikos/db';
 import { uuidV7 } from '@naitikos/shared';
 import type { ObservationInput } from '@naitikos/core';
@@ -22,6 +28,9 @@ import {
   systemClock,
   validateAccount,
   validateBudget,
+  validateProject,
+  validateSleepNight,
+  validateTask,
   type SpendCategory,
 } from '@naitikos/core';
 
@@ -103,6 +112,7 @@ export async function seedDemoHistory(db: Database, now: Date): Promise<void> {
   // Last, and from its own generator, so adding it changed none of the data
   // above: the earlier sections draw the same numbers they always did.
   await seedMoney(db, clock, generator(20_261_227));
+  await seedWork(db, clock);
 }
 
 /** Ninety mornings of weight, plus steps and resting heart rate. */
@@ -188,6 +198,7 @@ async function seedDailyCloses(
     [31, 'Weekend trip, no gym. Lots of walking instead.'],
     [44, 'Started the vitamin D routine properly this week.'],
   ]);
+  const sleep = createSleepRepository(db);
 
   for (let daysAgo = 60; daysAgo >= 1; daysAgo -= 1) {
     if (random() < 0.08) continue; // Missed evenings happen.
@@ -211,6 +222,32 @@ async function seedDailyCloses(
       await recordDailyClose(db, { dayKey: clock.dayKey(daysAgo), zone: ZONE, answers }, ENVELOPE),
       `close ${clock.dayKey(daysAgo)}`,
     );
+
+    // The same night on the sleep log, so /body/sleep agrees with the Close.
+    // Timing is derived, not drawn, so the generator's sequence is unchanged:
+    // lights out between 22:40 and 23:30, in bed 20 minutes longer than asleep.
+    const bedAt = clock.at(daysAgo + 1, 22, 40 + ((daysAgo * 37) % 50));
+    if (bedAt !== null) {
+      const wokeAt = bedAt + Math.round((sleepHours + 1 / 3) * 3_600_000);
+      const night = must(
+        validateSleepNight({
+          id: id(),
+          dayKey: clock.dayKey(daysAgo),
+          zone: ZONE,
+          bedAt: isoFromMillis(bedAt),
+          wokeAt: isoFromMillis(wokeAt),
+          durationHours: fixed(sleepHours, 2),
+          quality: clamp(Math.round(sleepHours - 3.2), 1, 5),
+          latencyMinutes: 10 + ((daysAgo * 13) % 20),
+          wakings: rough ? 2 : (daysAgo % 4 === 0 ? 1 : 0),
+          disturbance: null,
+          disturbanceNote: null,
+          note: null,
+        }),
+        'sleep night',
+      );
+      must(await sleep.recordNight(night), `sleep ${clock.dayKey(daysAgo)}`);
+    }
   }
 }
 
@@ -526,5 +563,73 @@ async function seedMoney(db: Database, clock: Clock, random: () => number): Prom
       `budget ${category}`,
     );
     must(await money.saveBudget(valid), `budget ${category}`);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Work                                                                */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Three projects and their tasks: most closed over the last four weeks, a few
+ * still open. Fixed, not drawn, so the closing days are the same every time.
+ */
+async function seedWork(db: Database, clock: Clock): Promise<void> {
+  const work = createWorkRepository(db);
+
+  const project = async (name: string, description: string): Promise<string> => {
+    const valid = must(validateProject({ id: id(), name, description }), `project ${name}`);
+    return must(await work.createProject(valid), `project ${name}`).id;
+  };
+  const api = await project('Payments API v2', 'Idempotent charges and a cleaner refund flow.');
+  const tracker = await project('Habit tracker side project', 'A small app to learn React Native properly.');
+  const talk = await project('Team tech talk', 'Twenty minutes on caching strategies.');
+
+  /* [project, title, closed days ago or null when open, due in days when open] */
+  const TASKS: readonly (readonly [string, string, number | null, number | null])[] = [
+    [api, 'Write the idempotency-key middleware', 26, null],
+    [api, 'Add retries with jitter to the webhook sender', 23, null],
+    [api, 'Load-test the charge endpoint', 19, null],
+    [api, 'Document the refund states', 15, null],
+    [api, 'Fix the double-refund race', 12, null],
+    [api, 'Migrate old refunds to the new table', 8, null],
+    [api, 'Review alerting thresholds with on-call', 4, null],
+    [api, 'Remove the v1 endpoints behind a flag', null, 9],
+    [tracker, 'Set up the Expo project', 25, null],
+    [tracker, 'Local storage for streaks', 18, null],
+    [tracker, 'Reminder notifications', 11, null],
+    [tracker, 'Dark mode', 6, null],
+    [tracker, 'Publish a test build to friends', null, 14],
+    [talk, 'Outline the talk', 21, null],
+    [talk, 'Build the cache-stampede demo', 9, null],
+    [talk, 'Dry run with two colleagues', 2, null],
+    [talk, 'Give the talk', null, 3],
+    [api, 'Write the post-incident note for the timeout', 1, null],
+  ];
+
+  for (const [projectId, title, closedDaysAgo, dueInDays] of TASKS) {
+    const valid = must(
+      validateTask({
+        id: id(),
+        title,
+        projectId,
+        dueDayKey: dueInDays === null ? null : clock.dayKey(-dueInDays),
+      }),
+      `task ${title}`,
+    );
+    const task = must(await work.createTask(valid), `task ${title}`);
+    if (closedDaysAgo === null) continue;
+    const at = clock.at(closedDaysAgo, 17, (closedDaysAgo * 7) % 50);
+    if (at === null) continue;
+    must(
+      await work.closeTask({
+        id: task.id,
+        status: 'done',
+        at: isoFromMillis(at),
+        dayKey: clock.dayKey(closedDaysAgo),
+        zone: ZONE,
+      }),
+      `close ${title}`,
+    );
   }
 }

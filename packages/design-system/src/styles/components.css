@@ -1916,12 +1916,12 @@
 .nos-grid__body {
   display: grid;
   gap: 2px;
+  justify-content: start;
 }
 
 .nos-grid__months {
   font-size: var(--typography-caption-font-size);
   color: var(--color-text-tertiary);
-  grid-auto-columns: 1fr;
 }
 
 .nos-grid__month {
