@@ -43,7 +43,8 @@ const MOOD = 'mind.mood';
 
 export type PulseTile = 'gym' | 'weight' | 'sleep' | 'mood';
 const WINDOW_DAYS = 30;
-const DAY_MS = 86_400_000;
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
 
 type ObservationsResponse = {
   readonly observations: readonly Observation[];
@@ -64,7 +65,8 @@ function useReadings() {
   const params = useMemo(
     () => ({
       metricKeys: `${WEIGHT},${SLEEP},${MOOD}`,
-      from: isoFromMillis(systemClock.nowMillis() - WINDOW_DAYS * DAY_MS),
+      // To the hour, so the tiles and the charts share one cache key.
+      from: isoFromMillis(Math.floor(systemClock.nowMillis() / HOUR_MS) * HOUR_MS - WINDOW_DAYS * DAY_MS),
       limit: 500,
     }),
     [],
