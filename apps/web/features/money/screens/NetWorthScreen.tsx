@@ -6,6 +6,7 @@ import type { ChartData } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { NetWorthBoard } from '@/lib/platform/money';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/money/networth` — §3.2's "net worth over time".
@@ -134,7 +135,7 @@ export function NetWorthScreen({ board }: { readonly board: NetWorthBoard }): Re
           {readings.length === 0
             ? 'No balance has been read in this window, so the line is drawn empty rather than hidden. Missing data is shown as missing.'
             : `${String(readings.length)} ${readings.length === 1 ? 'day carries' : 'days carry'} a reading in the last ${String(board.windowDays)} days${
-                latest === null ? '' : `, the most recent on ${latest.dayKey}`
+                latest === null ? '' : `, the most recent on ${displayDay(latest.dayKey)}`
               }.`}
         </Text>
         {latest?.label !== null && latest?.label !== undefined && (

@@ -8,6 +8,8 @@ import { IconButton } from '../components/Button';
 import { Badge } from '../components/Display';
 import { Text } from '../primitives/Text';
 import { Inline, Stack } from '../primitives/Layout';
+import { axisLabel, dayIndex } from './calendar';
+import { formatTick, resolveYDomain } from './scales';
 import {
   seriesColorVar,
   validateChartData,
@@ -84,7 +86,6 @@ export function ChartFrame({
   const [showTable, setShowTable] = useState(false);
 
   const problems = validateChartData(form, data);
-  const isTruncated = !data.yAxis.zeroBaseline;
 
   /*
    * Empty means "nothing to plot", not "no series".
@@ -96,6 +97,11 @@ export function ChartFrame({
   const isEmpty = !data.series.some((series) =>
     series.points.some((point) => point.value !== null && Number.isFinite(point.value)),
   );
+
+  // From the domain the plot actually draws, not from the caller's config: an
+  // axis fitted to the data has no configured minimum to print.
+  const yDomain = resolveYDomain(data.series, data.yAxis);
+  const isTruncated = !isEmpty && !data.yAxis.zeroBaseline && yDomain.isTruncated;
 
   /*
    * §8.9(5)/§8.13 want the legend because colour must never be the only
@@ -150,8 +156,7 @@ export function ChartFrame({
       {isTruncated && (
         <Inline gap="1">
           <Badge tone="neutral" icon="status.info">
-            Axis starts at {String(data.yAxis.min ?? '—')}
-            {data.yAxis.unit ?? ''}, not zero
+            {`Axis starts at ${formatTick(yDomain.min, yDomain.step)}${data.yAxis.unit === undefined ? '' : ` ${data.yAxis.unit}`}, not zero`}
           </Badge>
         </Inline>
       )}
@@ -195,7 +200,7 @@ export function ChartFrame({
       )}
 
       {showTable ? (
-        <ChartDataTable id={tableId} data={data} />
+        <ChartDataTable id={tableId} data={data} byCategory={form === 'bar' && !isDated(data)} />
       ) : (
         <div
           className="nos-chart__plot"
@@ -227,7 +232,9 @@ export function ChartFrame({
       {/* Annotations listed in text, not only drawn.
           §8.9(2) requires the markers; listing them also makes them available
           to a screen reader, which cannot see a vertical line. */}
-      {data.annotations !== undefined && data.annotations.length > 0 && (
+      {/* A drawn trend carries its own numbered key, so listing them again
+          underneath would say everything twice. */}
+      {(form !== 'trend' || showTable) && data.annotations !== undefined && data.annotations.length > 0 && (
         <Stack gap="1">
           <Text role="caption" tone="tertiary">
             Interventions shown
@@ -273,7 +280,37 @@ export function ChartFrame({
  *
  * A gap renders as an em dash, never as 0 — consistent with §8.9(3).
  */
-function ChartDataTable({ id, data }: { readonly id: string; readonly data: ChartData }): ReactNode {
+function ChartDataTable({
+  id,
+  data,
+  byCategory,
+}: {
+  readonly id: string;
+  readonly data: ChartData;
+  /** A categorical bar chart: one row per category, not one column. */
+  readonly byCategory: boolean;
+}): ReactNode {
+  if (byCategory) {
+    return (
+      <div className="nos-chart__table-wrap" id={id}>
+        <table className="nos-table">
+          <caption className="nos-visually-hidden">Underlying values</caption>
+          <tbody>
+            {data.series.map((series) => (
+              <tr key={series.id}>
+                <th scope="row">{series.label}</th>
+                <td className="nos-table__num">
+                  {series.points[0]?.value ?? '—'}
+                  {series.unit === undefined ? '' : ` ${series.unit}`}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+  }
+
   // Union of every timestamp across series, so a point missing from one series
   // still gets a row and reads as a gap rather than vanishing.
   const timestamps = [...new Set(data.series.flatMap((s) => s.points.map((p) => p.at)))].sort();
@@ -296,7 +333,7 @@ function ChartDataTable({ id, data }: { readonly id: string; readonly data: Char
         <tbody>
           {timestamps.map((at) => (
             <tr key={at}>
-              <th scope="row">{at}</th>
+              <th scope="row">{dayLabel(at)}</th>
               {data.series.map((series) => {
                 const point = series.points.find((p) => p.at === at);
                 return (
@@ -311,4 +348,15 @@ function ChartDataTable({ id, data }: { readonly id: string; readonly data: Char
       </table>
     </div>
   );
+}
+
+/** `25 Dec 26` for a day key; anything else is printed as it came. */
+function dayLabel(at: string): string {
+  const index = dayIndex(at);
+  return index === null ? at : axisLabel(index, true);
+}
+
+/** Whether the points are days rather than one total per category. */
+function isDated(data: ChartData): boolean {
+  return data.series.some((series) => series.points.some((point) => dayIndex(point.at) !== null));
 }

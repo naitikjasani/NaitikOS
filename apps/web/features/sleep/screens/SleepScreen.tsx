@@ -29,11 +29,13 @@ import {
   Stack,
   Text,
   TextField,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { SleepBoard } from '@/lib/platform/sleep';
 import { recordNight } from '../services/sleepClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/body/sleep` — §4.6.
@@ -129,13 +131,13 @@ export function SleepScreen({
             description="Duration and quality also arrive through the Daily Close. This page is for the timing the ritual does not ask for."
           />
         ) : (
-          board.nights.map((night) => (
+          <CardGroup>{board.nights.map((night) => (
             <Card key={night.id} variant="outlined">
               <CardBody>
                 <Inline gap="3" align="center" justify="between">
                   <Stack gap="1">
                     <Text role="body" as="span">
-                      {night.dayKey}
+                      {displayDay(night.dayKey)}
                     </Text>
                     <Text role="caption" tone="tertiary">
                       {describeNight(night)}
@@ -152,7 +154,7 @@ export function SleepScreen({
                 </Inline>
               </CardBody>
             </Card>
-          ))
+          ))}</CardGroup>
         )}
       </Stack>
     </PageSections>

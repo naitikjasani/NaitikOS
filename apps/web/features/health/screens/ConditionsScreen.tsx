@@ -23,6 +23,7 @@ import {
   Stack,
   Text,
   TextField,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -212,7 +213,7 @@ export function ConditionsScreen({
           description="Diagnoses, suspected and confirmed, with when they began and when you learned about them."
         />
       ) : (
-        <Stack gap="2">
+        <CardGroup>
           {conditions.map((condition) => (
             <Card key={condition.id} variant="outlined">
               <CardBody>
@@ -253,7 +254,7 @@ export function ConditionsScreen({
               </CardBody>
             </Card>
           ))}
-        </Stack>
+        </CardGroup>
       )}
     </PageSections>
   );

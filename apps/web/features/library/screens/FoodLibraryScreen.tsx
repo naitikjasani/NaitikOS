@@ -2,7 +2,17 @@
 
 import { useMemo, useState, type ReactNode } from 'react';
 import { PROTEIN_SOURCE_LABELS } from '@naitikos/core';
-import { Badge, Card, CardBody, EmptyState, Inline, SearchField, Stack, Text } from '@naitikos/design-system';
+import {
+  Badge,
+  Card,
+  CardBody,
+  EmptyState,
+  Inline,
+  SearchField,
+  Stack,
+  Text,
+  CardGroup,
+} from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { FoodEntry, FoodLibraryBoard } from '@/lib/platform/library';
@@ -63,11 +73,11 @@ export function FoodLibraryScreen({ board }: { readonly board: FoodLibraryBoard 
       {matched.length === 0 ? (
         <EmptyState icon="action.search" title="Nothing matches" description="Try a shorter word." />
       ) : (
-        <Stack gap="2">
+        <CardGroup>
           {matched.map((entry) => (
             <FoodCard key={entry.food.id} entry={entry} />
           ))}
-        </Stack>
+        </CardGroup>
       )}
     </PageSections>
   );

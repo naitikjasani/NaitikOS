@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useMemo, type ReactNode } from 'react';
-import { Breadcrumbs } from '@naitikos/design-system';
+import { Breadcrumbs, Icon, type Crumb } from '@naitikos/design-system';
 
 import { ancestorCrumbs } from './navigation-tree';
 
@@ -36,7 +36,7 @@ import { ancestorCrumbs } from './navigation-tree';
  */
 export function PageBreadcrumbs({ title }: { readonly title: string }): ReactNode {
   const pathname = usePathname();
-  const crumbs = useMemo(() => {
+  const crumbs = useMemo((): readonly Crumb[] => {
     const ancestors = ancestorCrumbs(pathname);
     if (ancestors.length === 0) return [];
     return [...ancestors, { label: title }];
@@ -44,12 +44,23 @@ export function PageBreadcrumbs({ title }: { readonly title: string }): ReactNod
 
   if (crumbs.length === 0) return null;
 
+  const parent = crumbs.at(-2);
+
   return (
-    <Breadcrumbs
-      crumbs={crumbs}
-      className="page__crumbs"
-      // Injected so the design system never imports a router (§6.2).
-      renderLink={(href, children) => <Link href={href}>{children}</Link>}
-    />
+    <>
+      {/* A phone has room for one step back, not the whole trail. CSS shows
+          one of the two, so only one is ever in the accessibility tree. */}
+      {parent?.href !== undefined && (
+        <Link href={parent.href} className="page__back">
+          <Icon name="nav.previous" label={null} size="md" />
+          {parent.label}
+        </Link>
+      )}
+      <Breadcrumbs
+        crumbs={crumbs}
+        className="page__crumbs"
+        renderLink={(href, children) => <Link href={href}>{children}</Link>}
+      />
+    </>
   );
 }

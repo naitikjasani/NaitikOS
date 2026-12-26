@@ -26,6 +26,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   Button,
@@ -56,6 +57,9 @@ export type QuickCaptureProps = {
 
 export function QuickCapture({ zone }: QuickCaptureProps): ReactNode {
   const queryClient = useQueryClient();
+  // The Daily Close is itself capture, and its Next button sits where this
+  // button floats.
+  const isGuidedFlow = usePathname() === '/today/close';
   /*
    * Which sheet is open lives in the shell store, not here.
    *
@@ -286,26 +290,16 @@ export function QuickCapture({ zone }: QuickCaptureProps): ReactNode {
         phone screen a right hand reaches without regripping, which is the same
         argument §8.12 makes for bottom sheets.
       */}
-      {first !== undefined && (
+      {first !== undefined && !isGuidedFlow && (
         <IconButton
           icon="action.add"
           label="Quick capture"
           variant="primary"
-          size="lg"
+          size="md"
           onClick={() => {
             open(first);
           }}
-          style={{
-            position: 'fixed',
-            insetInlineEnd: 'var(--space-4)',
-            insetBlockEnd:
-              'calc(var(--app-bottom-nav-height) + var(--space-4) + env(safe-area-inset-bottom))',
-            zIndex: 'var(--z-index-sticky)',
-            /* Round, and raised by lightness rather than by a shadow — §8.7:
-               "elevation is conveyed by lightness, not shadow, since shadows
-               are near-invisible on dark surfaces", and dark is the default. */
-            borderRadius: 'var(--radius-full)',
-          }}
+          className="capture-button"
         />
       )}
 

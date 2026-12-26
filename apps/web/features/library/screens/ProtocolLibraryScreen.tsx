@@ -1,7 +1,16 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ROUTINE_PERIOD_LABELS, type RoutineKind } from '@naitikos/core';
-import { Badge, Card, CardBody, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
+import {
+  Badge,
+  Card,
+  CardBody,
+  EmptyState,
+  Inline,
+  Stack,
+  Text,
+  CardGroup,
+} from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { ProtocolEntry, ProtocolLibraryBoard } from '@/lib/platform/library';
@@ -58,9 +67,9 @@ export function ProtocolLibraryScreen({ board }: { readonly board: ProtocolLibra
         <Link href="/mind/meds">the medication register</Link>, and ticked off there rather than here.
       </Text>
 
-      {board.protocols.map((entry) => (
+      <CardGroup>{board.protocols.map((entry) => (
         <ProtocolCard key={entry.routine.id} entry={entry} productNames={board.productNames} />
-      ))}
+      ))}</CardGroup>
 
       {/* The gap, stated. See the file header. */}
       <Text role="caption" tone="tertiary">

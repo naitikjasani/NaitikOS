@@ -47,7 +47,13 @@
   );
   --topbar-height: calc(var(--size-touch-target) + var(--space-3));
   --hairline: var(--space-px);
+  /* Bars let a little of the page through, blurred, so content is felt to run
+     under them. Mostly opaque: text on a bar must not depend on what is behind. */
+  --chrome-bg: color-mix(in oklab, var(--nav-bg) 86%, transparent);
+  --chrome-blur: blur(calc(var(--blur-scrim) * 2.5)) saturate(1.6);
   --rule-emphasis: calc(var(--space-px) * 2);
+  /* Reserved at the foot of every page, so the button never covers the last row. */
+  --capture-button-size: var(--space-12);
   --app-bottom-nav-height: calc(var(--size-touch-target) + var(--space-2));
 }
 
@@ -87,7 +93,8 @@
    * never covers the navigation. Set to 0 at `lg`, where the tab bar is gone.
    */
   padding-bottom: calc(
-    var(--space-6) + var(--app-bottom-nav-height, 0px) + env(safe-area-inset-bottom)
+    var(--space-6) + var(--capture-button-size) + var(--space-4) +
+      var(--app-bottom-nav-height, 0px) + env(safe-area-inset-bottom)
   );
 }
 
@@ -321,7 +328,6 @@
 
 .sidebar__section-heading {
   padding-inline: var(--space-3);
-  text-transform: uppercase;
 }
 
 .sidebar__list,
@@ -431,9 +437,9 @@
 .nav-link.is-active {
   background: var(--nav-item-bg-active);
   color: var(--nav-item-text-active);
-  /* The active indicator is a shape as well as a colour — §8.13 forbids colour
-     as the sole carrier of state. */
-  box-shadow: inset var(--rule-emphasis) 0 0 var(--nav-item-indicator);
+}
+.nav-link.is-active > .nos-text {
+  font-weight: var(--font-weight-semibold);
 }
 
 /**
@@ -480,9 +486,8 @@
   border-top: var(--hairline) solid var(--nav-border);
   /* Opaque, not translucent: content scrolling behind a blurred bar reduces
      the contrast of the labels below the §8.13 threshold. */
-  background: var(--nav-bg);
-  /* The home indicator. Without this the bottom row of targets sits under it on
-     every notched iPhone, which is the single most common PWA defect. */
+  background: var(--chrome-bg);
+  backdrop-filter: var(--chrome-blur);
   padding-bottom: env(safe-area-inset-bottom);
 }
 
@@ -545,7 +550,10 @@
 }
 
 .tab-link.is-active {
-  color: var(--nav-item-text-active);
+  color: var(--color-pillar-strong);
+}
+.tab-link.is-active > .nos-text {
+  font-weight: var(--font-weight-semibold);
 }
 
 /* "More" while the current route is outside the four tabs. Without it the whole
@@ -557,17 +565,6 @@
 /* The active tab carries a bar as well as a colour change (§8.13). Centred
    explicitly: a statically-positioned pseudo-element resolves to the start
    edge, which put the marker over the wrong side of the icon. */
-.tab-link.is-active::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  inset-inline-start: 50%;
-  transform: translateX(-50%);
-  width: var(--space-6);
-  height: var(--rule-emphasis);
-  border-radius: var(--radius-full);
-  background: var(--nav-item-indicator);
-}
 
 /**
  * The "More" sheet.
@@ -577,25 +574,17 @@
  * the surface `.nav-link` rather than the sub variant, because this is a touch
  * surface and the pointer-density exception does not apply.
  */
-.mobile-nav__sheet {
+.browse {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
+  /* Holds the sheet's height while a search narrows the list. */
+  min-block-size: 76dvh;
 }
-
-.mobile-nav__group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.mobile-nav__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* The sheet is already the raised surface, so its groups are tints on it. */
+.browse .nos-list {
+  background: var(--color-fill);
+  box-shadow: none;
 }
 
 /* ==========================================================================
@@ -606,8 +595,8 @@
   position: sticky;
   top: 0;
   z-index: var(--z-index-sticky);
-  border-bottom: var(--hairline) solid var(--nav-border);
-  background: var(--nav-bg);
+  background: var(--chrome-bg);
+  backdrop-filter: var(--chrome-blur);
 }
 
 .topbar__inner {
@@ -640,22 +629,26 @@
 .topbar__search {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
-  flex: 1;
-  min-width: 0;
+  margin-inline-start: auto;
+  min-width: var(--size-touch-target);
   min-height: var(--size-touch-target);
-  padding-inline: var(--space-3);
-  border: var(--hairline) solid var(--input-border);
-  border-radius: var(--radius-md);
-  background: var(--input-bg);
-  color: var(--color-text-tertiary);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-secondary);
   cursor: pointer;
   text-align: start;
 }
 
 .topbar__search-label {
+  /* On a phone the glyph is the control and this is its name. */
+  position: absolute;
+  inline-size: var(--space-px);
+  block-size: var(--space-px);
   overflow: hidden;
-  text-overflow: ellipsis;
+  clip-path: inset(50%);
   white-space: nowrap;
 }
 
@@ -666,7 +659,20 @@
 }
 @media (min-width: 640px) {
   .topbar__search {
-    max-width: 26rem;
+    flex: 1;
+    justify-content: flex-start;
+    max-width: 24rem;
+    margin-inline: 0 auto;
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--input-bg);
+  }
+  .topbar__search-label {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    clip-path: none;
+    text-overflow: ellipsis;
   }
   .topbar__kbd {
     display: inline-block;
@@ -833,7 +839,7 @@
   gap: var(--space-3);
   flex-shrink: 0;
   padding: var(--space-4);
-  border-bottom: var(--hairline) solid var(--dialog-border);
+  border-bottom: var(--hairline) solid var(--color-border-subtle);
   color: var(--color-text-tertiary);
 }
 
@@ -898,7 +904,7 @@
 /* cmdk sets aria-selected for both hover and keyboard, so one rule covers
    pointer and arrow-key navigation identically. */
 .palette__item[aria-selected='true'] {
-  background: var(--color-surface-overlay);
+  background: var(--color-fill);
 }
 
 .palette__item[aria-disabled='true'] {
@@ -926,7 +932,7 @@
   justify-content: flex-end;
   flex-shrink: 0;
   padding: var(--space-2) var(--space-4);
-  border-top: var(--hairline) solid var(--dialog-border);
+  border-top: var(--hairline) solid var(--color-border-subtle);
 }
 
 /* A keyboard chord shown beside a palette row. Monospace, so `c w` reads as
@@ -964,6 +970,33 @@ kbd.palette__hint,
  * Scoped under `.page__crumbs` so this is an instance override of the design
  * system's component rather than a change to it.
  */
+.page__back {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-px);
+  min-height: var(--size-touch-target);
+  /* The chevron's own side bearing, so its point lines up with the title. */
+  margin-inline-start: calc(var(--space-2) * -1);
+  padding-inline-end: var(--space-2);
+  color: var(--color-pillar-strong);
+  font-size: var(--typography-body-font-size);
+  text-decoration: none;
+}
+.page__back:active {
+  opacity: 0.6;
+}
+.page__crumbs {
+  display: none;
+}
+@media (min-width: 768px) {
+  .page__back {
+    display: none;
+  }
+  .page__crumbs {
+    display: block;
+  }
+}
 .page__crumbs .nos-breadcrumbs__item a {
   display: inline-flex;
   align-items: center;
@@ -989,9 +1022,8 @@ kbd.palette__hint,
   margin-block-end: var(--space-4);
   padding-block: var(--space-1);
   padding-inline: var(--space-3) var(--space-1);
-  border: var(--border-width-hairline) solid var(--color-border-subtle);
-  border-radius: var(--radius-full);
-  background: var(--color-surface-raised);
+  border-radius: var(--radius-lg);
+  background: var(--color-fill);
 }
 
 .demo-banner__text {
@@ -1006,8 +1038,7 @@ kbd.palette__hint,
 /* A pillar's icon carries its section colour, so the sidebar doubles as a key
    to the colours used on the pages. Off in Calm mode, where every icon keeps
    the ordinary text colour rather than turning indigo. */
-:root:not([data-pillar-themes='off']) .nav-link[data-pillar] > svg,
-:root:not([data-pillar-themes='off']) .tab-link[data-pillar] > svg {
+:root:not([data-pillar-themes='off']) .nav-link[data-pillar] > svg {
   color: var(--nav-item-marker);
 }
 
@@ -1016,7 +1047,7 @@ kbd.palette__hint,
    ========================================================================== */
 
 .section-tabs {
-  /* Scrolls sideways on a phone rather than wrapping into a second row. */
+  position: relative;
   overflow-x: auto;
   scrollbar-width: none;
   margin-inline: calc(-1 * var(--space-1));
@@ -1038,7 +1069,7 @@ kbd.palette__hint,
   padding-inline: var(--space-3);
   border-radius: var(--radius-full);
   color: var(--nav-item-text);
-  font-size: var(--font-size-13);
+  font-size: var(--typography-body-sm-font-size);
   font-weight: var(--font-weight-medium);
   white-space: nowrap;
   text-decoration: none;
@@ -1054,6 +1085,55 @@ kbd.palette__hint,
 
 /* The current page is a filled pill in the section's own colour. */
 .section-tabs__tab.is-active {
-  background: var(--button-primary-bg);
-  color: var(--button-primary-text);
+  background: color-mix(in oklab, var(--color-pillar) 14%, transparent);
+  color: var(--color-pillar-strong);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The floating capture button. Its class rather than an inline style, so its
+   size and the space reserved for it come from one place. */
+.nos-button.capture-button {
+  position: fixed;
+  inset-inline-end: var(--space-4);
+  inset-block-end: calc(
+    var(--app-bottom-nav-height) + var(--space-4) + env(safe-area-inset-bottom)
+  );
+  z-index: var(--z-index-sticky);
+  inline-size: var(--capture-button-size);
+  block-size: var(--capture-button-size);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-raised);
+}
+
+/* --------------------------------------------------------------------------
+   Today's lead card: the ring beside the words on any width, and the action
+   under them on a phone, beside them once there is room.
+   -------------------------------------------------------------------------- */
+.nos-card.now-panel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-5);
+}
+.now-panel__text:first-child {
+  grid-column: 1 / -1;
+}
+.now-panel__action {
+  grid-column: 1 / -1;
+}
+.now-panel__action > .nos-button {
+  width: 100%;
+}
+@media (min-width: 768px) {
+  .nos-card.now-panel {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--space-6);
+    padding: var(--space-6);
+  }
+  .now-panel__text:first-child {
+    grid-column: 1 / 3;
+  }
+  .now-panel__action {
+    grid-column: 3;
+  }
 }

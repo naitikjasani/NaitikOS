@@ -15,6 +15,7 @@ import {
   ScaleField,
   Stack,
   Text,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -212,7 +213,7 @@ export function PracticesScreen({
             Where both ends were rated, the pair is shown as before → after on the same five-point scale.
             Rows with a duration alone had one end left blank.
           </Text>
-          {practices.map((practice) => {
+          <CardGroup>{practices.map((practice) => {
             const delta = practiceDelta(practice);
             return (
               <Card key={practice.id} variant="outlined">
@@ -238,7 +239,7 @@ export function PracticesScreen({
                 </CardBody>
               </Card>
             );
-          })}
+          })}</CardGroup>
         </Stack>
       )}
     </PageSections>

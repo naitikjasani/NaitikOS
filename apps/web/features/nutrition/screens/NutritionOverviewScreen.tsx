@@ -21,7 +21,7 @@ import {
   Text,
 } from '@naitikos/design-system';
 
-import { PageSections } from '@/components/page';
+import { PageSections, SectionLinks } from '@/components/page';
 import type { NutritionOverview } from '@/lib/platform/nutrition';
 
 /**
@@ -192,24 +192,16 @@ export function NutritionOverviewScreen({ overview }: NutritionOverviewScreenPro
       </Card>
 
       {/* 5 — Doors. */}
-      <Card variant="flat">
-        <CardHeader as="h2" title="Everything in Nutrition" />
-        <CardBody>
-          <Inline gap="3" wrap>
-            {[
-              { href: '/body/nutrition/log', label: 'Today’s intake' },
-              { href: '/body/nutrition/trends', label: 'Trends' },
-              { href: '/body/nutrition/foods', label: 'Foods' },
-              { href: '/body/nutrition/meals', label: 'Saved meals' },
-              { href: '/body/nutrition/targets', label: 'Targets' },
-            ].map((door) => (
-              <Button key={door.href} asChild variant="ghost" size="sm">
-                <Link href={door.href}>{door.label}</Link>
-              </Button>
-            ))}
-          </Inline>
-        </CardBody>
-      </Card>
+      <SectionLinks
+        title="More in Nutrition"
+        items={[
+          { href: '/body/nutrition/log', title: 'Today’s intake' },
+          { href: '/body/nutrition/trends', title: 'Trends' },
+          { href: '/body/nutrition/foods', title: 'Foods' },
+          { href: '/body/nutrition/meals', title: 'Saved meals' },
+          { href: '/body/nutrition/targets', title: 'Targets' },
+        ]}
+      />
     </PageSections>
   );
 }

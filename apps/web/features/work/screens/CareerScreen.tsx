@@ -19,11 +19,13 @@ import {
   TextAreaField,
   TextField,
   ToggleField,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { CareerBoard } from '@/lib/platform/work';
 import { recordCareerEntry } from '../services/workClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/work/career` — §4.8.
@@ -82,7 +84,7 @@ export function CareerScreen({ board, zone }: { readonly board: CareerBoard; rea
 
       <Stack gap="2">
         <Text role="title-3" as="h2">
-          {period.fromDayKey} to {period.toDayKey}
+          {displayDay(period.fromDayKey)} to {displayDay(period.toDayKey)}
         </Text>
         <Inline gap="4" wrap>
           <Metric label="Entries" value={period.total} />
@@ -123,7 +125,7 @@ export function CareerScreen({ board, zone }: { readonly board: CareerBoard; rea
             description="Every shipped thing gets one line on the day it ships."
           />
         ) : (
-          period.entries.map((entry) => (
+          <CardGroup>{period.entries.map((entry) => (
             <Card key={entry.id} variant="outlined">
               <CardBody>
                 <Stack gap="2">
@@ -167,7 +169,7 @@ export function CareerScreen({ board, zone }: { readonly board: CareerBoard; rea
                 </Stack>
               </CardBody>
             </Card>
-          ))
+          ))}</CardGroup>
         )}
       </Stack>
     </PageSections>

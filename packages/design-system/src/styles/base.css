@@ -199,11 +199,13 @@ button, input, select, textarea {
 .nos-text--body {
   font-size: var(--typography-body-font-size);
   line-height: var(--typography-body-line-height);
+  letter-spacing: var(--typography-body-letter-spacing);
   font-weight: var(--typography-body-font-weight);
 }
 .nos-text--body-sm {
   font-size: var(--typography-body-sm-font-size);
   line-height: var(--typography-body-sm-line-height);
+  letter-spacing: var(--typography-body-sm-letter-spacing);
   font-weight: var(--typography-body-sm-font-weight);
 }
 .nos-text--caption {
@@ -211,6 +213,11 @@ button, input, select, textarea {
   line-height: var(--typography-caption-line-height);
   letter-spacing: var(--typography-caption-letter-spacing);
   font-weight: var(--typography-caption-font-weight);
+}
+.nos-text--display,
+.nos-text--metric-l,
+.nos-text--metric-m {
+  font-family: var(--font-family-rounded);
 }
 .nos-text--metric-l {
   font-size: var(--typography-metric-l-font-size);
@@ -228,6 +235,7 @@ button, input, select, textarea {
   font-family: var(--font-family-mono);
   font-size: var(--typography-mono-font-size);
   line-height: var(--typography-mono-line-height);
+  letter-spacing: var(--typography-mono-letter-spacing);
   font-weight: var(--typography-mono-font-weight);
 }
 

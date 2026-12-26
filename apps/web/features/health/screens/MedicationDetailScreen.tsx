@@ -4,6 +4,7 @@ import { AdherenceGrid, Badge, Card, CardBody, Inline, Stack, Text } from '@nait
 
 import { PageSections } from '@/components/page';
 import type { DosePeriod, MedicationDetail } from '@/lib/platform/medication';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/body/health/medications/:id` — one medication, its dose history, and the
@@ -257,7 +258,7 @@ function DoseRow({ period }: { readonly period: DosePeriod }): ReactNode {
         )}
       </Stack>
       <Text role="caption" tone="tertiary" as="span">
-        {period.fromDayKey} → {period.toDayKey ?? 'now'}
+        {displayDay(period.fromDayKey)} → {period.toDayKey ?? 'now'}
       </Text>
     </Inline>
   );

@@ -27,11 +27,13 @@ import {
   TextAreaField,
   TextField,
   seriesColorVar,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { LifeTimeline, PaletteSlot } from '@/lib/platform/life-timeline';
 import { closeSpan, saveEvent, saveSpan } from '../services/lifeClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/timeline/life` — §10.8.
@@ -145,7 +147,7 @@ export function LifeTimelineScreen({
       ) : (
         <Stack gap="3">
           <Text role="caption" tone="tertiary">
-            {timeline.bounds.fromDayKey} to {timeline.bounds.toDayKey} ·{' '}
+            {displayDay(timeline.bounds.fromDayKey)} to {displayDay(timeline.bounds.toDayKey)} ·{' '}
             {String(timeline.bounds.years)} {timeline.bounds.years === 1 ? 'year' : 'years'}
           </Text>
 
@@ -243,7 +245,7 @@ export function LifeTimelineScreen({
           <Text role="title-3" as="h2">
             Spans
           </Text>
-          {timeline.spans.map((span) => (
+          <CardGroup>{timeline.spans.map((span) => (
             <Card key={span.id} variant="outlined">
               <CardBody>
                 <Inline gap="3" align="center" justify="between">
@@ -287,7 +289,7 @@ export function LifeTimelineScreen({
                 </Inline>
               </CardBody>
             </Card>
-          ))}
+          ))}</CardGroup>
         </Stack>
       )}
     </PageSections>

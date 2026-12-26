@@ -1,5 +1,14 @@
 import type { ReactNode } from 'react';
-import { Badge, Card, CardBody, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
+import {
+  Badge,
+  Card,
+  CardBody,
+  EmptyState,
+  Inline,
+  Stack,
+  Text,
+  CardGroup,
+} from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { TagVocabularyBoard } from '@/lib/platform/library';
@@ -70,7 +79,7 @@ export function TagVocabularyScreen({ board }: { readonly board: TagVocabularyBo
 
   return (
     <PageSections>
-      {board.tags.map((tag) => (
+      <CardGroup>{board.tags.map((tag) => (
         <Card key={tag.slug} variant="outlined">
           <CardBody>
             <Inline gap="3" align="start" justify="between" wrap>
@@ -92,7 +101,7 @@ export function TagVocabularyScreen({ board }: { readonly board: TagVocabularyBo
             </Inline>
           </CardBody>
         </Card>
-      ))}
+      ))}</CardGroup>
     </PageSections>
   );
 }

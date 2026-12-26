@@ -24,6 +24,7 @@ import {
   Text,
   TextAreaField,
   TextField,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -154,7 +155,7 @@ export function SubscriptionsScreen({ board }: { readonly board: SubscriptionsBo
           description="A recurring commitment is a name, an amount and a cadence. The point of writing it down is to be asked about it later."
         />
       ) : (
-        <Stack gap="2">
+        <CardGroup>
           {active.map((row) => (
             <Card key={row.id} variant="outlined">
               <CardBody>
@@ -227,7 +228,7 @@ export function SubscriptionsScreen({ board }: { readonly board: SubscriptionsBo
               </CardBody>
             </Card>
           ))}
-        </Stack>
+        </CardGroup>
       )}
 
       {board.cancelled.length > 0 && (
@@ -239,7 +240,7 @@ export function SubscriptionsScreen({ board }: { readonly board: SubscriptionsBo
             Kept, not deleted. What you cancelled and why is the part of this list worth reading in
             two years.
           </Text>
-          {board.cancelled.map((row) => (
+          <CardGroup>{board.cancelled.map((row) => (
             <Card key={row.id} variant="outlined">
               <CardBody>
                 <Stack gap="1">
@@ -260,7 +261,7 @@ export function SubscriptionsScreen({ board }: { readonly board: SubscriptionsBo
                 </Stack>
               </CardBody>
             </Card>
-          ))}
+          ))}</CardGroup>
         </Stack>
       )}
     </PageSections>

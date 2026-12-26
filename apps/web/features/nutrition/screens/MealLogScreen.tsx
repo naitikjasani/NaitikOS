@@ -25,6 +25,7 @@ import {
   Stack,
   Text,
   useToast,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -321,7 +322,7 @@ export function MealLogScreen({ surface, zone }: MealLogScreenProps): ReactNode 
           <Text role="caption" tone="tertiary">
             Logged today
           </Text>
-          {surface.meals.map((meal) => (
+          <CardGroup>{surface.meals.map((meal) => (
             <Card key={meal.id} variant="flat">
               <CardBody>
                 <Inline justify="between" align="center" wrap>
@@ -334,7 +335,7 @@ export function MealLogScreen({ surface, zone }: MealLogScreenProps): ReactNode 
                 </Inline>
               </CardBody>
             </Card>
-          ))}
+          ))}</CardGroup>
         </Stack>
       )}
 

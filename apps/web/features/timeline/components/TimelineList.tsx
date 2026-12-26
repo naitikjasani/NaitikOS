@@ -20,7 +20,18 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { Badge, Card, CardBody, EmptyState, ErrorState, Inline, LoadingState, Stack, Text } from '@naitikos/design-system';
+import {
+  Badge,
+  Card,
+  CardBody,
+  EmptyState,
+  ErrorState,
+  Inline,
+  LoadingState,
+  Stack,
+  Text,
+  CardGroup,
+} from '@naitikos/design-system';
 
 import { queryKeys } from '@/lib/query/QueryProvider';
 
@@ -115,7 +126,7 @@ export function TimelineList({ grouping = 'day', limit = 50 }: TimelineListProps
             : group.label}
           </Text>
 
-          <Stack gap="2" as="ul">
+          <CardGroup as="ul">
             {group.entries.map((entry) => (
               <Card key={entry.eventId} variant="outlined" as="li">
                 <CardBody>
@@ -140,7 +151,7 @@ export function TimelineList({ grouping = 'day', limit = 50 }: TimelineListProps
                 </CardBody>
               </Card>
             ))}
-          </Stack>
+          </CardGroup>
         </Stack>
       ))}
 

@@ -24,11 +24,13 @@ import {
   Stack,
   Text,
   TextField,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { BudgetRow, BudgetsBoard } from '@/lib/platform/money';
 import { saveBudget } from '../services/moneyClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/money/budgets` — §4.9, and `docs/money.md` §6.
@@ -91,11 +93,11 @@ export function BudgetsScreen({ board }: { readonly board: BudgetsBoard }): Reac
           description="A budget is a category, a period and a number. It holds no spending of its own — that is summed from transactions every time this page is opened."
         />
       ) : (
-        <Stack gap="2">
+        <CardGroup>
           {active.map((budget) => (
             <BudgetCard key={budget.id} budget={budget} />
           ))}
-        </Stack>
+        </CardGroup>
       )}
 
       {inactive.length > 0 && (
@@ -107,9 +109,9 @@ export function BudgetsScreen({ board }: { readonly board: BudgetsBoard }): Reac
             Either they start later or they have ended. Kept, because a budget that ended is how you
             find out what last year's allowance was.
           </Text>
-          {inactive.map((budget) => (
+          <CardGroup>{inactive.map((budget) => (
             <BudgetCard key={budget.id} budget={budget} />
-          ))}
+          ))}</CardGroup>
         </Stack>
       )}
     </PageSections>
@@ -154,7 +156,7 @@ function BudgetCard({ budget }: { readonly budget: BudgetRow }): ReactNode {
           </Inline>
 
           <Text role="caption" tone="tertiary">
-            Summed over {budget.periodFromDayKey} to {budget.periodToDayKey}.
+            Summed over {displayDay(budget.periodFromDayKey)} to {displayDay(budget.periodToDayKey)}.
           </Text>
 
           {/*

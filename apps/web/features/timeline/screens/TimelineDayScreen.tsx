@@ -2,10 +2,20 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { hourInZone, minuteInZone } from '@naitikos/core';
 import type { TimelineEntry, TimelineGroup } from '@naitikos/core';
-import { Badge, Card, CardBody, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
+import {
+  Badge,
+  Card,
+  CardBody,
+  EmptyState,
+  Inline,
+  Stack,
+  Text,
+  CardGroup,
+} from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { TimelineDay } from '@/lib/platform/timeline-day';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/timeline/:date` — one day, fully expanded.
@@ -41,7 +51,7 @@ export function TimelineDayScreen({ day }: { readonly day: TimelineDay }): React
           <span />
         : <Link className="nos-inline-link" href={`/timeline/${day.previousDayKey}`}>
             <Text role="caption" as="span">
-              ← {day.previousDayKey}
+              ← {displayDay(day.previousDayKey)}
             </Text>
           </Link>
         }
@@ -54,7 +64,7 @@ export function TimelineDayScreen({ day }: { readonly day: TimelineDay }): React
           <span />
         : <Link className="nos-inline-link" href={`/timeline/${day.nextDayKey}`}>
             <Text role="caption" as="span">
-              {day.nextDayKey} →
+              {displayDay(day.nextDayKey)} →
             </Text>
           </Link>
         }
@@ -105,7 +115,7 @@ function Group({ group, zone }: { readonly group: TimelineGroup; readonly zone: 
         </Text>
       </Inline>
 
-      <Stack gap="2" as="ul">
+      <CardGroup as="ul">
         {group.entries.map((entry) => (
           <Card key={entry.eventId} variant="outlined" as="li">
             <CardBody>
@@ -128,7 +138,7 @@ function Group({ group, zone }: { readonly group: TimelineGroup; readonly zone: 
             </CardBody>
           </Card>
         ))}
-      </Stack>
+      </CardGroup>
     </Stack>
   );
 }

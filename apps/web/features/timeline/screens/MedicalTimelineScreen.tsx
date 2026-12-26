@@ -3,7 +3,18 @@
 import type { ReactNode } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Badge, Button, Card, CardBody, DateField, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
+import {
+  Badge,
+  Button,
+  Card,
+  CardBody,
+  DateField,
+  EmptyState,
+  Inline,
+  Stack,
+  Text,
+  CardGroup,
+} from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { MedicalTimeline, TimelineEntry } from '@/lib/platform/medical-timeline';
@@ -120,7 +131,7 @@ function Section({ title, entries }: { readonly title: string; readonly entries:
       <Text role="title-3" as="h2">
         {title}
       </Text>
-      <Stack gap="2">
+      <CardGroup>
         {entries.map((entry) => (
           <Card key={entry.id} variant="outlined">
             <CardBody>
@@ -162,7 +173,7 @@ function Section({ title, entries }: { readonly title: string; readonly entries:
             </CardBody>
           </Card>
         ))}
-      </Stack>
+      </CardGroup>
     </Stack>
   );
 }

@@ -3,7 +3,16 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { formatDay } from '@naitikos/core';
-import { Badge, Card, CardBody, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
+import {
+  Badge,
+  Card,
+  CardBody,
+  EmptyState,
+  Inline,
+  Stack,
+  Text,
+  CardGroup,
+} from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { TeethOverview } from '@/lib/platform/teeth';
@@ -81,7 +90,7 @@ export function DentalAppointmentsScreen({
               <Text role="title-3" as="h2">
                 Coming up
               </Text>
-              {upcoming.map((entry) => (
+              <CardGroup>{upcoming.map((entry) => (
                 <Card key={entry.id} variant="outlined">
                   <CardBody>
                     <Inline justify="between" align="center" wrap>
@@ -92,7 +101,7 @@ export function DentalAppointmentsScreen({
                     </Inline>
                   </CardBody>
                 </Card>
-              ))}
+              ))}</CardGroup>
             </Stack>
           )}
 
@@ -101,7 +110,7 @@ export function DentalAppointmentsScreen({
               <Text role="title-3" as="h2">
                 Past
               </Text>
-              {past.map((entry) => (
+              <CardGroup>{past.map((entry) => (
                 <Card key={entry.id} variant="flat">
                   <CardBody>
                     <Inline justify="between" align="center" wrap>
@@ -114,7 +123,7 @@ export function DentalAppointmentsScreen({
                     </Inline>
                   </CardBody>
                 </Card>
-              ))}
+              ))}</CardGroup>
             </Stack>
           )}
         </>

@@ -1,5 +1,14 @@
 import type { ReactNode } from 'react';
-import { Badge, Card, CardBody, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
+import {
+  Badge,
+  Card,
+  CardBody,
+  EmptyState,
+  Inline,
+  Stack,
+  Text,
+  CardGroup,
+} from '@naitikos/design-system';
 import type { MetricDefinition, MetricDomain } from '@naitikos/core';
 
 import { PageSections } from '@/components/page';
@@ -70,9 +79,9 @@ export function MetricRegistryScreen({ board }: { readonly board: MetricRegistry
           <Text role="title-3" as="h2">
             {DOMAIN_LABELS[group.domain]}
           </Text>
-          {group.metrics.map((definition) => (
+          <CardGroup>{group.metrics.map((definition) => (
             <MetricCard key={definition.key} definition={definition} />
-          ))}
+          ))}</CardGroup>
         </Stack>
       ))}
     </PageSections>

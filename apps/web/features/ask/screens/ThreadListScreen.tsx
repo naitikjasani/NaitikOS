@@ -6,7 +6,17 @@ import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { uuidV7 } from '@naitikos/shared';
 import { systemClock } from '@naitikos/core';
-import { Button, Card, CardBody, EmptyState, Inline, Stack, TextField, Text } from '@naitikos/design-system';
+import {
+  Button,
+  Card,
+  CardBody,
+  EmptyState,
+  Inline,
+  Stack,
+  TextField,
+  Text,
+  CardGroup,
+} from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { EnquiryBoard } from '@/lib/platform/enquiry';
@@ -122,7 +132,7 @@ export function ThreadListScreen({ board }: { readonly board: EnquiryBoard }): R
             description="Ask below and the answer is forgotten, which is usually right. A thread is for the question you will come back to in three months."
           />
         )
-      : <Stack gap="2">
+      : <CardGroup>
           {board.threads.map((thread) => (
             <Card key={thread.id} variant="interactive">
               <CardBody>
@@ -147,7 +157,7 @@ export function ThreadListScreen({ board }: { readonly board: EnquiryBoard }): R
               </CardBody>
             </Card>
           ))}
-        </Stack>
+        </CardGroup>
       }
     </PageSections>
   );

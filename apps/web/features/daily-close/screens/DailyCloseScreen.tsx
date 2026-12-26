@@ -74,6 +74,7 @@ import { PageSections } from '@/components/page';
 import { CloseFieldControl } from '../components/CloseFieldControl';
 import { useDailyClose } from '../hooks/useDailyClose';
 import { answeredCount, buildCloseSteps } from '../services/steps';
+import { displayDay } from '@/lib/format/day';
 
 export type DailyCloseScreenProps = {
   readonly dayKey: string;
@@ -179,7 +180,7 @@ export function DailyCloseScreen({ dayKey, zone, isToday }: DailyCloseScreenProp
               <div role="status">
                 <Stack gap="2">
                   <Text role="title-2" as="h2">
-                    {isToday ? 'The day is closed.' : `${dayKey} is closed.`}
+                    {isToday ? 'The day is closed.' : `${displayDay(dayKey)} is closed.`}
                   </Text>
                   <Text role="body" tone="secondary">
                     {recorded === 0
@@ -252,7 +253,7 @@ export function DailyCloseScreen({ dayKey, zone, isToday }: DailyCloseScreenProp
             <Badge tone="neutral">Not yet closed</Badge>
           )}
         </Celebrate>
-        {!isToday && <Badge tone="caution">Back-filling {dayKey}</Badge>}
+        {!isToday && <Badge tone="caution">Back-filling {displayDay(dayKey)}</Badge>}
       </Inline>
 
       {/*
@@ -290,7 +291,7 @@ export function DailyCloseScreen({ dayKey, zone, isToday }: DailyCloseScreenProp
               <Stack gap="3">
                 <Stack gap="1">
                   <Text role="body-sm">
-                    {count} {count === 1 ? 'answer' : 'answers'} for {dayKey} were entered{' '}
+                    {count} {count === 1 ? 'answer' : 'answers'} for {displayDay(dayKey)} were entered{' '}
                     {offer.ageLabel} and never submitted.
                   </Text>
                   <Text role="caption" tone="tertiary">

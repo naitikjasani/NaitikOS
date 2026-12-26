@@ -9,7 +9,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { cn } from '@naitikos/design-system';
 
 import { sectionTabs } from './navigation-tree';
@@ -17,6 +17,17 @@ import { sectionTabs } from './navigation-tree';
 export function SectionTabs(): ReactNode {
   const pathname = usePathname();
   const section = sectionTabs(pathname);
+  const listRef = useRef<HTMLElement>(null);
+
+  // The current tab can start off the edge of a phone. Set directly on the
+  // strip: `scrollIntoView` would also move the page.
+  useEffect(() => {
+    const strip = listRef.current;
+    const tab = strip?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (strip === null || tab === null || tab === undefined) return;
+    strip.scrollLeft = tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
+  }, [pathname]);
+
   if (section === null) return null;
 
   // The deepest tab containing the route is current, so a detail page such as
@@ -26,7 +37,7 @@ export function SectionTabs(): ReactNode {
     .reduce<string | null>((best, tab) => (best === null || tab.href.length > best.length ? tab.href : best), null);
 
   return (
-    <nav className="section-tabs" aria-label={`${section.label} pages`}>
+    <nav ref={listRef} className="section-tabs" aria-label={`${section.label} pages`}>
       <ul className="section-tabs__list">
         {section.tabs.map((tab) => (
           <li key={tab.href}>

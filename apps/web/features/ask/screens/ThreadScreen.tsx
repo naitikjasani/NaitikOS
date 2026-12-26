@@ -3,7 +3,20 @@
 import { useState, type ReactNode } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { Badge, Button, Card, CardBody, Divider, EmptyState, Inline, Spinner, Stack, Text, TextAreaField } from '@naitikos/design-system';
+import {
+  Badge,
+  Button,
+  Card,
+  CardBody,
+  Divider,
+  EmptyState,
+  Inline,
+  Spinner,
+  Stack,
+  Text,
+  TextAreaField,
+  CardGroup,
+} from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { ThreadDetail, ThreadTurn } from '@/lib/platform/enquiry';
@@ -125,7 +138,7 @@ export function ThreadScreen({ detail }: { readonly detail: ThreadDetail }): Rea
           title="Nothing asked yet"
           description="A thread can sit here as a question you have not got to. Ask when you want to; the answers stack up underneath."
         />
-      : <Stack gap="4">
+      : <CardGroup>
           {detail.turns.map((turn) => (
             <Turn
               key={turn.id}
@@ -135,7 +148,7 @@ export function ThreadScreen({ detail }: { readonly detail: ThreadDetail }): Rea
               }}
             />
           ))}
-        </Stack>
+        </CardGroup>
       }
     </PageSections>
   );

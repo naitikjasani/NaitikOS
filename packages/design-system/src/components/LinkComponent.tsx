@@ -47,16 +47,18 @@ import { Button, type ButtonVariant } from './Button';
  */
 export type LinkComponentProps = {
   readonly href: string;
-  readonly className?: string;
+  readonly className?: string | undefined;
+  /** Runs as the link is followed. For closing a sheet, never for navigating. */
+  readonly onClick?: (() => void) | undefined;
   readonly children?: ReactNode;
 };
 
 export type LinkComponentType = ComponentType<LinkComponentProps>;
 
 /** The default: a real anchor. Correct, just not client-side routed. */
-function DefaultLink({ href, className, children }: LinkComponentProps): ReactNode {
+function DefaultLink({ href, className, onClick, children }: LinkComponentProps): ReactNode {
   return (
-    <a href={href} className={className}>
+    <a href={href} className={className} onClick={onClick}>
       {children}
     </a>
   );

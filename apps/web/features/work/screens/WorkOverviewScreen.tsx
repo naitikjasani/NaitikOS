@@ -16,7 +16,7 @@ import {
 } from '@naitikos/design-system';
 import { CAREER_KIND_LABELS, PROJECT_STATUS_LABELS, TASK_BUCKET_LABELS } from '@naitikos/core';
 
-import { PageSections } from '@/components/page';
+import { PageSections, SectionLinks } from '@/components/page';
 import type { WorkOverview } from '@/lib/platform/work';
 
 /**
@@ -245,25 +245,17 @@ export function WorkOverviewScreen({ overview }: { readonly overview: WorkOvervi
       </Card>
 
       {/* 5 — Doors. */}
-      <Card variant="flat">
-        <CardHeader as="h2" title="Everything in Work" />
-        <CardBody>
-          <Inline gap="3" wrap>
-            {[
-              { href: '/work/tasks', label: 'Tasks' },
-              { href: '/work/projects', label: 'Projects' },
-              { href: '/work/career', label: 'Career' },
-              { href: '/work/learning', label: 'Learning' },
-              { href: '/work/calendar', label: 'Calendar' },
-              { href: '/work/focus', label: 'Focus' },
-            ].map((door) => (
-              <Button key={door.href} asChild variant="ghost" size="sm">
-                <Link href={door.href}>{door.label}</Link>
-              </Button>
-            ))}
-          </Inline>
-        </CardBody>
-      </Card>
+      <SectionLinks
+        title="More in Work"
+        items={[
+          { href: '/work/tasks', title: 'Tasks' },
+          { href: '/work/projects', title: 'Projects' },
+          { href: '/work/career', title: 'Career' },
+          { href: '/work/learning', title: 'Learning' },
+          { href: '/work/calendar', title: 'Calendar' },
+          { href: '/work/focus', title: 'Focus' },
+        ]}
+      />
     </PageSections>
   );
 }

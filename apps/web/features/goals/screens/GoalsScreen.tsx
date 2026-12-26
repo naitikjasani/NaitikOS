@@ -26,6 +26,7 @@ import {
   Stack,
   Text,
   TextField,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -69,7 +70,7 @@ export function GoalsScreen({ overview }: { readonly overview: GoalsOverview }):
           <Text role="title-3" as="h2">
             Two of these pull against each other
           </Text>
-          {overview.tensions.map((tension) => (
+          <CardGroup>{overview.tensions.map((tension) => (
             <Card key={tension.id} variant="outlined">
               <CardBody>
                 <Stack gap="1">
@@ -82,7 +83,7 @@ export function GoalsScreen({ overview }: { readonly overview: GoalsOverview }):
                 </Stack>
               </CardBody>
             </Card>
-          ))}
+          ))}</CardGroup>
           {/* P5. The system names the tension; it does not arbitrate it. */}
           <Text role="caption" tone="tertiary">
             Stated, not judged. Which of these matters more is yours to decide.
@@ -122,7 +123,7 @@ export function GoalsScreen({ overview }: { readonly overview: GoalsOverview }):
         />
       ) : (
         <>
-          <Stack gap="2">
+          <CardGroup>
             {active.map((entry) => (
               <Card key={entry.goal.id} variant="outlined">
                 <CardBody>
@@ -162,7 +163,7 @@ export function GoalsScreen({ overview }: { readonly overview: GoalsOverview }):
                 </CardBody>
               </Card>
             ))}
-          </Stack>
+          </CardGroup>
 
           {closed.length > 0 && (
             <Stack gap="2">
@@ -171,7 +172,7 @@ export function GoalsScreen({ overview }: { readonly overview: GoalsOverview }):
               </Text>
               {/* §4.10's goal archaeology. Kept visible, because why something
                   stopped mattering is the part worth reading in year three. */}
-              {closed.map((entry) => (
+              <CardGroup>{closed.map((entry) => (
                 <Card key={entry.goal.id} variant="flat">
                   <CardBody>
                     <Inline justify="between" align="center" wrap>
@@ -189,7 +190,7 @@ export function GoalsScreen({ overview }: { readonly overview: GoalsOverview }):
                     </Inline>
                   </CardBody>
                 </Card>
-              ))}
+              ))}</CardGroup>
             </Stack>
           )}
         </>

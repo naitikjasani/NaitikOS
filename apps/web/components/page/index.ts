@@ -17,3 +17,4 @@ export { PageSection } from './PageSection';
 export type { PageSectionProps } from './PageSection';
 export { PageColumns } from './PageColumns';
 export type { PageColumnsProps } from './PageColumns';
+export { SectionLinks, type SectionLink } from './SectionLinks';

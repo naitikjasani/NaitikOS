@@ -46,6 +46,7 @@ describe('press feedback (§8.6 "state feedback (toggle, press)")', () => {
   const PRESSABLE = [
     'nos-card--interactive',
     'nos-card__link',
+    'nos-list-row__main--target',
     'nos-option-row',
     'nos-food-tile',
     'nos-tag--suggestion',

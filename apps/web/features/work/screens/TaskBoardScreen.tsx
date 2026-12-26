@@ -17,11 +17,13 @@ import {
   Stack,
   Text,
   TextField,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { TaskBoard } from '@/lib/platform/work';
 import { closeTask, createTask, reopenTask } from '../services/workClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/work/tasks` — §4.8.
@@ -108,7 +110,7 @@ export function TaskBoardScreen({ board, zone }: { readonly board: TaskBoard; re
               <Text role="title-3" as="h2">
                 {TASK_BUCKET_LABELS[key]}
               </Text>
-              {board.buckets[key].map((task) => (
+              <CardGroup>{board.buckets[key].map((task) => (
                 <Card key={task.id} variant="outlined">
                   <CardBody>
                     <Stack gap="2">
@@ -188,7 +190,7 @@ export function TaskBoardScreen({ board, zone }: { readonly board: TaskBoard; re
                     </Stack>
                   </CardBody>
                 </Card>
-              ))}
+              ))}</CardGroup>
             </Stack>
           ),
         )
@@ -199,7 +201,7 @@ export function TaskBoardScreen({ board, zone }: { readonly board: TaskBoard; re
           <Text role="title-3" as="h2">
             Closed
           </Text>
-          {board.recentlyClosed.map((task) => (
+          <CardGroup>{board.recentlyClosed.map((task) => (
             <Card key={task.id} variant="flat">
               <CardBody>
                 <Inline gap="3" align="center" justify="between">
@@ -216,7 +218,7 @@ export function TaskBoardScreen({ board, zone }: { readonly board: TaskBoard; re
                   <Inline gap="2" align="center">
                     <Badge tone={task.status === 'done' ? 'positive' : 'neutral'}>
                       {TASK_STATUS_LABELS[task.status]}
-                      {task.completedDayKey === null ? '' : ` · ${task.completedDayKey}`}
+                      {task.completedDayKey === null ? '' : ` · ${displayDay(task.completedDayKey)}`}
                     </Badge>
                     <Button
                       size="sm"
@@ -232,7 +234,7 @@ export function TaskBoardScreen({ board, zone }: { readonly board: TaskBoard; re
                 </Inline>
               </CardBody>
             </Card>
-          ))}
+          ))}</CardGroup>
         </Stack>
       )}
     </PageSections>

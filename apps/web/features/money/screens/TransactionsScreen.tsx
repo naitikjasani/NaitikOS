@@ -16,11 +16,13 @@ import {
   Inline,
   Stack,
   Text,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { TransactionsBoard } from '@/lib/platform/money';
 import { importTransactions, setCategory, type ImportRow } from '../services/moneyClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/money/transactions` — §4.9's "import over entry, absolutely (P1)".
@@ -115,8 +117,8 @@ export function TransactionsScreen({
         </Inline>
         <Text role="caption" tone="tertiary">
           {board.uncategorised === 0
-            ? `${board.fromDayKey} to ${board.toDayKey}. Everything imported in this window is categorised.`
-            : `${board.fromDayKey} to ${board.toDayKey}. An uncategorised row is in no category total, so every budget on the next page understates itself by these ${String(board.uncategorised)}.`}
+            ? `${displayDay(board.fromDayKey)} to ${displayDay(board.toDayKey)}. Everything imported in this window is categorised.`
+            : `${displayDay(board.fromDayKey)} to ${displayDay(board.toDayKey)}. An uncategorised row is in no category total, so every budget on the next page understates itself by these ${String(board.uncategorised)}.`}
         </Text>
       </Stack>
 
@@ -132,7 +134,7 @@ export function TransactionsScreen({
           description="Export a CSV from your bank and drop it above. Import is the path this pillar is built around; typing rows in is not."
         />
       ) : (
-        <Stack gap="2">
+        <CardGroup>
           {board.transactions.map((txn) => (
             <Card key={txn.id} variant="outlined">
               <CardBody>
@@ -143,7 +145,7 @@ export function TransactionsScreen({
                         {txn.merchant ?? txn.rawDescription ?? 'No description on the statement'}
                       </Text>
                       <Text role="caption" tone="tertiary">
-                        {txn.dayKey}
+                        {displayDay(txn.dayKey)}
                         {txn.accountName === null ? '' : ` · ${txn.accountName}`}
                         {txn.merchant !== null && txn.rawDescription !== null
                           ? ` · ${txn.rawDescription}`
@@ -209,7 +211,7 @@ export function TransactionsScreen({
               </CardBody>
             </Card>
           ))}
-        </Stack>
+        </CardGroup>
       )}
     </PageSections>
   );
@@ -396,7 +398,7 @@ function Import({
                 {String(parsed.rows.length)} {parsed.rows.length === 1 ? 'row' : 'rows'} read
                 {parsed.fromDayKey === null || parsed.toDayKey === null
                   ? ''
-                  : `, ${parsed.fromDayKey} to ${parsed.toDayKey}`}
+                  : `, ${displayDay(parsed.fromDayKey)} to ${displayDay(parsed.toDayKey)}`}
                 . Columns used: {parsed.columns}.
               </Text>
               {parsed.unreadable > 0 && (

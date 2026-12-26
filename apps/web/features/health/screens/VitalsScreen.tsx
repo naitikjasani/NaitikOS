@@ -6,7 +6,17 @@ import { useRouter } from 'next/navigation';
 import { uuidV7 } from '@naitikos/shared';
 import { formatBloodPressure, formatDay, isoFromMillis, systemClock } from '@naitikos/core';
 import type { VitalReading } from '@naitikos/core';
-import { Button, Card, CardBody, EmptyState, Inline, Stack, Text, TextField } from '@naitikos/design-system';
+import {
+  Button,
+  Card,
+  CardBody,
+  EmptyState,
+  Inline,
+  Stack,
+  Text,
+  TextField,
+  CardGroup,
+} from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 
@@ -174,7 +184,7 @@ export function VitalsScreen({
           <Text role="title-3" as="h2">
             History
           </Text>
-          {readings.map((reading) => (
+          <CardGroup>{readings.map((reading) => (
             <Card key={reading.id} variant="outlined">
               <CardBody>
                 <Stack gap="1">
@@ -206,7 +216,7 @@ export function VitalsScreen({
                 </Stack>
               </CardBody>
             </Card>
-          ))}
+          ))}</CardGroup>
         </Stack>
       )}
     </PageSections>

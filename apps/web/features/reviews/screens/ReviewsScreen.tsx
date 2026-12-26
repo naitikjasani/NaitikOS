@@ -7,11 +7,22 @@ import Link from 'next/link';
 import { uuidV7 } from '@naitikos/shared';
 import { REVIEW_KINDS, REVIEW_KIND_LABELS, systemClock } from '@naitikos/core';
 import type { ReviewKind } from '@naitikos/core';
-import { Badge, Button, Card, CardBody, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
+import {
+  Badge,
+  Button,
+  Card,
+  CardBody,
+  EmptyState,
+  Inline,
+  Stack,
+  Text,
+  CardGroup,
+} from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { ReviewsBoard } from '@/lib/platform/reviews';
 import { draftReview } from '../services/reviewClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/life/reviews` — §4.12.
@@ -98,7 +109,7 @@ export function ReviewsScreen({
               {REVIEW_KIND_LABELS[kind]}
             </Text>
 
-            {rows.map((entry) => {
+            <CardGroup>{rows.map((entry) => {
               const busy = pending === entry.period.fromDayKey && draft.isPending;
 
               return (
@@ -111,7 +122,7 @@ export function ReviewsScreen({
                             {entry.period.label}
                           </Text>
                           <Text role="caption" tone="tertiary">
-                            {entry.period.fromDayKey} to {entry.period.toDayKey}
+                            {displayDay(entry.period.fromDayKey)} to {displayDay(entry.period.toDayKey)}
                           </Text>
                         </Stack>
 
@@ -163,7 +174,7 @@ export function ReviewsScreen({
                   </CardBody>
                 </Card>
               );
-            })}
+            })}</CardGroup>
           </Stack>
         );
       })}
@@ -178,7 +189,7 @@ export function ReviewsScreen({
             description="Pick a period above and draft it. The draft takes a moment and asserts nothing you did not record."
           />
         ) : (
-          board.reviews.map((review) => (
+          <CardGroup>{board.reviews.map((review) => (
             <Card key={review.id} variant="flat">
               <CardBody>
                 <Inline gap="3" align="center" justify="between" wrap>
@@ -196,7 +207,7 @@ export function ReviewsScreen({
                 </Inline>
               </CardBody>
             </Card>
-          ))
+          ))}</CardGroup>
         )}
       </Stack>
     </PageSections>

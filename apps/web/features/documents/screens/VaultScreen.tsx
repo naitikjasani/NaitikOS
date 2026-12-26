@@ -19,6 +19,7 @@ import {
   Text,
   TextAreaField,
   TextField,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -230,7 +231,7 @@ export function VaultScreen({ documents }: { readonly documents: readonly VaultD
           description="Lab reports, prescriptions and insurance papers. A lab report filed here becomes results you can confirm into your record."
         />
       ) : (
-        <Stack gap="2">
+        <CardGroup>
           {documents.map((document) => (
             <Card key={document.id} variant="outlined">
               <CardBody>
@@ -250,7 +251,7 @@ export function VaultScreen({ documents }: { readonly documents: readonly VaultD
               </CardBody>
             </Card>
           ))}
-        </Stack>
+        </CardGroup>
       )}
     </PageSections>
   );

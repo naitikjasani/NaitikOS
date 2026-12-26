@@ -1,7 +1,17 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { Badge, Card, CardBody, EmptyState, Inline, SegmentedControl, Stack, Text } from '@naitikos/design-system';
+import {
+  Badge,
+  Card,
+  CardBody,
+  EmptyState,
+  Inline,
+  SegmentedControl,
+  Stack,
+  Text,
+  CardGroup,
+} from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { AuditBoard } from '@/lib/platform/audit';
@@ -62,7 +72,7 @@ export function AuditScreen({ board }: { readonly board: AuditBoard }): ReactNod
           title="Nothing to show"
           description="Deletions, revisions and restores appear here and stay forever. Most weeks there are none, which is the ordinary case rather than a gap."
         />
-      : <Stack gap="2">
+      : <CardGroup>
           {shown.map((entry) => (
             <Card key={entry.id} variant="outlined">
               <CardBody>
@@ -86,7 +96,7 @@ export function AuditScreen({ board }: { readonly board: AuditBoard }): ReactNod
               </CardBody>
             </Card>
           ))}
-        </Stack>
+        </CardGroup>
       }
 
       <Text role="caption" tone="tertiary">

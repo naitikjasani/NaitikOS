@@ -12,11 +12,13 @@ import {
   LoadingState,
   Stack,
   Text,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 
 import { fetchProducts } from '../services/skinClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/body/skin/products` — the register and its reaction history (§4.2).
@@ -61,7 +63,7 @@ export function ProductsScreen({ dayKey }: { readonly dayKey: string }): ReactNo
 
   return (
     <PageSections>
-      <Stack gap="2">
+      <CardGroup>
         {data.products.map(({ product, daysInUse }) => (
           <Card key={product.id} variant="outlined">
             <CardBody>
@@ -98,7 +100,7 @@ export function ProductsScreen({ dayKey }: { readonly dayKey: string }): ReactNo
             </CardBody>
           </Card>
         ))}
-      </Stack>
+      </CardGroup>
 
       {data.reactions.length > 0 && (
         <Card variant="outlined">
@@ -114,7 +116,7 @@ export function ProductsScreen({ dayKey }: { readonly dayKey: string }): ReactNo
                     {reaction.description === null ? '' : ` — ${reaction.description}`}
                   </Text>
                   <Text role="caption" tone="tertiary" as="span">
-                    {reaction.dayKey}
+                    {displayDay(reaction.dayKey)}
                     {reaction.severity === null ? '' : ` · ${reaction.severity}`}
                   </Text>
                 </Inline>

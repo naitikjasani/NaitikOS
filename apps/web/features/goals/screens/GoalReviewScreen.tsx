@@ -3,7 +3,16 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { PROGRESS_STATUS_LABELS, describeTarget, explainProgress, formatDay } from '@naitikos/core';
-import { Badge, Card, CardBody, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
+import {
+  Badge,
+  Card,
+  CardBody,
+  EmptyState,
+  Inline,
+  Stack,
+  Text,
+  CardGroup,
+} from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { GoalReview } from '@/lib/platform/goals';
@@ -55,7 +64,7 @@ export function GoalReviewScreen({ review }: { readonly review: GoalReview }): R
         Compared against what was believed on or before {formatDay(review.since) ?? review.since.slice(0, 10)}.
       </Text>
 
-      <Stack gap="2">
+      <CardGroup>
         {review.lines.map((line) => (
           <Card key={line.target.id} variant="outlined">
             <CardBody>
@@ -92,7 +101,7 @@ export function GoalReviewScreen({ review }: { readonly review: GoalReview }): R
             </CardBody>
           </Card>
         ))}
-      </Stack>
+      </CardGroup>
 
       {review.tensions.length > 0 && (
         <Stack gap="2">

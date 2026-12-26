@@ -21,11 +21,10 @@
  */
 
 import type { ReactNode } from 'react';
-import Link from 'next/link';
-import { Card, CardBody, Grid, Stack, Text } from '@naitikos/design-system';
+import { Stack } from '@naitikos/design-system';
+import { SectionLinks } from '@/components/page';
 
 import { PageContainer } from '@/components/shell';
-import { pillarForPath } from '@/lib/theme/pillar';
 import { dayKeyInZone, isoFromMillis, systemClock } from '@naitikos/core';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 
@@ -42,45 +41,42 @@ const MODULES = [
   {
     href: '/body/skin',
     title: 'Skin',
-    description: 'Daily state per region, routine adherence, the product register, photography.',
+    description: 'Daily log, routine, products and photos.',
   },
   {
     href: '/body/nutrition',
     title: 'Nutrition',
-    description: 'Meals in ten seconds, macros against a target, and what the protein is made of.',
+    description: 'Meals, macros and targets.',
   },
   {
     href: '/body/sleep',
     title: 'Sleep',
-    description:
-      'Duration, quality, timing and consistency: the one habit that moves almost everything else.',
+    description: 'Duration, quality, timing and consistency.',
   },
   {
     href: '/body/composition',
     title: 'Composition',
-    description: 'Bodyweight and the seven-day trend.',
+    description: 'Bodyweight and its seven-day trend.',
   },
   {
     href: '/body/appearance',
     title: 'Appearance',
-    description:
-      'Skin and physique over the same window — two figures next to each other, and no number combining them.',
+    description: 'Skin and physique over the same window.',
   },
   {
     href: '/body/devices',
     title: 'Devices',
-    description:
-      'What a wearable has put in the record — heart rate, steps, energy, HRV — and where to import more of it.',
+    description: 'Heart rate, steps, energy and HRV from a wearable.',
   },
   {
     href: '/body/health',
     title: 'Health',
-    description: 'Vitals, labs, conditions, symptoms, appointments — and the questions worth taking to one.',
+    description: 'Vitals, labs, conditions, symptoms and appointments.',
   },
   {
     href: '/body/teeth',
     title: 'Teeth',
-    description: 'Per-tooth history, the hygiene routine, and how long since the last appointment.',
+    description: 'Procedures, hygiene and appointments.',
   },
 ] as const;
 
@@ -105,33 +101,7 @@ export default function BodyPage(): ReactNode {
         progressive enhancement §8.4 asks for. Nothing here is data, so §8.2
         does not arise: these are navigation targets.
       */}
-        <Grid gap="4" minColumnWidth="18rem">
-          {MODULES.map((module) => (
-            <Card
-              key={module.href}
-              variant="interactive"
-              data-pillar={pillarForPath(module.href) ?? undefined}
-            >
-              <CardBody>
-                <Link href={module.href} className="nos-card__link">
-                  {/* A `Stack`, not the `Inline justify="between"` that wrapped a
-                    single child here: a flex row with one item distributes
-                    nothing, and at 360px it added a wrap opportunity the title
-                    and description do not want. §8.4's primitives are the
-                    layout, so the layout should be the one that is meant. */}
-                  <Stack gap="1">
-                    <Text role="title-3" as="h2">
-                      {module.title}
-                    </Text>
-                    <Text role="body-sm" tone="secondary">
-                      {module.description}
-                    </Text>
-                  </Stack>
-                </Link>
-              </CardBody>
-            </Card>
-          ))}
-        </Grid>
+        <SectionLinks title="Browse Body" items={MODULES} />
       </Stack>
     </PageContainer>
   );

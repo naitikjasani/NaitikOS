@@ -22,6 +22,18 @@ import {
   validatePreferences,
 } from './preferences';
 
+describe('theme default', () => {
+  it('follows the device until the person chooses (ADR-0023)', () => {
+    expect(parsePreferences({}).theme).toBe('system');
+    expect(parsePreferences({ theme: 'nonsense' }).theme).toBe('system');
+  });
+
+  it('keeps a stored choice', () => {
+    expect(parsePreferences({ theme: 'dark' }).theme).toBe('dark');
+    expect(parsePreferences({ theme: 'light' }).theme).toBe('light');
+  });
+});
+
 describe('AI defaults', () => {
   it('grants nothing and runs nothing on a fresh install', () => {
     /* §10.10's table says "Off" in every row, and §7 makes the layer a sidecar
@@ -39,7 +51,7 @@ describe('parseAiPreferences', () => {
   it('falls back closed on a malformed block, not to a convention', () => {
     /*
      * Every other parser in this file falls back to something merely
-     * conventional — a bad theme becomes dark and nothing is harmed. This one
+     * conventional — a bad theme follows the device and nothing is harmed. This one
      * guards against a malformed row causing data to be sent that the operator
      * never agreed to send, so the tolerant read has to lean the other way.
      */

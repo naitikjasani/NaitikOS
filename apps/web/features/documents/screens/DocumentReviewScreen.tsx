@@ -18,6 +18,7 @@ import {
   Text,
   TextField,
   ToggleField,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -165,7 +166,7 @@ export function DocumentReviewScreen({
             )}
           </Stack>
 
-          <Stack gap="2">
+          <CardGroup>
             {candidates.map((candidate) => (
               <Card key={candidate.key} variant="outlined">
                 <CardBody>
@@ -230,7 +231,7 @@ export function DocumentReviewScreen({
                 </CardBody>
               </Card>
             ))}
-          </Stack>
+          </CardGroup>
 
           <Card variant="raised">
             <CardBody>

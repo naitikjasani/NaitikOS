@@ -5,10 +5,20 @@ import {
   PREDICTION_METHOD_LABELS,
   describePrediction,
 } from '@naitikos/core';
-import { Badge, Card, CardBody, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
+import {
+  Badge,
+  Card,
+  CardBody,
+  EmptyState,
+  Inline,
+  Stack,
+  Text,
+  CardGroup,
+} from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { CalibrationBoard } from '@/lib/platform/predictions';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/insights/calibration` — §10.9.
@@ -101,7 +111,7 @@ export function CalibrationScreen({ board }: { readonly board: CalibrationBoard 
           <Text role="title-3" as="h2">
             By kind
           </Text>
-          {report.byKind.map((row) => (
+          <CardGroup>{report.byKind.map((row) => (
             <Card key={row.kind} variant="outlined">
               <CardBody>
                 <Inline gap="3" align="center" justify="between">
@@ -117,7 +127,7 @@ export function CalibrationScreen({ board }: { readonly board: CalibrationBoard 
                 </Inline>
               </CardBody>
             </Card>
-          ))}
+          ))}</CardGroup>
         </Stack>
       )}
 
@@ -131,7 +141,7 @@ export function CalibrationScreen({ board }: { readonly board: CalibrationBoard 
             description={`Predictions are written by the nightly run, ${String(board.horizonDays)} days ahead, and scored on the day they were about.`}
           />
         ) : (
-          board.open.map((prediction) => (
+          <CardGroup>{board.open.map((prediction) => (
             <Card key={prediction.id} variant="outlined">
               <CardBody>
                 <Stack gap="1">
@@ -140,7 +150,7 @@ export function CalibrationScreen({ board }: { readonly board: CalibrationBoard 
                   </Text>
                   <Text role="caption" tone="tertiary">
                     {PREDICTION_METHOD_LABELS[prediction.method]} over{' '}
-                    {String(prediction.observationCount)} days · resolves {prediction.horizonDayKey}
+                    {String(prediction.observationCount)} days · resolves {displayDay(prediction.horizonDayKey)}
                   </Text>
                   {/* Shown on every row, because §10.9 requires a prediction to
                       state its assumptions and an assumption nobody reads is
@@ -151,7 +161,7 @@ export function CalibrationScreen({ board }: { readonly board: CalibrationBoard 
                 </Stack>
               </CardBody>
             </Card>
-          ))
+          ))}</CardGroup>
         )}
       </Stack>
 
@@ -165,7 +175,7 @@ export function CalibrationScreen({ board }: { readonly board: CalibrationBoard 
             description="The first prediction cannot be scored until its horizon arrives, so this page is empty for a fortnight after the first one is written."
           />
         ) : (
-          board.recent.map((prediction) => (
+          <CardGroup>{board.recent.map((prediction) => (
             <Card key={prediction.id} variant="flat">
               <CardBody>
                 <Inline gap="3" align="center" justify="between">
@@ -174,7 +184,7 @@ export function CalibrationScreen({ board }: { readonly board: CalibrationBoard 
                       {describePrediction(prediction)}
                     </Text>
                     <Text role="caption" tone="tertiary">
-                      {prediction.horizonDayKey}
+                      {displayDay(prediction.horizonDayKey)}
                       {prediction.resolvedValue === null ? '' : ` · actual ${prediction.resolvedValue}`}
                       {prediction.unresolvableReason === null
                         ? ''
@@ -187,7 +197,7 @@ export function CalibrationScreen({ board }: { readonly board: CalibrationBoard 
                 </Inline>
               </CardBody>
             </Card>
-          ))
+          ))}</CardGroup>
         )}
       </Stack>
 

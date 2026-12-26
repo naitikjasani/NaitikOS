@@ -1,5 +1,5 @@
 /**
- * The launch colours really are the surface token.
+ * The launch colours really are the surface token, read from the token files.
  *
  * `theme-color` and the manifest are read by the OS before any stylesheet
  * exists, so they must be literal hex — which means they can drift from the
@@ -13,10 +13,31 @@
  * palette, which nobody would notice because it flashes for 200ms.
  */
 
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
 import { describe, expect, it } from 'vitest';
 import { oklchToRgb, parseOklch } from '@naitikos/design-system/tokens';
 
-import { THEME_COLOR_DARK, THEME_COLOR_LIGHT, THEME_COLOR_SOURCE } from './theme-colors';
+import { THEME_COLOR_DARK, THEME_COLOR_LIGHT } from './theme-colors';
+
+function tokenFile(name: string): unknown {
+  const path = `../../../../packages/design-system/src/tokens/${name}.json`;
+  return JSON.parse(readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')) as unknown;
+}
+
+function lookup(root: unknown, path: string): string {
+  let node: unknown = root;
+  for (const key of path.split('.')) node = (node as Record<string, unknown>)[key];
+  if (typeof node !== 'string') throw new Error(`no token at ${path}`);
+  return node;
+}
+
+/** `--color-surface` as authored: a semantic reference into the primitives. */
+function surface(theme: 'dark' | 'light'): string {
+  const reference = lookup(tokenFile('semantic'), `${theme}.color.surface`);
+  return lookup(tokenFile('primitives'), reference.replace(/[{}]/g, ''));
+}
 
 function toHex(oklch: string): string {
   const parsed = parseOklch(oklch);
@@ -33,11 +54,11 @@ function toHex(oklch: string): string {
 
 describe('the launch colours', () => {
   it('renders the dark surface token', () => {
-    expect(THEME_COLOR_DARK).toBe(toHex(THEME_COLOR_SOURCE.dark));
+    expect(THEME_COLOR_DARK).toBe(toHex(surface('dark')));
   });
 
   it('renders the light surface token', () => {
-    expect(THEME_COLOR_LIGHT).toBe(toHex(THEME_COLOR_SOURCE.light));
+    expect(THEME_COLOR_LIGHT).toBe(toHex(surface('light')));
   });
 
   it('keeps the dark launch colour off pure black (§8.7)', () => {

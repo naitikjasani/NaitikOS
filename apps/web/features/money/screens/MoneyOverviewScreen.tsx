@@ -19,8 +19,9 @@ import {
 } from '@naitikos/design-system';
 import type { BarDatum } from '@naitikos/design-system';
 
-import { PageSections } from '@/components/page';
+import { PageSections, SectionLinks } from '@/components/page';
 import type { MoneyOverview } from '@/lib/platform/money';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/money` — the pillar overview (§3.2, §4.9).
@@ -134,7 +135,8 @@ export function MoneyOverviewScreen({
     label: slice.label,
     value: slice.value,
     slot: slice.slot,
-    detail: `${slice.spent} · ${String(slice.transactions)} ${slice.transactions === 1 ? 'transaction' : 'transactions'}`,
+    display: slice.spent,
+    detail: `${String(slice.transactions)} ${slice.transactions === 1 ? 'transaction' : 'transactions'}`,
   }));
 
   return (
@@ -192,7 +194,7 @@ export function MoneyOverviewScreen({
         <CardHeader
           as="h2"
           title="This month"
-          description={`${overview.monthStartDayKey} to ${overview.todayDayKey}, in ${overview.currency}.`}
+          description={`${displayDay(overview.monthStartDayKey)} to ${displayDay(overview.todayDayKey)}, in ${overview.currency}.`}
         />
         <CardBody
           empty={{
@@ -286,27 +288,7 @@ export function MoneyOverviewScreen({
       )}
 
       {/* 5 — Doors. Cards rather than a button row; see the header. */}
-      <Stack gap="2">
-        <Text role="title-3" as="h2">
-          Everything in Money
-        </Text>
-        {doors.map((door) => (
-          <Card key={door.href} variant="interactive">
-            <CardBody>
-              <Link href={door.href} className="nos-card__link">
-                <Stack gap="1">
-                  <Text role="title-3" as="h3">
-                    {door.title}
-                  </Text>
-                  <Text role="body-sm" tone="secondary">
-                    {door.description}
-                  </Text>
-                </Stack>
-              </Link>
-            </CardBody>
-          </Card>
-        ))}
-      </Stack>
+      <SectionLinks title="More in Money" items={doors} />
     </PageSections>
   );
 }

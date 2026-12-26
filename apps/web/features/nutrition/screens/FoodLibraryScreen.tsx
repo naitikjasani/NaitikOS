@@ -13,6 +13,7 @@ import {
   SearchField,
   Stack,
   Text,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -74,7 +75,7 @@ export function FoodLibraryScreen({ foods }: FoodLibraryScreenProps): ReactNode 
           Nothing matches “{term}”.
         </Text>
       ) : (
-        <Stack gap="2">
+        <CardGroup>
           {shown.map((food) => (
             <Card key={food.id} variant="outlined">
               <CardBody>
@@ -100,7 +101,7 @@ export function FoodLibraryScreen({ foods }: FoodLibraryScreenProps): ReactNode 
               </CardBody>
             </Card>
           ))}
-        </Stack>
+        </CardGroup>
       )}
 
       <Text role="caption" tone="tertiary">

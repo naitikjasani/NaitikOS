@@ -12,6 +12,7 @@ import { preload } from 'react-dom';
 import { ToastProvider, TooltipProvider } from '@naitikos/design-system';
 
 import { AppearanceProvider, ThemeScript } from '@/lib/providers/AppearanceProvider';
+import { LinkProvider } from '@/lib/providers/LinkProvider';
 import { ServiceWorkerRegistrar } from '@/lib/offline/ServiceWorkerRegistrar';
 import { clientEnv } from '@/lib/env';
 import { NONCE_HEADER } from '@/proxy';
@@ -131,8 +132,7 @@ export default async function RootLayout({ children }: { children: ReactNode }):
    * browser cannot know the file exists until it has downloaded and parsed
    * `globals.css` and found a rule that needs the face — a serialised second
    * round trip, during which every word on screen is drawn in the system
-   * fallback and then re-drawn, with the reflow that implies. §8.7 makes dark
-   * the default and `ThemeScript` stamps `data-theme` before paint, so there is
+   * fallback and then re-drawn, with the reflow that implies. `ThemeScript` stamps `data-theme` before paint, so there is
    * no white flash to hide the swap behind: it is the most visible thing on the
    * screen.
    *
@@ -167,7 +167,9 @@ export default async function RootLayout({ children }: { children: ReactNode }):
       <body>
         <AppearanceProvider>
           <TooltipProvider>
-            <ToastProvider>{children}</ToastProvider>
+            <LinkProvider>
+              <ToastProvider>{children}</ToastProvider>
+            </LinkProvider>
             {/*
               Mounted in the root layout rather than the protected one: the
               offline shell has to be cached before sign-in, or a signed-out

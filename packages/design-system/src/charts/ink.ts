@@ -27,24 +27,23 @@
  *
  * Four tiers, ordered by how much of the reader's attention each has earned:
  *
- * | Tier | Marks | Width | Tone | Dark | Light |
- * |---|---|---|---|---|---|
- * | Scaffolding | grid lines | 1 | `--chart-axis` @ 50% | 1.7:1 | 1.4:1 |
- * | Frame | axis baseline, truncation glyph | 1.25 | `--chart-axis` @ 90% | 2.9:1 | 1.9:1 |
- * | Reference | crosshair, annotation rule | 1.5 | `--chart-axis` / `--chart-annotation` @ 70% | 3.3:1 / 4.9:1 | 2.0:1 / 2.1:1 |
- * | Data | series line, marks | 2.5 | `--color-data-N` | — | — |
+ * | Tier | Marks | Width | Tone |
+ * |---|---|---|---|
+ * | Scaffolding | grid lines | 1 | `--chart-axis` @ 30% |
+ * | Frame | axis baseline, truncation glyph | 1 | `--chart-axis` @ 60% |
+ * | Reference | crosshair, annotation rule | 1.25 | `--chart-axis` / `--chart-annotation` @ 70% |
+ * | Data | series line, marks | 2.5 | the section colour, or `--color-data-N` |
  *
- * Each tier is roughly a 1.25× step in width and a visible step in tone, which
- * is what makes the order readable without measuring it.
+ * ADR-0023 lightened the first two tiers: the plot lost its outline, so the
+ * grid no longer has a box to stand out from.
  *
  * ## Why the grid does not use `--chart-grid`
  *
  * Because at 1.10:1 in dark it cannot be rescued by weight — a 3px line at
  * 1.10:1 is a 3px invisible line. `--chart-grid` is a tier-3 token owned by
  * `tokens/`, and its dark value is the actual defect; until that is fixed the
- * chart layer composites the axis tone down instead, which lands the grid at
- * 1.7:1 in dark and 1.4:1 in light — present, subordinate, and the same
- * *relationship* to the reference marks in both themes.
+ * chart layer composites the axis tone down instead: present, subordinate, and
+ * the same *relationship* to the reference marks in both themes.
  *
  * §8.2 governs all of this from above: every value here is a neutral or a
  * fixed categorical slot. **Nothing in this table can encode valence**, which
@@ -61,11 +60,11 @@ export type Ink = {
 export const INK: Readonly<Record<'grid' | 'axis' | 'crosshair' | 'annotation', Ink>> =
   Object.freeze({
     /** Tier 1. The measuring paper the data sits on. */
-    grid: Object.freeze({ stroke: 'var(--chart-axis)', width: 1, opacity: 0.5 }),
+    grid: Object.freeze({ stroke: 'var(--chart-axis)', width: 1, opacity: 0.3 }),
     /** Tier 2. The edge of the plot, and the §8.9(1) truncation glyph on it. */
-    axis: Object.freeze({ stroke: 'var(--chart-axis)', width: 1.25, opacity: 0.9 }),
+    axis: Object.freeze({ stroke: 'var(--chart-axis)', width: 1, opacity: 0.6 }),
     /** Tier 3, transient: summoned by a pointer, gone when it leaves. */
-    crosshair: Object.freeze({ stroke: 'var(--chart-axis)', width: 1.5, opacity: 1 }),
+    crosshair: Object.freeze({ stroke: 'var(--chart-axis)', width: 1.25, opacity: 1 }),
     /**
      * Tier 3, permanent. §8.9(2) — "a mood chart without the 'started
      * Escitalopram' marker is actively misleading" — so this is the one piece
@@ -99,6 +98,8 @@ export const SERIES = Object.freeze({
   dotRing: 2,
   /** The confidence band (§8.9(4)) — a fill, so it is toned rather than weighted. */
   bandOpacity: 0.16,
+  /** The top of the wash under a lone line; it fades to nothing. */
+  washOpacity: 0.16,
   /** A shaded intervention range (§8.9(2)). Lower again: it spans, it does not mark. */
   rangeOpacity: 0.1,
 });

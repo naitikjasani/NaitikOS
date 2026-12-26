@@ -15,6 +15,7 @@ import {
   Stack,
   Text,
   ToggleField,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -340,7 +341,7 @@ function Events({
           description="Export an .ics from your calendar and drop it above. Load, travel and meeting density are what this is for."
         />
       ) : (
-        events.map((event) => (
+        <CardGroup>{events.map((event) => (
           <Card key={event.id} variant="outlined">
             <CardBody>
               <Inline gap="3" align="center" justify="between">
@@ -369,7 +370,7 @@ function Events({
               </Inline>
             </CardBody>
           </Card>
-        ))
+        ))}</CardGroup>
       )}
     </Stack>
   );

@@ -8,10 +8,8 @@
  */
 
 import type { ReactNode } from 'react';
-import Link from 'next/link';
-import { Card, CardBody, Grid, Inline, Stack, Text } from '@naitikos/design-system';
 
-import { PageSections } from '@/components/page';
+import { PageSections, SectionLinks } from '@/components/page';
 import { PageContainer } from '@/components/shell';
 import { dayKeyInZone, isoFromMillis, systemClock } from '@naitikos/core';
 import { GymOverview } from '@/features/gym';
@@ -26,7 +24,7 @@ const VIEWS = [
   {
     href: '/body/gym/programs',
     title: 'Programs',
-    description: 'The plan your training is measured against — and how the fortnight went against it.',
+    description: 'The plan, and how the last fortnight went against it.',
   },
 ] as const;
 
@@ -46,26 +44,7 @@ export default function GymPage(): ReactNode {
         <GymOverview todayDayKey={today} />
 
         {/* A grid rather than a column — see `app/(protected)/body/page.tsx`. */}
-        <Grid gap="4" minColumnWidth="18rem">
-          {VIEWS.map((view) => (
-            <Card key={view.href} variant="interactive">
-              <CardBody>
-                <Link href={view.href} className="nos-card__link">
-                  <Inline justify="between" align="center">
-                    <Stack gap="1">
-                      <Text role="title-3" as="h2">
-                        {view.title}
-                      </Text>
-                      <Text role="body-sm" tone="secondary">
-                        {view.description}
-                      </Text>
-                    </Stack>
-                  </Inline>
-                </Link>
-              </CardBody>
-            </Card>
-          ))}
-        </Grid>
+        <SectionLinks title="More in Gym" items={VIEWS} />
       </PageSections>
     </PageContainer>
   );

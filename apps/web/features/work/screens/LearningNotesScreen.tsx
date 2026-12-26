@@ -5,7 +5,18 @@ import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { uuidV7 } from '@naitikos/shared';
 import { LEARNING_KIND_LABELS, LEARNING_STATUS_LABELS, systemClock } from '@naitikos/core';
-import { Badge, Button, Card, CardBody, EmptyState, Inline, Stack, Text, TextAreaField } from '@naitikos/design-system';
+import {
+  Badge,
+  Button,
+  Card,
+  CardBody,
+  EmptyState,
+  Inline,
+  Stack,
+  Text,
+  TextAreaField,
+  CardGroup,
+} from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { LearningBoard } from '@/lib/platform/learning';
@@ -104,7 +115,7 @@ export function LearningNotesScreen({ board }: { readonly board: LearningBoard }
                   {item.author === null ? '' : ` · ${item.author}`}
                 </Text>
               )}
-              {notes.map((entry) => (
+              <CardGroup>{notes.map((entry) => (
                 <Card key={entry.id} variant="outlined">
                   <CardBody>
                     <Stack gap="1">
@@ -117,7 +128,7 @@ export function LearningNotesScreen({ board }: { readonly board: LearningBoard }
                     </Stack>
                   </CardBody>
                 </Card>
-              ))}
+              ))}</CardGroup>
             </Stack>
           );
         })

@@ -16,6 +16,7 @@ import {
   Stack,
   Text,
   TextField,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -117,7 +118,7 @@ export function ShoppingScreen({
             description="An empty list is a fine state. Items here can point at a product the rest of the system already tracks — that is what makes the spend answerable later."
           />
         ) : (
-          board.wanted.map((item) => (
+          <CardGroup>{board.wanted.map((item) => (
             <Card key={item.id} variant="outlined">
               <CardBody>
                 <Stack gap="2">
@@ -164,7 +165,7 @@ export function ShoppingScreen({
                 </Stack>
               </CardBody>
             </Card>
-          ))
+          ))}</CardGroup>
         )}
       </Stack>
 
@@ -173,7 +174,7 @@ export function ShoppingScreen({
           <Text role="title-3" as="h2">
             Bought
           </Text>
-          {board.purchased.map((item) => (
+          <CardGroup>{board.purchased.map((item) => (
             <Card key={item.id} variant="outlined">
               <CardBody>
                 <Inline gap="3" align="center" justify="between">
@@ -193,7 +194,7 @@ export function ShoppingScreen({
                 </Inline>
               </CardBody>
             </Card>
-          ))}
+          ))}</CardGroup>
         </Stack>
       )}
 
@@ -206,7 +207,7 @@ export function ShoppingScreen({
             Kept rather than deleted. Why something left the list is the half of the record that
             stops it quietly returning next month.
           </Text>
-          {board.dropped.map((item) => (
+          <CardGroup>{board.dropped.map((item) => (
             <Card key={item.id} variant="outlined">
               <CardBody>
                 <Stack gap="1">
@@ -224,7 +225,7 @@ export function ShoppingScreen({
                 </Stack>
               </CardBody>
             </Card>
-          ))}
+          ))}</CardGroup>
         </Stack>
       )}
     </PageSections>

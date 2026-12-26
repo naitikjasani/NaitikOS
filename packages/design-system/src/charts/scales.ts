@@ -15,7 +15,7 @@
  * might forget to pass.
  */
 
-import { dayIndex } from './calendar';
+import { dayIndex, dayKeyOf } from './calendar';
 import type { AxisConfig, Series, SeriesPoint } from './types';
 
 export type Extent = { readonly min: number; readonly max: number };
@@ -145,6 +145,9 @@ export type YDomain = Extent & {
   readonly step: number;
 };
 
+/** The widest whole-number scale that is labelled one step at a time. */
+const SHORT_SCALE_SPAN = 6;
+
 /**
  * The y domain, its ticks, and whether it lies about starting at zero.
  *
@@ -156,8 +159,9 @@ export type YDomain = Extent & {
 export function resolveYDomain(series: readonly Series[], axis: AxisConfig, tickCount = 4): YDomain {
   const extent = dataExtent(series) ?? { min: 0, max: 1 };
 
-  let min = axis.min ?? extent.min;
-  let max = axis.max ?? extent.max;
+  // A reading past a given bound still has to be drawn, so the data wins.
+  let min = Math.min(axis.min ?? extent.min, extent.min);
+  let max = Math.max(axis.max ?? extent.max, extent.max);
 
   if (axis.zeroBaseline) {
     min = Math.min(min, 0);
@@ -171,9 +175,19 @@ export function resolveYDomain(series: readonly Series[], axis: AxisConfig, tick
     max += 1;
   }
 
-  const step = niceStep((max - min) / Math.max(1, tickCount));
-  const niceMin = Math.floor(min / step) * step;
-  const niceMax = Math.ceil(max / step) * step;
+  /*
+   * A bound the caller gave is the scale itself: mood is 1 to 5, and an axis
+   * that rounds it out to 6 offers a reading nobody can record. Only bounds
+   * taken from the data are rounded. A short whole-number scale counts in ones.
+   */
+  const fixedMin = axis.min !== undefined && axis.min === min;
+  const fixedMax = axis.max !== undefined && axis.max === max;
+  const isShortScale =
+    fixedMax && Number.isInteger(min) && Number.isInteger(max) && max - min <= SHORT_SCALE_SPAN;
+
+  const step = isShortScale ? 1 : niceStep((max - min) / Math.max(1, tickCount));
+  const niceMin = fixedMin ? min : Math.floor(min / step) * step;
+  const niceMax = fixedMax ? max : Math.ceil(max / step) * step;
 
   return {
     min: niceMin,
@@ -208,7 +222,9 @@ function ticksBetween(min: number, max: number, step: number): readonly number[]
   const ticks: number[] = [];
   // Integer counting rather than repeated addition: `0.1 + 0.1 + 0.1` drifts,
   // and a drifted tick renders as `0.30000000000000004`.
-  const count = Math.round((max - min) / step);
+  // `floor`, not `round`: a fixed bound need not be a whole number of steps
+  // away, and a tick past it would sit outside the plot.
+  const count = Math.floor((max - min) / step + 1e-9);
   for (let index = 0; index <= count; index += 1) {
     ticks.push(round(min + index * step, step));
   }
@@ -263,6 +279,18 @@ export type XDomain = {
 };
 
 /**
+ * How many intervals between x labels fit in a plot this wide.
+ *
+ * The first label is start-aligned and the last end-aligned, so their
+ * neighbours need one and a half label widths, plus air. Without this, five
+ * dates were drawn at every width and ran into each other on a phone.
+ */
+export function xTickBudget(plotWidth: number, spansYears: boolean): number {
+  const label = tickTextWidth(spansYears ? '28 Sep 26' : '28 Sep');
+  return Math.max(1, Math.min(4, Math.floor(plotWidth / (label * 1.5 + 10))));
+}
+
+/**
  * The day range the series occupy.
  *
  * Every `at` is a day key resolved in the observer's zone by `core` — see
@@ -287,7 +315,7 @@ export function resolveXDomain(series: readonly Series[], maxTicks = 4): XDomain
   if (min === max) max = min + 1;
 
   const span = max - min;
-  const count = Math.max(1, Math.min(maxTicks, Math.floor(span / 7) + 1));
+  const count = Math.max(1, Math.min(maxTicks, span));
   const ticks: number[] = [];
   for (let index = 0; index <= count; index += 1) {
     ticks.push(Math.round(min + (span * index) / count));
@@ -298,7 +326,7 @@ export function resolveXDomain(series: readonly Series[], maxTicks = 4): XDomain
     max,
     ticks: [...new Set(ticks)],
     // Crossing a year is the one case where `17 Aug` is genuinely ambiguous.
-    spansYears: Math.floor(min / 365) !== Math.floor(max / 365),
+    spansYears: dayKeyOf(min).slice(0, 4) !== dayKeyOf(max).slice(0, 4),
   };
 }
 
@@ -356,6 +384,82 @@ export function linePath(placed: readonly (PlacedPoint | null)[]): string {
   }
 
   return path.trim();
+}
+
+/** Contiguous runs of placed points. A gap ends one run and starts the next. */
+function runsOf(placed: readonly (PlacedPoint | null)[]): readonly (readonly PlacedPoint[])[] {
+  const runs: PlacedPoint[][] = [];
+  let current: PlacedPoint[] = [];
+  for (const item of placed) {
+    if (item === null) {
+      if (current.length > 0) runs.push(current);
+      current = [];
+    } else {
+      current.push(item);
+    }
+  }
+  if (current.length > 0) runs.push(current);
+  return runs;
+}
+
+/**
+ * Tangents for a monotone cubic through one run (Fritsch and Carlson, 1980).
+ *
+ * The property that matters is that the curve never goes past the readings on
+ * either side of it. An ordinary smooth spline overshoots, which would draw a
+ * weight nobody recorded.
+ */
+function monotoneTangents(run: readonly PlacedPoint[]): readonly number[] {
+  const slopes: number[] = [];
+  for (let index = 0; index < run.length - 1; index += 1) {
+    const a = run[index] as PlacedPoint;
+    const b = run[index + 1] as PlacedPoint;
+    slopes.push(b.x === a.x ? 0 : (b.y - a.y) / (b.x - a.x));
+  }
+  return run.map((_, index) => {
+    const before = slopes[index - 1];
+    const after = slopes[index];
+    if (before === undefined) return after ?? 0;
+    if (after === undefined) return before;
+    // A turning point is flat, which is what stops the curve passing it.
+    if (before * after <= 0) return 0;
+    const mean = (before + after) / 2;
+    const limit = 3 * Math.min(Math.abs(before), Math.abs(after));
+    return Math.sign(mean) * Math.min(Math.abs(mean), limit);
+  });
+}
+
+function smoothRun(run: readonly PlacedPoint[]): string {
+  const first = run[0];
+  if (first === undefined) return '';
+  const tangents = monotoneTangents(run);
+  let path = `M${first.x.toFixed(2)} ${first.y.toFixed(2)}`;
+  for (let index = 0; index < run.length - 1; index += 1) {
+    const a = run[index] as PlacedPoint;
+    const b = run[index + 1] as PlacedPoint;
+    const third = (b.x - a.x) / 3;
+    const c1 = a.y + (tangents[index] ?? 0) * third;
+    const c2 = b.y - (tangents[index + 1] ?? 0) * third;
+    path += ` C${(a.x + third).toFixed(2)} ${c1.toFixed(2)} ${(b.x - third).toFixed(2)} ${c2.toFixed(2)} ${b.x.toFixed(2)} ${b.y.toFixed(2)}`;
+  }
+  return path;
+}
+
+/** {@link linePath} with a curve that never overshoots. Also broken at every gap. */
+export function smoothLinePath(placed: readonly (PlacedPoint | null)[]): string {
+  return runsOf(placed).map(smoothRun).join(' ');
+}
+
+/** The area under {@link smoothLinePath}, one closed shape per run. */
+export function smoothAreaPath(placed: readonly (PlacedPoint | null)[], floor: number): string {
+  return runsOf(placed)
+    .filter((run) => run.length > 1)
+    .map((run) => {
+      const first = run[0] as PlacedPoint;
+      const last = run[run.length - 1] as PlacedPoint;
+      return `${smoothRun(run)} L${last.x.toFixed(2)} ${floor.toFixed(2)} L${first.x.toFixed(2)} ${floor.toFixed(2)} Z`;
+    })
+    .join(' ');
 }
 
 /**

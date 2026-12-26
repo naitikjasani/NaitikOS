@@ -15,7 +15,7 @@ import {
   Text,
 } from '@naitikos/design-system';
 
-import { PageSections } from '@/components/page';
+import { PageSections, SectionLinks } from '@/components/page';
 import type { TeethOverview } from '@/lib/platform/teeth';
 
 /**
@@ -311,22 +311,14 @@ export function TeethOverviewScreen({ overview }: { readonly overview: TeethOver
  */
 function TeethDoors(): ReactNode {
   return (
-    <Card variant="flat">
-      <CardHeader as="h2" title="Everything in Teeth" />
-      <CardBody>
-        <Inline gap="3" wrap>
-          {[
-            { href: '/body/teeth/procedures', label: 'Procedures' },
-            { href: '/body/teeth/hygiene', label: 'Hygiene' },
-            { href: '/body/teeth/appointments', label: 'Appointments' },
-          ].map((door) => (
-            <Button key={door.href} asChild variant="ghost" size="sm">
-              <Link href={door.href}>{door.label}</Link>
-            </Button>
-          ))}
-        </Inline>
-      </CardBody>
-    </Card>
+    <SectionLinks
+      title="More in Teeth"
+      items={[
+        { href: '/body/teeth/procedures', title: 'Procedures' },
+        { href: '/body/teeth/hygiene', title: 'Hygiene' },
+        { href: '/body/teeth/appointments', title: 'Appointments' },
+      ]}
+    />
   );
 }
 

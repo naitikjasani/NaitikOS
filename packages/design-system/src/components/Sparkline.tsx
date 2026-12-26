@@ -151,7 +151,7 @@ export type SparklineProps = {
  */
 const DEFAULT_WIDTH = 64;
 const DEFAULT_HEIGHT = 20;
-const STROKE_WIDTH = 1.5;
+const STROKE_WIDTH = 2;
 
 export function Sparkline({
   values,
@@ -173,6 +173,8 @@ export function Sparkline({
       width={width}
       height={height}
       viewBox={`0 0 ${String(width)} ${String(height)}`}
+      // A tile stretches it. The stroke keeps its width; only the shape widens.
+      preserveAspectRatio="none"
       role="img"
       aria-label={label}
       // No animation on data load (§8.6): the line is simply there.
@@ -183,6 +185,7 @@ export function Sparkline({
         d={path}
         fill="none"
         strokeWidth={STROKE_WIDTH}
+        vectorEffect="non-scaling-stroke"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

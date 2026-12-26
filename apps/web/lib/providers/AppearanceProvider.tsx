@@ -123,7 +123,7 @@ export function ThemeScript({ nonce }: { readonly nonce: string }): ReactNode {
 (function () {
   try {
     var stored = JSON.parse(localStorage.getItem('naitikos.appearance') || '{}').state || {};
-    var theme = stored.theme || 'dark';
+    var theme = stored.theme || 'system';
     var density = stored.density || 'comfortable';
     var motion = stored.motion || 'system';
     var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;

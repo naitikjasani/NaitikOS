@@ -16,6 +16,7 @@ import {
   Text,
   TextAreaField,
   TextField,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -23,6 +24,7 @@ import { type Draft, type DraftFields, type DraftScope, draftText } from '@/lib/
 import { useDraft } from '@/lib/offline/useDraft';
 
 import { fetchJournalIndex, logJournalEntry } from '../services/mindClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/mind/journal` — write, and a list of what has been written.
@@ -221,7 +223,7 @@ export function JournalScreen({
 
         So: what it is, when it was written, and two explicit answers.
       */}
-      {draft.offered.map((offer) => {
+      <CardGroup>{draft.offered.map((offer) => {
         const heading = draftText(offer.draft.fields, 'title').trim();
         const draftWords = wordCount(draftText(offer.draft.fields, 'content'));
 
@@ -266,7 +268,7 @@ export function JournalScreen({
             </CardBody>
           </Card>
         );
-      })}
+      })}</CardGroup>
 
       <Card variant="raised">
         <CardBody>
@@ -387,7 +389,7 @@ export function JournalScreen({
           <Text role="title-3" as="h2">
             Entries
           </Text>
-          {(index.data?.entries ?? []).map((entry) => (
+          <CardGroup>{(index.data?.entries ?? []).map((entry) => (
             <Card key={entry.id} variant="outlined">
               <CardBody>
                 <Link className="nos-card__link" href={`/mind/journal/${entry.id}`}>
@@ -396,13 +398,13 @@ export function JournalScreen({
                       {entry.heading}
                     </Text>
                     <Text role="caption" tone="tertiary" as="span">
-                      {entry.dayKey}
+                      {displayDay(entry.dayKey)}
                     </Text>
                   </Inline>
                 </Link>
               </CardBody>
             </Card>
-          ))}
+          ))}</CardGroup>
         </Stack>
       )}
     </PageSections>

@@ -25,7 +25,7 @@ import {
   Text,
 } from '@naitikos/design-system';
 
-import { PageSections } from '@/components/page';
+import { PageSections, SectionLinks } from '@/components/page';
 import type { HealthOverview } from '@/lib/platform/health';
 
 /**
@@ -385,27 +385,14 @@ export function HealthOverviewScreen({
  */
 function HealthDoors(): ReactNode {
   const doors = [
-    { href: '/body/health/vitals', label: 'Vitals' },
-    { href: '/body/health/labs', label: 'Labs' },
-    { href: '/body/health/conditions', label: 'Conditions' },
-    { href: '/body/health/symptoms', label: 'Symptoms' },
-    { href: '/body/health/appointments', label: 'Appointments' },
+    { href: '/body/health/vitals', title: 'Vitals' },
+    { href: '/body/health/labs', title: 'Labs' },
+    { href: '/body/health/conditions', title: 'Conditions' },
+    { href: '/body/health/symptoms', title: 'Symptoms' },
+    { href: '/body/health/appointments', title: 'Appointments' },
   ] as const;
 
-  return (
-    <Card variant="flat">
-      <CardHeader as="h2" title="Everything in Health" />
-      <CardBody>
-        <Inline gap="3" wrap>
-          {doors.map((door) => (
-            <Button key={door.href} asChild variant="ghost" size="sm">
-              <Link href={door.href}>{door.label}</Link>
-            </Button>
-          ))}
-        </Inline>
-      </CardBody>
-    </Card>
-  );
+  return <SectionLinks title="More in Health" items={doors} />;
 }
 
 /**

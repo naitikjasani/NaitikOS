@@ -16,6 +16,7 @@ import {
 import { PageSections } from '@/components/page';
 
 import { fetchMindOverview, type ScaleSeries } from '../services/mindClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/mind/mood` — mood and energy over a long window.
@@ -69,7 +70,7 @@ export function MoodScreen({ zone, toDayKey }: { readonly zone: string; readonly
     <PageSections>
       <Inline gap="3" justify="between" align="baseline">
         <Text role="body-sm" tone="secondary">
-          {fromDayKey} to {toDayKey}
+          {displayDay(fromDayKey)} to {displayDay(toDayKey)}
         </Text>
         <Text role="caption" tone="tertiary">
           {recorded === 0 ? 'nothing recorded' : `${String(recorded)} readings`}

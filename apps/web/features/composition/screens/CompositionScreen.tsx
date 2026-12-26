@@ -30,6 +30,7 @@ import {
 
 import { PageSections } from '@/components/page';
 import { queryKeys } from '@/lib/query/QueryProvider';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/body/composition` — bodyweight, and the only number that means anything.
@@ -177,7 +178,7 @@ export function CompositionScreen({ todayDayKey }: { readonly todayDayKey: strin
             {summary.change !== null && summary.changeFromDayKey !== null && (
               <Stack gap="1">
                 <Text role="caption" tone="tertiary">
-                  Since {summary.changeFromDayKey}
+                  Since {displayDay(summary.changeFromDayKey)}
                 </Text>
                 <Inline gap="1" align="center">
                   {/*

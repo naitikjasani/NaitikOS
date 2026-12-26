@@ -19,9 +19,10 @@ import {
   TrendChart,
 } from '@naitikos/design-system';
 
-import { PageSections } from '@/components/page';
+import { PageSections, SectionLinks } from '@/components/page';
 
 import { fetchProducts, fetchSkinOverview } from '../services/skinClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/body/skin` — the module overview.
@@ -212,7 +213,7 @@ export function SkinOverviewScreen({ dayKey }: { readonly dayKey: string }): Rea
                 <Stack gap="1" key={flare.dayKey}>
                   <Inline justify="between" align="center" gap="3" wrap>
                     <Text role="body-sm" as="span">
-                      {flare.dayKey}
+                      {displayDay(flare.dayKey)}
                     </Text>
                     {flare.suspectedTrigger !== null && (
                       <Badge tone="neutral">You suspected: {flare.suspectedTrigger}</Badge>
@@ -243,31 +244,17 @@ export function SkinOverviewScreen({ dayKey }: { readonly dayKey: string }): Rea
       </Card>
 
       {/* 5 — Doors. */}
-      <Card variant="flat">
-        <CardHeader as="h2" title="Everything in Skin" />
-        <CardBody>
-          {/*
-            Buttons, not the row of 13px inline links this used to be. §8.13
-            wants ≥44×44px with ≥8px separation; `size="sm"` carries a full-size
-            hit area behind a small box, and the gap is `3` because two of them
-            any closer would overlap each other's targets.
-          */}
-          <Inline gap="3" wrap>
-            {[
-              { href: '/body/skin/state', label: 'Daily log' },
-              { href: '/body/skin/routine', label: 'Routine' },
-              { href: '/body/skin/products', label: 'Products' },
-              { href: '/body/skin/photos', label: 'Photos' },
-              { href: '/body/skin/regions', label: 'Regions' },
-              { href: '/body/skin/treatments', label: 'Treatments' },
-            ].map((door) => (
-              <Button key={door.href} asChild variant="ghost" size="sm">
-                <Link href={door.href}>{door.label}</Link>
-              </Button>
-            ))}
-          </Inline>
-        </CardBody>
-      </Card>
+      <SectionLinks
+        title="More in Skin"
+        items={[
+          { href: '/body/skin/state', title: 'Daily log' },
+          { href: '/body/skin/routine', title: 'Routine' },
+          { href: '/body/skin/products', title: 'Products' },
+          { href: '/body/skin/photos', title: 'Photos' },
+          { href: '/body/skin/regions', title: 'Regions' },
+          { href: '/body/skin/treatments', title: 'Treatments' },
+        ]}
+      />
     </PageSections>
   );
 }

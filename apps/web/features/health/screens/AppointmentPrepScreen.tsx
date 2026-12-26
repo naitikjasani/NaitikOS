@@ -14,6 +14,7 @@ import {
   Stack,
   Text,
   TextAreaField,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -122,7 +123,7 @@ export function AppointmentPrepScreen({
             Nothing on the list yet. Add from the suggestions below, or write your own.
           </Text>
         ) : (
-          <Stack gap="2">
+          <CardGroup>
             {list.map((question, index) => (
               <Card key={question.id} variant="outlined">
                 <CardBody>
@@ -158,7 +159,7 @@ export function AppointmentPrepScreen({
                 </CardBody>
               </Card>
             ))}
-          </Stack>
+          </CardGroup>
         )}
 
         <Card variant="flat">
@@ -219,7 +220,7 @@ export function AppointmentPrepScreen({
             description="Out-of-range results, unmentioned side effects, adherence counts and recurring symptoms appear here when there are any."
           />
         ) : (
-          <Stack gap="2">
+          <CardGroup>
             {available.map((question) => (
               <Card key={question.id} variant="flat">
                 <CardBody>
@@ -248,7 +249,7 @@ export function AppointmentPrepScreen({
                 </CardBody>
               </Card>
             ))}
-          </Stack>
+          </CardGroup>
         )}
 
         {derived.omitted > 0 && (

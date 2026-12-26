@@ -17,6 +17,7 @@ import {
   Stack,
   Text,
   TextField,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -203,7 +204,7 @@ export function ProceduresScreen({
                   {toothLabel(notation)}
                 </Text>
               </Inline>
-              {procedures.map((procedure) => (
+              <CardGroup>{procedures.map((procedure) => (
                 <Card key={procedure.id} variant="outlined">
                   <CardBody>
                     <Inline justify="between" align="center" wrap>
@@ -224,7 +225,7 @@ export function ProceduresScreen({
                     </Inline>
                   </CardBody>
                 </Card>
-              ))}
+              ))}</CardGroup>
             </Stack>
           ))}
 
@@ -233,7 +234,7 @@ export function ProceduresScreen({
               <Text role="title-3" as="h2">
                 Not on one tooth
               </Text>
-              {unattached.map((procedure) => (
+              <CardGroup>{unattached.map((procedure) => (
                 <Card key={procedure.id} variant="flat">
                   <CardBody>
                     <Inline justify="between" align="center" wrap>
@@ -246,7 +247,7 @@ export function ProceduresScreen({
                     </Inline>
                   </CardBody>
                 </Card>
-              ))}
+              ))}</CardGroup>
             </Stack>
           )}
         </>

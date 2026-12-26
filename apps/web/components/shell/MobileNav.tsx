@@ -1,8 +1,8 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useMemo, type ReactNode } from 'react';
-import { Icon, Sheet, Text, cn } from '@naitikos/design-system';
+import { useMemo, useState, type ReactNode } from 'react';
+import { Icon, ListGroup, ListRow, SearchField, Sheet, Text, cn } from '@naitikos/design-system';
 
 import {
   MOBILE_NAV_LIMIT,
@@ -11,7 +11,8 @@ import {
   visibleNavItems,
 } from '@/lib/navigation/config';
 import { useNavigationStore } from '@/lib/stores/navigation.store';
-import { NAV_SECTIONS, navTrail } from './navigation-tree';
+import { pillarForPath } from '@/lib/theme/pillar';
+import { DESTINATIONS, NAV_SECTIONS, type NavNode } from './navigation-tree';
 import { NavLink } from './NavLink';
 
 /**
@@ -81,90 +82,104 @@ export function MobileNav(): ReactNode {
                 setOpen(true);
               }}
             >
-              <Icon name="nav.more" label={null} size="md" />
+              <Icon name="data.grid" label={null} size="md" />
               <Text role="caption" tone="inherit" as="span">
-                More
+                Browse
               </Text>
             </button>
           </li>
         </ul>
       </nav>
 
-      <MobileNavSheet open={isOpen} onOpenChange={setOpen} pathname={pathname} />
+      <MobileNavSheet open={isOpen} onOpenChange={setOpen} />
     </>
   );
 }
 
+/** `Gym, Nutrition, Composition` — what a section holds, before it is opened. */
+function childNames(node: NavNode): string | undefined {
+  return node.children?.map((child) => child.label).join(', ');
+}
+
 /**
- * The rest of the application, on a phone.
+ * Every page, by section, with a search over all of them.
  *
- * Only reachable below `md`, because its only trigger is the tab bar. Above
- * that the rail is on screen and the sheet would be a second copy of it.
- *
- * A sheet rather than a full-screen route, because §8.12 makes sheets the
- * primary mobile pattern and because a navigation *page* would put an entry in
- * the history stack — the back button after choosing a destination would then
- * return the operator to a menu they have already used, which is the classic
- * mobile-nav history bug.
- *
- * Two levels deep only. The third level follows the route in the sidebar, but
- * on a phone the sheet is a jump table, not a map: showing ninety rows here
- * would need its own scroll-and-search, and the palette already is that.
+ * Sections are listed rather than their pages, because sixteen rows can be
+ * scanned and ninety cannot. Search reaches the ninety.
  */
 function MobileNavSheet({
   open,
   onOpenChange,
-  pathname,
 }: {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
-  readonly pathname: string;
 }): ReactNode {
-  const trail = useMemo(() => navTrail(pathname), [pathname]);
-  const onTrail = useMemo(() => new Set(trail.hrefs), [trail]);
+  const [query, setQuery] = useState('');
+  const needle = query.trim().toLowerCase();
+  const matches = useMemo(
+    () =>
+      needle === ''
+        ? []
+        : DESTINATIONS.filter((destination) =>
+            [destination.label, ...destination.trail].join(' ').toLowerCase().includes(needle),
+          ),
+    [needle],
+  );
+
+  const setOpen = (next: boolean): void => {
+    if (!next) setQuery('');
+    onOpenChange(next);
+  };
+  const close = (): void => {
+    setOpen(false);
+  };
 
   return (
-    <Sheet
-      open={open}
-      onOpenChange={onOpenChange}
-      title="Everywhere else"
-      description="Every surface in the system. The four tabs are the ones you use daily."
-      side="bottom"
-    >
-      <div className="mobile-nav__sheet">
-        {NAV_SECTIONS.map((section) => (
-          <div className="mobile-nav__group" key={section.id}>
-            <Text role="caption" tone="tertiary" as="h3" id={`mobile-nav-${section.id}`}>
-              {section.label}
-            </Text>
-            <ul className="mobile-nav__grid" aria-labelledby={`mobile-nav-${section.id}`}>
-              {section.items.map((item) => (
-                <li key={item.href}>
-                  <NavLink
+    <Sheet open={open} onOpenChange={setOpen} title="Browse" side="bottom">
+      <div className="browse">
+        <SearchField label="Search every page" value={query} onValueChange={setQuery} />
+        {needle === '' ? (
+          NAV_SECTIONS.map((section) => (
+            <ListGroup key={section.id} label={section.label}>
+              {section.items.map((item) => {
+                const names = childNames(item);
+                const pillar = pillarForPath(item.href);
+                return (
+                  <ListRow
+                    key={item.href}
                     href={item.href}
-                    label={item.label}
-                    icon={item.icon}
-                    variant="sidebar"
-                    state={
-                      item.href === trail.currentHref
-                        ? 'current'
-                        : onTrail.has(item.href)
-                          ? 'branch'
-                          : 'idle'
-                    }
-                    onNavigate={() => {
-                      // Closed on selection as well as on route change. The
-                      // route-change close in AppShell fires only once the new
-                      // page commits, and on a slow route that is a second of
-                      // the sheet sitting there looking ignored.
-                      onOpenChange(false);
-                    }}
+                    title={item.label}
+                    icon={item.icon ?? 'status.info'}
+                    {...(names === undefined ? {} : { detail: <Text role="body-sm" tone="inherit" as="span" lines={1}>{names}</Text> })}
+                    {...(pillar === null ? {} : { pillar })}
+                    onSelect={close}
                   />
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+                );
+              })}
+            </ListGroup>
+          ))
+        ) : matches.length === 0 ? (
+          <Text role="body-sm" tone="secondary" align="center">
+            No page matches “{query.trim()}”.
+          </Text>
+        ) : (
+          <ListGroup label="Matching pages">
+            {matches.map((match) => {
+              const pillar = pillarForPath(match.href);
+              return (
+                <ListRow
+                  key={match.href}
+                  href={match.href}
+                  title={match.label}
+                  icon={match.icon}
+                  {...(match.trail.length === 0 ? {} : { detail: match.trail.join(', ') })}
+                  {...(pillar === null ? {} : { pillar })}
+                  onSelect={close}
+                />
+              );
+            })}
+          </ListGroup>
+        )}
       </div>
     </Sheet>
   );

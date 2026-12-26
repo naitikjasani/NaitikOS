@@ -18,6 +18,7 @@ import {
   Text,
   TextField,
   ToggleField,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -101,11 +102,11 @@ export function AccountsScreen({ board }: { readonly board: AccountsBoard }): Re
           description="An account is a name and a currency. No number, no IBAN, no card — this record tells accounts apart, it does not address payments to them."
         />
       ) : (
-        <Stack gap="2">
+        <CardGroup>
           {open.map((account) => (
             <AccountCard key={account.id} account={account} threshold={board.staleThresholdDays} />
           ))}
-        </Stack>
+        </CardGroup>
       )}
 
       {closed.length > 0 && (
@@ -119,9 +120,9 @@ export function AccountsScreen({ board }: { readonly board: AccountsBoard }): Re
             Closed accounts hold nothing after the day they closed and contribute nothing to net
             worth. They stay here because the history did happen.
           </Text>
-          {closed.map((account) => (
+          <CardGroup>{closed.map((account) => (
             <AccountCard key={account.id} account={account} threshold={board.staleThresholdDays} />
-          ))}
+          ))}</CardGroup>
         </Stack>
       )}
     </PageSections>

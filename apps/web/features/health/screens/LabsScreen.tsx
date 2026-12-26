@@ -3,7 +3,16 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { LAB_FLAG_LABELS, RANGE_CAVEAT, formatDay, isOutOfRange } from '@naitikos/core';
-import { Badge, Card, CardBody, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
+import {
+  Badge,
+  Card,
+  CardBody,
+  EmptyState,
+  Inline,
+  Stack,
+  Text,
+  CardGroup,
+} from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { HealthOverview } from '@/lib/platform/health';
@@ -42,7 +51,7 @@ export function LabsScreen({ analytes }: { readonly analytes: HealthOverview['an
 
   return (
     <PageSections>
-      <Stack gap="2">
+      <CardGroup>
         {ordered.map((analyte) => (
           <Card key={analyte.slug} variant="outlined">
             <CardBody>
@@ -67,7 +76,7 @@ export function LabsScreen({ analytes }: { readonly analytes: HealthOverview['an
             </CardBody>
           </Card>
         ))}
-      </Stack>
+      </CardGroup>
 
       {/* P5, once per surface that shows a range or a flag. */}
       <Text role="caption" tone="tertiary">

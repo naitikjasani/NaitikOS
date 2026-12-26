@@ -2,12 +2,24 @@
 
 import { type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { AdherenceGrid, Card, CardBody, EmptyState, ErrorState, Inline, LoadingState, Stack, Text } from '@naitikos/design-system';
+import {
+  AdherenceGrid,
+  Card,
+  CardBody,
+  EmptyState,
+  ErrorState,
+  Inline,
+  LoadingState,
+  Stack,
+  Text,
+  CardGroup,
+} from '@naitikos/design-system';
 import { shiftDayKey } from '@naitikos/core';
 
 import { PageSections } from '@/components/page';
 import { queryKeys } from '@/lib/query/QueryProvider';
 import { fetchSessions } from '../services/gymClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/body/gym/history` — past sessions, and the frequency they happened at.
@@ -85,7 +97,7 @@ export function SessionHistoryScreen({ todayDayKey }: { readonly todayDayKey: st
         <Text role="title-3" as="h2">
           Sessions
         </Text>
-        {recent.map((summary) => (
+        <CardGroup>{recent.map((summary) => (
           <Card key={summary.session.id} variant="outlined">
             <CardBody>
               <Inline justify="between" align="center">
@@ -94,7 +106,7 @@ export function SessionHistoryScreen({ todayDayKey }: { readonly todayDayKey: st
                     {summary.session.title ?? 'Training session'}
                   </Text>
                   <Text role="caption" tone="tertiary">
-                    {summary.dayKey} · {String(summary.exerciseCount)} exercises
+                    {displayDay(summary.dayKey)} · {String(summary.exerciseCount)} exercises
                   </Text>
                 </Stack>
                 <Text role="metric-m" as="span">
@@ -107,7 +119,7 @@ export function SessionHistoryScreen({ todayDayKey }: { readonly todayDayKey: st
               </Inline>
             </CardBody>
           </Card>
-        ))}
+        ))}</CardGroup>
       </Stack>
     </PageSections>
   );

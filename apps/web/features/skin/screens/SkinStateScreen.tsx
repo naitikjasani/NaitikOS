@@ -22,6 +22,7 @@ import {
 import { PageSections } from '@/components/page';
 
 import { fetchSkinOverview, logSkinDay } from '../services/skinClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/body/skin/state` — the daily log.
@@ -137,7 +138,7 @@ export function SkinStateScreen({
     <PageSections>
       <Stack gap="1">
         <Text role="title-2" as="h2">
-          Skin — {dayKey}
+          Skin — {displayDay(dayKey)}
         </Text>
         <Text role="caption" tone="tertiary">
           {today === null ? 'Nothing recorded for today yet.' : 'Editing today’s record.'}

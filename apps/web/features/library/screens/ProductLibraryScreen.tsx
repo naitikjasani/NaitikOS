@@ -1,6 +1,15 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { Badge, Card, CardBody, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
+import {
+  Badge,
+  Card,
+  CardBody,
+  EmptyState,
+  Inline,
+  Stack,
+  Text,
+  CardGroup,
+} from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { ProductEntry, ProductLibraryBoard } from '@/lib/platform/library';
@@ -83,7 +92,7 @@ function Section({
           {emptyNote}
         </Text>
       ) : (
-        entries.map((entry) => <ProductCard key={entry.product.id} entry={entry} />)
+        <CardGroup>{entries.map((entry) => <ProductCard key={entry.product.id} entry={entry} />)}</CardGroup>
       )}
     </Stack>
   );

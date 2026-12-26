@@ -17,6 +17,7 @@ import {
   Stack,
   Text,
   TextField,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -76,7 +77,7 @@ export function ProjectsScreen({ board }: { readonly board: ProjectBoard }): Rea
           description="A project is what tasks and career entries hang off. It does not need a plan to exist."
         />
       ) : (
-        board.projects.map((project) => (
+        <CardGroup>{board.projects.map((project) => (
           <Card key={project.id} variant="outlined">
             <CardBody>
               <Stack gap="3">
@@ -162,7 +163,7 @@ export function ProjectsScreen({ board }: { readonly board: ProjectBoard }): Rea
               </Stack>
             </CardBody>
           </Card>
-        ))
+        ))}</CardGroup>
       )}
     </PageSections>
   );

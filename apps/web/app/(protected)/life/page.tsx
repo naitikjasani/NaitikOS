@@ -25,8 +25,7 @@
  */
 
 import type { ReactNode } from 'react';
-import Link from 'next/link';
-import { Card, CardBody, Grid, Stack, Text } from '@naitikos/design-system';
+import { SectionLinks } from '@/components/page';
 
 import { PageContainer } from '@/components/shell';
 
@@ -36,32 +35,32 @@ const MODULES = [
   {
     href: '/life/goals',
     title: 'Goals',
-    description: 'A target over numbers you already record, and an honest projection of where the line goes.',
+    description: 'Targets over numbers you already record.',
   },
   {
     href: '/insights',
     title: 'Insights',
-    description: 'The few findings that survived the statistics, each with what it does not prove. Usually empty, which is the system working.',
+    description: 'Findings that survived the statistics. Usually empty.',
   },
   {
     href: '/life/reviews',
     title: 'Reviews',
-    description: 'What actually happened, drafted from the record. The draft is the labour saved; the editing is the point.',
+    description: 'What happened, drafted from the record for you to edit.',
   },
   {
     href: '/life/documents',
     title: 'Documents',
-    description: 'Where the paperwork is, what it says, and what it adds to your record.',
+    description: 'Where the paperwork is and what it says.',
   },
   {
     href: '/life/people',
     title: 'People',
-    description: 'Who you have not spoken to, measured against a rhythm you set. Nothing is stored about them that they could not read over your shoulder.',
+    description: 'Who you have not spoken to, against a rhythm you set.',
   },
   {
     href: '/life/places',
     title: 'Places',
-    description: 'Where you were and for how long — the record that stops a fortnight abroad reading as a finding.',
+    description: 'Where you were, and for how long.',
   },
 ] as const;
 
@@ -70,29 +69,7 @@ export default function LifePage(): ReactNode {
     <PageContainer title="Life" description="What you said mattered, and where the paperwork is.">
       {/* A grid rather than a column — see `/body/page.tsx` for the argument.
           §8.4: one column at 360px, three at 1440, no media query. */}
-      <Grid gap="4" minColumnWidth="18rem">
-        {MODULES.map((module) => (
-          <Card key={module.href} variant="interactive">
-            <CardBody>
-              <Link href={module.href} className="nos-card__link">
-                {/* A `Stack`, not the `Inline justify="between"` that wrapped a
-                    single child here: a flex row with one item distributes
-                    nothing, and at 360px it added a wrap opportunity the title
-                    and description do not want. §8.4's primitives are the
-                    layout, so the layout should be the one that is meant. */}
-                <Stack gap="1">
-                  <Text role="title-3" as="h2">
-                    {module.title}
-                  </Text>
-                  <Text role="body-sm" tone="secondary">
-                    {module.description}
-                  </Text>
-                </Stack>
-              </Link>
-            </CardBody>
-          </Card>
-        ))}
-      </Grid>
+      <SectionLinks label="Life pages" items={MODULES} />
     </PageContainer>
   );
 }

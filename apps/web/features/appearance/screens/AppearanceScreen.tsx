@@ -6,6 +6,7 @@ import { Badge, Card, CardBody, EmptyState, Inline, Stack, Text } from '@naitiko
 
 import { PageSections } from '@/components/page';
 import type { AppearanceBoard } from '@/lib/platform/appearance';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/body/appearance` — §2.3's aggregate lens over skin, physique, grooming and
@@ -55,7 +56,7 @@ export function AppearanceScreen({ board }: { readonly board: AppearanceBoard })
   return (
     <PageSections>
       <Text role="body-sm" tone="secondary">
-        {board.fromDayKey} to {board.toDayKey}. Every element is read over the same {String(board.windowDays)}{' '}
+        {displayDay(board.fromDayKey)} to {displayDay(board.toDayKey)}. Every element is read over the same {String(board.windowDays)}{' '}
         days, so nothing here is being compared across two different windows.
       </Text>
 

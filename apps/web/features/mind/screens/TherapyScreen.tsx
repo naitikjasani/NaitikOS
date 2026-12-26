@@ -1,6 +1,15 @@
 import type { ReactNode } from 'react';
 import { formatDay } from '@naitikos/core';
-import { Card, CardBody, Divider, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
+import {
+  Card,
+  CardBody,
+  Divider,
+  EmptyState,
+  Inline,
+  Stack,
+  Text,
+  CardGroup,
+} from '@naitikos/design-system';
 
 import type {
   OutstandingActionItem,
@@ -123,9 +132,9 @@ export function TherapyScreen({ board }: { readonly board: TherapyBoard }): Reac
         <Text role="title-3" as="h2">
           Sessions
         </Text>
-        {board.sessions.map((session) => (
+        <CardGroup>{board.sessions.map((session) => (
           <SessionCard key={session.id} session={session} />
-        ))}
+        ))}</CardGroup>
       </Stack>
 
       <Divider />

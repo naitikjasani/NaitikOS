@@ -42,9 +42,9 @@ import Link from 'next/link';
 import {
   Badge,
   Button,
+  Card,
   Inline,
-  Meter,
-  PageHero,
+  ProgressRing,
   Stack,
   Text,
   axisLabel,
@@ -93,7 +93,7 @@ function recordFraming(compoundingDays: number, windowDays: number): string {
   if (compoundingDays === 1) {
     return 'One day closed so far, and it is the day everything else gets measured from.';
   }
-  return `Days closed in the trailing ${String(windowDays)}. Each one is history the rest of the system reads from.`;
+  return `Days closed in the last ${String(windowDays)}. Not a streak: a missed day costs one day.`;
 }
 
 export function NowPanel({
@@ -133,43 +133,38 @@ export function NowPanel({
    * meter's target is the window, which is real, not an invented goal.
    */
   return (
-    <PageHero
-      label={`Days closed in the last ${String(windowDays)}`}
-      // An em dash, and never a zero. See {@link NowPanelProps}.
-      figure={compoundingDays === null ? '—' : String(compoundingDays)}
-      context={`of ${String(windowDays)}`}
-      action={action}
-    >
-      <Stack gap="2">
-        <Inline gap="2" align="center">
-          <Text role="title-3" as="h2">
+    <Card variant="flat" className="now-panel">
+      {/* No ring when the count could not be read: an empty ring says zero. */}
+      {compoundingDays !== null && (
+        <ProgressRing
+          label={`Days closed in the last ${String(windowDays)}`}
+          value={compoundingDays}
+          max={windowDays}
+          context={`of ${String(windowDays)} days`}
+          size={128}
+        />
+      )}
+      <Stack gap="2" className="now-panel__text">
+        <Inline gap="2" align="center" wrap>
+          <Text role="title-2" as="h2">
             {closeState === 'closed' ? `${dateLabel} is closed` : `Close ${dateLabel}`}
           </Text>
           {closeState === 'closed' && <Badge tone="positive">Done</Badge>}
         </Inline>
         <Text role="body-sm" tone="secondary">
           {closeState === 'closed'
-            ? 'Nothing else is needed today. Open it again to change an answer — the original is kept either way.'
+            ? 'Nothing else is needed today. Open it again to change an answer; the original is kept either way.'
             : closeState === 'unknown'
               ? 'Today’s status could not be read just now, so this may already be recorded. Opening the Close will show you, and re-answering never overwrites what is there.'
               : 'About a minute. Every field is optional, and a partial close still counts.'}
         </Text>
-      </Stack>
-      <Stack gap="2">
-        {compoundingDays !== null && (
-          <Meter
-            label="Not a streak: a missed day costs one day"
-            value={compoundingDays}
-            max={windowDays}
-            figure={`${String(Math.round((compoundingDays / windowDays) * 100))}%`}
-          />
-        )}
         <Text role="caption" tone="tertiary" as="p">
           {compoundingDays === null
-            ? 'This count could not be read just now. Nothing is lost — it is a read that failed, and reloading usually resolves it.'
+            ? 'The count of closed days could not be read just now. Nothing is lost, and reloading usually resolves it.'
             : recordFraming(compoundingDays, windowDays)}
         </Text>
       </Stack>
-    </PageHero>
+      <div className="now-panel__action">{action}</div>
+    </Card>
   );
 }

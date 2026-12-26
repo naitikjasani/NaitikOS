@@ -160,6 +160,17 @@ export function seriesColorVar(slot: Series['slot']): string {
 }
 
 /**
+ * The colour a time series is drawn in.
+ *
+ * A lone series takes its section's colour: there is nothing to tell it apart
+ * from, and it then matches the page it sits on. Two or more take their fixed
+ * categorical slots. Neither ever depends on the value (§8.2).
+ */
+export function seriesInk(series: Pick<Series, 'slot'>, count: number): string {
+  return count === 1 ? 'var(--color-pillar)' : seriesColorVar(series.slot);
+}
+
+/**
  * Validate a chart's configuration against §8.9's invariants.
  *
  * Returns human-readable violations rather than throwing, so a development
@@ -185,14 +196,6 @@ export function validateChartData(form: ChartForm, data: ChartData): readonly st
   const slots = data.series.map((s) => s.slot);
   if (new Set(slots).size !== slots.length) {
     problems.push('Two series share a categorical slot; they will render in the same colour.');
-  }
-
-  // §8.9(1). The renderer marks the break; this catches a caller who truncated
-  // without saying so.
-  if (!data.yAxis.zeroBaseline && data.yAxis.min === undefined) {
-    problems.push(
-      'yAxis.zeroBaseline is false but no explicit min is set — the truncation cannot be marked accurately.',
-    );
   }
 
   return problems;

@@ -19,6 +19,7 @@ import {
   Text,
   TextField,
   useToast,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -91,7 +92,7 @@ export function MealTemplatesScreen({ templates, foods }: MealTemplatesScreenPro
           description="A saved meal is the one-tap path on the log screen. It is worth creating once you notice yourself picking the same three tiles every morning — not before."
         />
       ) : (
-        <Stack gap="2">
+        <CardGroup>
           {templates.map((template) => (
             <Card key={template.id} variant="outlined">
               <CardBody>
@@ -128,7 +129,7 @@ export function MealTemplatesScreen({ templates, foods }: MealTemplatesScreenPro
               </CardBody>
             </Card>
           ))}
-        </Stack>
+        </CardGroup>
       )}
     </PageSections>
   );

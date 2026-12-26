@@ -4,7 +4,17 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { LAB_FLAG_LABELS, RANGE_CAVEAT, formatDay, isOutOfRange } from '@naitikos/core';
 import type { ChartData } from '@naitikos/design-system';
-import { Badge, Card, CardBody, EmptyState, Inline, Stack, Text, TrendChart } from '@naitikos/design-system';
+import {
+  Badge,
+  Card,
+  CardBody,
+  EmptyState,
+  Inline,
+  Stack,
+  Text,
+  TrendChart,
+  CardGroup,
+} from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { AnalyteHistory } from '@/lib/platform/health';
@@ -123,7 +133,7 @@ export function AnalyteScreen({ history }: { readonly history: AnalyteHistory })
         <Text role="title-3" as="h2">
           Every result
         </Text>
-        {[...history.points].reverse().map((point) => (
+        <CardGroup>{[...history.points].reverse().map((point) => (
           <Card key={point.resultId} variant="outlined">
             <CardBody>
               <Inline justify="between" align="center" wrap>
@@ -152,7 +162,7 @@ export function AnalyteScreen({ history }: { readonly history: AnalyteHistory })
               </Inline>
             </CardBody>
           </Card>
-        ))}
+        ))}</CardGroup>
       </Stack>
 
       <Text role="body-sm" tone="secondary">

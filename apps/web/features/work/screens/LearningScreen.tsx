@@ -25,6 +25,7 @@ import {
   Text,
   TextAreaField,
   TextField,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -82,7 +83,7 @@ export function LearningScreen({ board }: { readonly board: LearningBoard }): Re
             description="A book, a paper, a course. What it was for matters more than how many there are."
           />
         ) : (
-          board.items.map((item) => <QueueRow key={item.id} item={item} onSaved={refresh} />)
+          <CardGroup>{board.items.map((item) => <QueueRow key={item.id} item={item} onSaved={refresh} />)}</CardGroup>
         )}
       </Stack>
 

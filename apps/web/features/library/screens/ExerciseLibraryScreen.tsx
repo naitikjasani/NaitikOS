@@ -2,7 +2,17 @@
 
 import { useMemo, useState, type ReactNode } from 'react';
 import { MUSCLE_GROUP_LABELS, searchExercises, type MuscleGroup } from '@naitikos/core';
-import { Badge, Card, CardBody, EmptyState, Inline, SearchField, Stack, Text } from '@naitikos/design-system';
+import {
+  Badge,
+  Card,
+  CardBody,
+  EmptyState,
+  Inline,
+  SearchField,
+  Stack,
+  Text,
+  CardGroup,
+} from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { ExerciseLibraryBoard } from '@/lib/platform/library';
@@ -70,7 +80,7 @@ export function ExerciseLibraryScreen({ board }: { readonly board: ExerciseLibra
             <Text role="title-3" as="h2">
               {MUSCLE_GROUP_LABELS[muscle] ?? muscle}
             </Text>
-            {exercises.map((exercise) => {
+            <CardGroup>{exercises.map((exercise) => {
               const sets = board.recentSets[exercise.id] ?? 0;
               return (
                 <Card key={exercise.id} variant="outlined">
@@ -105,7 +115,7 @@ export function ExerciseLibraryScreen({ board }: { readonly board: ExerciseLibra
                   </CardBody>
                 </Card>
               );
-            })}
+            })}</CardGroup>
           </Stack>
         ))
       )}

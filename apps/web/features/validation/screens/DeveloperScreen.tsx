@@ -13,6 +13,7 @@ import {
 
 import { PageSections } from '@/components/page';
 import type { ValidationReport } from '@/lib/platform/validation';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/settings/developer` — §5.11's "single internal dashboard".
@@ -120,7 +121,7 @@ export function DeveloperScreen({ report }: { readonly report: ValidationReport 
                 Health metrics
               </Text>
               <Text role="caption" tone="tertiary">
-                Trailing {String(report.windowDays)} days, ending {report.todayDayKey}.
+                Trailing {String(report.windowDays)} days, ending {displayDay(report.todayDayKey)}.
               </Text>
             </Stack>
 

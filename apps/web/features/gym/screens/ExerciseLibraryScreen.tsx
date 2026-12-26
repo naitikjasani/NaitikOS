@@ -15,6 +15,7 @@ import {
   SearchField,
   Stack,
   Text,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -70,7 +71,7 @@ export function ExerciseLibraryScreen(): ReactNode {
             <Text role="title-3" as="h2">
               {MUSCLE_GROUP_LABELS[muscle] ?? muscle}
             </Text>
-            {exercises.map((exercise) => (
+            <CardGroup>{exercises.map((exercise) => (
               <Card key={exercise.id} variant="interactive">
                 <CardBody>
                   <Link href={`/body/gym/exercises/${exercise.id}`} className="nos-card__link">
@@ -90,7 +91,7 @@ export function ExerciseLibraryScreen(): ReactNode {
                   </Link>
                 </CardBody>
               </Card>
-            ))}
+            ))}</CardGroup>
           </Stack>
         ))
       )}

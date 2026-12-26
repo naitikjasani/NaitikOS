@@ -27,6 +27,7 @@ import {
   Text,
   TextAreaField,
   TextField,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -203,7 +204,7 @@ export function SymptomsScreen({
           <Text role="title-3" as="h2">
             Still going
           </Text>
-          {open.map((symptom) => (
+          <CardGroup>{open.map((symptom) => (
             <Card key={symptom.id} variant="outlined">
               <CardBody>
                 <Inline justify="between" align="center" wrap>
@@ -230,7 +231,7 @@ export function SymptomsScreen({
                 </Inline>
               </CardBody>
             </Card>
-          ))}
+          ))}</CardGroup>
         </Stack>
       )}
 
@@ -246,7 +247,7 @@ export function SymptomsScreen({
             <Text role="title-3" as="h2">
               Resolved
             </Text>
-            {closed.map((symptom) => {
+            <CardGroup>{closed.map((symptom) => {
               const minutes = symptomDurationMinutes(symptom);
               return (
                 <Card key={symptom.id} variant="flat">
@@ -268,7 +269,7 @@ export function SymptomsScreen({
                   </CardBody>
                 </Card>
               );
-            })}
+            })}</CardGroup>
           </Stack>
         )
       )}

@@ -21,10 +21,11 @@ import {
 } from '@naitikos/design-system';
 import { MIND_SCALES, shiftDayKey } from '@naitikos/core';
 
-import { PageSections } from '@/components/page';
+import { PageSections, SectionLinks } from '@/components/page';
 
 import { fetchMindOverview, type ScaleSeries } from '../services/mindClient';
 import { CrisisCard } from '../components/CrisisCard';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/mind` — the pillar overview.
@@ -225,7 +226,7 @@ export function MindOverviewScreen({
                     </Text>
                   </Link>
                   <Text role="caption" tone="tertiary" as="span">
-                    {entry.dayKey}
+                    {displayDay(entry.dayKey)}
                   </Text>
                 </Inline>
               ))}
@@ -241,26 +242,18 @@ export function MindOverviewScreen({
         One line, and no session count beside it, for the reason argued in
         `TherapyScreen`.
       */}
-      <Card variant="flat">
-        <CardHeader as="h2" title="Everything in Mind" />
-        <CardBody>
-          <Inline gap="3" wrap>
-            {[
-              { href: '/mind/mood', label: 'Mood and energy' },
-              { href: '/mind/anxiety', label: 'Anxiety' },
-              { href: '/mind/journal', label: 'Journal' },
-              { href: '/mind/journal/prompts', label: 'Prompts' },
-              { href: '/mind/practices', label: 'Practices' },
-              { href: '/mind/therapy', label: 'Therapy' },
-              { href: '/mind/meds', label: 'Medication' },
-            ].map((door) => (
-              <Button key={door.href} asChild variant="ghost" size="sm">
-                <Link href={door.href}>{door.label}</Link>
-              </Button>
-            ))}
-          </Inline>
-        </CardBody>
-      </Card>
+      <SectionLinks
+        title="More in Mind"
+        items={[
+          { href: '/mind/mood', title: 'Mood and energy' },
+          { href: '/mind/anxiety', title: 'Anxiety' },
+          { href: '/mind/journal', title: 'Journal' },
+          { href: '/mind/journal/prompts', title: 'Prompts' },
+          { href: '/mind/practices', title: 'Practices' },
+          { href: '/mind/therapy', title: 'Therapy' },
+          { href: '/mind/meds', title: 'Medication' },
+        ]}
+      />
     </PageSections>
   );
 }

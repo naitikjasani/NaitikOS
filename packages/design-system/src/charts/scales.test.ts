@@ -11,7 +11,12 @@ import {
   plotBox,
   resolveXDomain,
   resolveYDomain,
+  smoothAreaPath,
+  smoothLinePath,
+  tickTextWidth,
+  xTickBudget,
 } from './scales';
+import { axisLabel } from './calendar';
 import type { Series } from './types';
 
 function series(points: Series['points'], overrides: Partial<Series> = {}): Series {
@@ -104,6 +109,54 @@ describe('resolveYDomain', () => {
     });
     expect(domain.min).toBe(0);
     expect(domain.max).toBe(10);
+  });
+
+  it('never offers a reading past the end of a fixed scale', () => {
+    // Mood is 1 to 5. Rounding the axis out drew it from 0 to 6.
+    for (const zeroBaseline of [true, false]) {
+      const domain = resolveYDomain([series([{ at: '2026-08-01', value: 3 }])], {
+        zeroBaseline,
+        min: 1,
+        max: 5,
+      });
+      expect(domain.max).toBe(5);
+      expect(domain.ticks.at(-1)).toBe(5);
+      expect(domain.ticks.every((tick) => Number.isInteger(tick) && tick <= 5)).toBe(true);
+    }
+  });
+
+  it('still draws a reading that lies past a given bound', () => {
+    const domain = resolveYDomain([series([{ at: '2026-08-01', value: 12 }])], {
+      zeroBaseline: true,
+      max: 10,
+    });
+    expect(domain.max).toBeGreaterThanOrEqual(12);
+  });
+});
+
+describe('xTickBudget', () => {
+  it.each([280, 300, 340, 480, 700, 1000])('keeps labels apart in a %ipx plot', (width) => {
+    for (const [from, to] of [
+      ['2026-09-01', '2026-11-29'],
+      ['2025-09-30', '2026-12-28'],
+    ] as const) {
+      const one = series([
+        { at: from, value: 1 },
+        { at: to, value: 2 },
+      ]);
+      const { spansYears } = resolveXDomain([one]);
+      const domain = resolveXDomain([one], xTickBudget(width, spansYears));
+      const x = linearScale(domain, 0, width);
+      const spans = domain.ticks.map((tick) => {
+        const text = tickTextWidth(axisLabel(tick, spansYears));
+        if (tick === domain.min) return [0, text] as const;
+        if (tick === domain.max) return [width - text, width] as const;
+        return [x(tick) - text / 2, x(tick) + text / 2] as const;
+      });
+      spans.slice(1).forEach(([start], index) => {
+        expect(start).toBeGreaterThan(spans[index]?.[1] ?? 0);
+      });
+    }
   });
 });
 
@@ -203,6 +256,40 @@ describe('linePath', () => {
   it('is empty when nothing can be placed', () => {
     expect(linePath([null, null])).toBe('');
     expect(linePath(placePoints([{ at: 'total', value: 1 }], x, y))).toBe('');
+  });
+});
+
+describe('smoothLinePath', () => {
+  const values = [3, 5, 5, 1, 4, 4.2, 2];
+  const placed = values.map((value, index) => ({
+    x: index * 10,
+    y: value * 10,
+    point: { at: '2026-08-01', value },
+  }));
+
+  it('never goes past the readings on either side of it', () => {
+    // A cubic stays inside the box of its control points, so checking those is
+    // enough. An ordinary spline fails this and draws readings nobody took.
+    const numbers = [...smoothLinePath(placed).matchAll(/C(\S+) (\S+) (\S+) (\S+) (\S+) (\S+)/g)];
+    expect(numbers).toHaveLength(values.length - 1);
+    numbers.forEach((match, index) => {
+      const a = (values[index] ?? 0) * 10;
+      const b = (values[index + 1] ?? 0) * 10;
+      for (const y of [Number(match[2]), Number(match[4])]) {
+        expect(y).toBeGreaterThanOrEqual(Math.min(a, b) - 0.01);
+        expect(y).toBeLessThanOrEqual(Math.max(a, b) + 0.01);
+      }
+    });
+  });
+
+  it('breaks at a gap, line and wash alike', () => {
+    const gapped = placed.map((item, index) => (index === 3 ? null : item));
+    expect(smoothLinePath(gapped).match(/M/g)).toHaveLength(2);
+    expect(smoothAreaPath(gapped, 100).match(/Z/g)).toHaveLength(2);
+  });
+
+  it('is empty when nothing can be placed', () => {
+    expect(smoothLinePath([null, null])).toBe('');
   });
 });
 

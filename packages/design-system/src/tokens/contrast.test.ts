@@ -21,10 +21,13 @@ import {
   CONTRAST_THRESHOLDS,
   checkContrast,
   contrastBetween,
+  contrastRatio,
   isInSrgbGamut,
   oklchToRgb,
+  parseColor,
   parseOklch,
   relativeLuminance,
+  type Rgb,
 } from './contrast';
 
 /* -------------------------------------------------------------------------
@@ -274,6 +277,65 @@ describe('token hygiene', () => {
     const surface = parseOklch(resolve('dark', 'surface'));
     expect(surface).not.toBeNull();
     expect(surface?.l).toBeGreaterThan(0.1);
+  });
+});
+
+/* -------------------------------------------------------------------------
+ * Tints and fills (ADR-0023)
+ *
+ * Controls sit on a translucent grey and icons sit on a tint of their section's
+ * colour. Neither background is a token of its own, so each is composited here
+ * the way the browser does it.
+ * ---------------------------------------------------------------------- */
+
+function toRgb(value: string): Rgb {
+  const parsed = parseColor(value);
+  if (parsed === null) throw new Error(`unparseable colour: ${value}`);
+  return parsed;
+}
+
+function over(top: Rgb, alpha: number, bottom: Rgb): Rgb {
+  const mix = (a: number, b: number): number => a * alpha + b * (1 - alpha);
+  return { r: mix(top.r, bottom.r), g: mix(top.g, bottom.g), b: mix(top.b, bottom.b) };
+}
+
+function fillOver(theme: 'dark' | 'light', surface: string): Rgb {
+  const match = /^rgb\((\d+) (\d+) (\d+) \/ (\d+)%\)$/.exec(resolve(theme, 'fill'));
+  if (match === null) throw new Error('`fill` is not a translucent rgb() colour');
+  const [r, g, b, alpha] = match.slice(1).map(Number) as [number, number, number, number];
+  return over({ r, g, b }, alpha / 100, toRgb(resolve(theme, surface)));
+}
+
+describe.each(['dark', 'light'] as const)('fills and tints, %s', (theme) => {
+  for (const surface of SURFACES) {
+    it(`keeps text legible on a control over ${surface}`, () => {
+      const background = fillOver(theme, surface);
+      for (const role of TEXT_ROLES) {
+        const ratio = contrastRatio(toRgb(resolve(theme, role.token)), background);
+        expect(ratio, `${role.token}: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(role.required);
+      }
+    });
+  }
+
+  it('keeps every section colour legible as text, plain, tinted and on a control', () => {
+    const card = toRgb(resolve(theme, 'surface-raised'));
+    const tokens = [
+      { name: 'base', pillar: resolve(theme, 'pillar'), strong: resolve(theme, 'pillar-strong') },
+      ...PILLAR_NAMES.map((name) => ({
+        name,
+        pillar: resolvePillar(theme, name, 'pillar'),
+        strong: resolvePillar(theme, name, 'pillar-strong'),
+      })),
+    ];
+    for (const { name, pillar, strong } of tokens) {
+      const tint = over(toRgb(pillar), 0.14, card);
+      for (const background of [card, tint, fillOver(theme, 'surface-raised')]) {
+        const ratio = contrastRatio(toRgb(strong), background);
+        expect(ratio, `${name}: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(
+          CONTRAST_THRESHOLDS.secondaryText,
+        );
+      }
+    }
   });
 });
 

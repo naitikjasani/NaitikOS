@@ -24,6 +24,7 @@ import {
   Text,
   TextField,
   useToast,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -93,11 +94,11 @@ export function TargetsScreen({ targets, todayIso }: TargetsScreenProps): ReactN
           description="Meals are recorded either way. A target only decides whether the day gets compared to something — it is not required for anything else in the module to work."
         />
       ) : (
-        <Stack gap="2">
+        <CardGroup>
           {active.map((target) => (
             <TargetCard key={target.id} target={target} />
           ))}
-        </Stack>
+        </CardGroup>
       )}
 
       {past.length > 0 && (
@@ -105,9 +106,9 @@ export function TargetsScreen({ targets, todayIso }: TargetsScreenProps): ReactN
           <Text role="title-3" as="h2">
             Previous
           </Text>
-          {past.map((target) => (
+          <CardGroup>{past.map((target) => (
             <TargetCard key={target.id} target={target} />
-          ))}
+          ))}</CardGroup>
           <Text role="caption" tone="tertiary">
             Kept rather than deleted. A day in March was measured against March&apos;s target, and a
             page that showed today&apos;s would misreport every past day at once.

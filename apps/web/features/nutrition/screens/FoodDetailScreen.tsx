@@ -25,6 +25,7 @@ import {
   Text,
   TextAreaField,
   useToast,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -115,11 +116,11 @@ export function FoodDetailScreen({ detail }: FoodDetailScreenProps): ReactNode {
         </Inline>
       )}
 
-      <Stack gap="3">
+      <CardGroup>
         {ordered.map((version) => (
           <VersionCard key={version.id} version={version} nutrients={byVersion.get(version.id) ?? []} />
         ))}
-      </Stack>
+      </CardGroup>
 
       <Text role="caption" tone="tertiary">
         Versions are never edited. A reformulation is a new version with its own start date, so meals

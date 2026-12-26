@@ -9,14 +9,19 @@
  *   is about, and its main action.
  * - `Celebrate`: a short burst when something is finished.
  *
- * §8.9 makes the dataviz rules binding, and they choose a meter (a bar on a
- * track of the same hue) over a ring or donut for "one ratio against a limit":
- * length along a common baseline is read more accurately than angle. So there
- * is no ring here, on purpose.
+ * - `ProgressRing`: the same ratio as a `Meter`, for the one or two figures a
+ *   screen leads with.
+ *
+ * A bar is read more accurately than an angle, so `Meter` is still the default
+ * for a ratio and for any row of them. ADR-0023 allows a ring under two
+ * conditions: the target is one the person set, and the figure is printed
+ * inside it, so nobody has to judge the angle.
  */
 
 import { createElement, useState, type ReactNode } from 'react';
 
+import { Icon } from '../icons/Icon';
+import type { IconName } from '../icons/registry';
 import { cn } from '../lib/cn';
 import { useMotionPreference } from '../motion/preference';
 import { Text } from '../primitives/Text';
@@ -78,6 +83,100 @@ export function Meter({ label, value, max, figure, className }: MeterProps): Rea
 }
 
 /* =========================================================================
+ * ProgressRing
+ * ====================================================================== */
+
+export type ProgressRingProps = {
+  /** What is being counted: "Days closed". The accessible name. */
+  readonly label: string;
+  readonly value: number;
+  /** The target. Must be a real one the person set, never an invented goal. */
+  readonly max: number;
+  /** The large text inside. Defaults to the value. */
+  readonly figure?: string;
+  /** The small text under it. Defaults to "of 90". */
+  readonly context?: string;
+  /** Diameter in pixels. */
+  readonly size?: number;
+  readonly className?: string;
+};
+
+/** Stroke as a share of the diameter, so a ring looks the same at any size. */
+const RING_STROKE_RATIO = 0.105;
+
+/** How far round the ring is, from 0 to 1. Past the target it stays full. */
+export function ringRatio(value: number, max: number): number {
+  if (!Number.isFinite(value) || !Number.isFinite(max) || max <= 0) return 0;
+  return Math.max(0, Math.min(1, value / max));
+}
+
+/**
+ * One colour at every value, for the reason `Meter` gives. The arc moves only
+ * when the value changes, never on first render (§8.6).
+ */
+export function ProgressRing({
+  label,
+  value,
+  max,
+  figure,
+  context,
+  size = 132,
+  className,
+}: ProgressRingProps): ReactNode {
+  const stroke = Math.max(6, Math.round(size * RING_STROKE_RATIO));
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const ratio = ringRatio(value, max);
+  const printedFigure = figure ?? String(value);
+  const printedContext = context ?? `of ${String(max)}`;
+
+  return (
+    <div
+      className={cn('nos-ring', className)}
+      style={{ inlineSize: size, blockSize: size }}
+      role="meter"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={max}
+      aria-valuenow={value}
+      aria-valuetext={`${printedFigure} ${printedContext}`}
+    >
+      <svg width={size} height={size} viewBox={`0 0 ${String(size)} ${String(size)}`} aria-hidden="true">
+        <circle
+          className="nos-ring__track"
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          strokeWidth={stroke}
+        />
+        {ratio > 0 && (
+          <circle
+            className="nos-ring__arc"
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            fill="none"
+            strokeWidth={stroke}
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            strokeDashoffset={circumference * (1 - ratio)}
+            // Starts at twelve o'clock.
+            transform={`rotate(-90 ${String(size / 2)} ${String(size / 2)})`}
+          />
+        )}
+      </svg>
+      <div className="nos-ring__text" aria-hidden="true">
+        <span className="nos-ring__figure">{printedFigure}</span>
+        <Text role="caption" tone="secondary" as="span">
+          {printedContext}
+        </Text>
+      </div>
+    </div>
+  );
+}
+
+/* =========================================================================
  * LiveTile
  * ====================================================================== */
 
@@ -88,6 +187,8 @@ export type LiveTileProps = {
    * page — the Gym tile on the Body overview is ember, not aqua.
    */
   readonly pillar?: string;
+  /** A glyph beside the label, in the tile's section colour. */
+  readonly icon?: IconName;
   /** A line under the figure: "Last session 2 days ago". */
   readonly footnote?: string;
   readonly className?: string;
@@ -96,6 +197,7 @@ export type LiveTileProps = {
 export function LiveTile({
   href,
   pillar,
+  icon,
   footnote,
   className,
   ...metric
@@ -108,6 +210,10 @@ export function LiveTile({
       {createElement(
         link,
         { href, className: 'nos-card nos-card--interactive nos-live-tile__link' },
+        <span className="nos-live-tile__corner" aria-hidden="true">
+          {icon !== undefined && <Icon name={icon} label={null} size="sm" />}
+          <Icon name="nav.next" label={null} size="sm" />
+        </span>,
         <Metric size="md" {...metric} />,
         footnote === undefined ? null : (
           <Text role="caption" tone="secondary" className="nos-live-tile__footnote">
@@ -132,6 +238,8 @@ export type PageHeroProps = {
   readonly context?: string;
   /** The main action, usually one primary button. */
   readonly action?: ReactNode;
+  /** A `ProgressRing`, when the figure counts towards a target the person set. */
+  readonly ring?: ReactNode;
   /** Supporting figures under the hero: meters, a small row of metrics. */
   readonly children?: ReactNode;
   readonly className?: string;
@@ -142,12 +250,14 @@ export function PageHero({
   figure,
   context,
   action,
+  ring,
   children,
   className,
 }: PageHeroProps): ReactNode {
   return (
     <section className={cn('nos-hero', className)} aria-label={label}>
       <div className="nos-hero__lead">
+        {ring}
         <div className="nos-hero__figure-block">
           <Text role="body-sm" tone="secondary">
             {label}

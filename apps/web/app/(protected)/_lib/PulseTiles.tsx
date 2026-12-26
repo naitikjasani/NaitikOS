@@ -107,10 +107,12 @@ export function PulseTiles({
         key="gym"
         href="/body/gym"
         pillar="gym"
-        label="Training days, last 7"
+        label="Training"
+        icon="domain.gym"
+        unit="days in 7"
         value={!hydrated || sessions.isLoading ? null : trainingDays}
         {...(sets.length > 1 ? { series: sets } : {})}
-        footnote="Line shows sets per session"
+        footnote="Sets per session"
       />
     ),
     weight: (
@@ -118,12 +120,13 @@ export function PulseTiles({
         key="weight"
         href="/body/composition"
         pillar="body"
-        label="Bodyweight"
+        label="Weight"
+        icon="domain.composition"
         value={weights.at(-1) ?? null}
         unit="kg"
         precision={1}
         {...(weights.length > 1 ? { series: weights } : {})}
-        footnote={`Line shows the last ${String(WINDOW_DAYS)} days`}
+        footnote={`Last ${String(WINDOW_DAYS)} days`}
       />
     ),
     sleep: (
@@ -131,12 +134,13 @@ export function PulseTiles({
         key="sleep"
         href="/body/sleep"
         pillar="sleep"
-        label="Sleep, latest night"
+        label="Sleep"
+        icon="domain.sleep"
         value={nights.at(-1) ?? null}
         unit="h"
         precision={1}
         {...(nights.length > 1 ? { series: nights } : {})}
-        footnote="Line shows the last 14 nights"
+        footnote="Latest of 14 nights"
       />
     ),
     // Mood is shown as a position on its line, never coloured (§8.2).
@@ -145,12 +149,13 @@ export function PulseTiles({
         key="mood"
         href="/mind/mood"
         pillar="mind"
-        label="Mood, latest day"
+        label="Mood"
+        icon="domain.mood"
         value={moods.at(-1) ?? null}
         unit="of 5"
         precision={1}
         {...(moods.length > 1 ? { series: moods } : {})}
-        footnote="Line shows the last 14 days"
+        footnote="Latest of 14 days"
       />
     ),
   };

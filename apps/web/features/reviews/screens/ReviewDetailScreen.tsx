@@ -10,6 +10,7 @@ import { Badge, Button, Card, CardBody, Inline, Stack, Text, TextAreaField } fro
 import { PageSections } from '@/components/page';
 import type { ReviewDetail } from '@/lib/platform/reviews';
 import { saveReviewEdit } from '../services/reviewClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/life/reviews/:id` — §4.12.
@@ -108,7 +109,7 @@ export function ReviewDetailScreen({ detail }: { readonly detail: ReviewDetail }
 
         {detail.period !== null && (
           <Text role="caption" tone="tertiary">
-            {detail.period.fromDayKey} to {detail.period.toDayKey}
+            {displayDay(detail.period.fromDayKey)} to {displayDay(detail.period.toDayKey)}
           </Text>
         )}
       </Stack>

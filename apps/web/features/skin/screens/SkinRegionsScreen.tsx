@@ -1,5 +1,14 @@
 import type { ReactNode } from 'react';
-import { AdherenceGrid, Card, CardBody, EmptyState, Inline, Stack, Text } from '@naitikos/design-system';
+import {
+  AdherenceGrid,
+  Card,
+  CardBody,
+  EmptyState,
+  Inline,
+  Stack,
+  Text,
+  CardGroup,
+} from '@naitikos/design-system';
 
 import { SKIN_STATE_LABELS } from '@naitikos/core';
 import { PageSections } from '@/components/page';
@@ -46,11 +55,11 @@ export function SkinRegionsScreen({ view }: { readonly view: SkinRegionsView }):
           title="No skin record in this window"
           description="Log a day on the skin page and each region gets its own line here. The point of three regions rather than one number is that they move independently."
         />
-      : <Stack gap="4">
+      : <CardGroup>
           {view.regions.map((region) => (
             <RegionCard key={region.region} region={region} view={view} />
           ))}
-        </Stack>
+        </CardGroup>
       }
     </PageSections>
   );

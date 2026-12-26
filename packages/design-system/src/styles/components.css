@@ -86,7 +86,7 @@
   border: var(--border-width-hairline) solid transparent;
   border-radius: var(--button-radius);
   font-size: var(--typography-body-sm-font-size);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   line-height: 1;
   cursor: pointer;
   text-decoration: none;
@@ -118,7 +118,10 @@
   border-color: var(--button-secondary-border);
 }
 .nos-button--secondary:hover:not(:disabled) {
-  border-color: var(--color-border-strong);
+  background: color-mix(in oklab, var(--color-pillar) 14%, var(--button-secondary-bg));
+}
+.nos-button--secondary:active:not(:disabled) {
+  background: color-mix(in oklab, var(--color-pillar) 22%, var(--button-secondary-bg));
 }
 
 .nos-button--ghost {
@@ -127,6 +130,12 @@
 }
 .nos-button--ghost:hover:not(:disabled) {
   background: var(--button-ghost-bg-hover);
+}
+/* A lone glyph is a tool, not a link, so it stays grey until pointed at. */
+.nos-button--ghost.nos-button--icon {
+  color: var(--color-text-secondary);
+}
+.nos-button--ghost.nos-button--icon:hover:not(:disabled) {
   color: var(--color-text-primary);
 }
 
@@ -143,7 +152,8 @@
   min-height: var(--space-8);
   min-width: var(--space-8);
   padding-inline: var(--space-3);
-  font-size: var(--typography-caption-font-size);
+  border-radius: var(--radius-full);
+  font-size: var(--typography-body-sm-font-size);
 }
 
 /*
@@ -213,11 +223,20 @@
  */
 .nos-card--flat {
   background: var(--card-bg);
+  box-shadow: var(--card-shadow);
 }
 
 .nos-card--outlined {
   background: var(--card-bg);
   border-color: var(--card-border-outlined);
+  box-shadow: var(--card-shadow);
+}
+/* A card inside a card is a group within it: a tint, not a second sheet of
+   paper with its own shadow. */
+.nos-card .nos-card--flat,
+.nos-card .nos-card--outlined {
+  background: var(--color-fill);
+  box-shadow: none;
 }
 
 /**
@@ -253,6 +272,7 @@
 .nos-card--interactive {
   background: var(--card-bg);
   border-color: var(--card-border);
+  box-shadow: var(--card-shadow);
   cursor: pointer;
   width: 100%;
   transition:
@@ -260,14 +280,12 @@
     border-color var(--motion-duration-fast) var(--motion-ease-out);
 }
 .nos-card--interactive:hover {
-  background: var(--card-bg-interactive-hover);
-  border-color: var(--color-border-default);
+  background: color-mix(in oklab, var(--color-text-primary) 3%, var(--card-bg));
 }
 /* A whole card is a large target, so the press has to move the whole card;
    anything subtler is lost at that size. */
 .nos-card--interactive:active {
   background: color-mix(in oklab, var(--color-text-primary) var(--nos-press-tint), var(--card-bg));
-  border-color: var(--color-border-strong);
 }
 
 .nos-card__header {
@@ -290,8 +308,8 @@
   inline-size: var(--space-8);
   block-size: var(--space-8);
   border-radius: var(--radius-md);
-  background: var(--color-surface-overlay);
-  color: var(--color-text-secondary);
+  background: color-mix(in oklab, var(--color-pillar) 14%, transparent);
+  color: var(--color-pillar-strong);
 }
 
 .nos-card__header-text {
@@ -316,7 +334,7 @@
   align-items: center;
   gap: var(--space-2);
   padding-top: var(--space-2);
-  border-top: var(--border-width-hairline) solid var(--card-border);
+  border-top: var(--border-width-hairline) solid var(--color-border-subtle);
 }
 
 /* ==========================================================================
@@ -343,6 +361,9 @@
 
 .nos-metric__label {
   color: var(--metric-label-color);
+  font-size: var(--typography-body-sm-font-size);
+  line-height: var(--typography-body-sm-line-height);
+  letter-spacing: var(--typography-body-sm-letter-spacing);
 }
 
 /* Baseline-aligned, so the unit sits on the value's baseline rather than its
@@ -356,6 +377,7 @@
 }
 
 .nos-metric__value {
+  font-family: var(--font-family-rounded);
   color: var(--metric-value-color);
   /* §8.3: "Non-tabular figures make columns of numbers jitter, which reads as
      instability in a data-dense product." `Text` applies this for the
@@ -411,7 +433,7 @@
   max-inline-size: 12rem;
   margin-block-start: var(--space-3);
   border-radius: var(--radius-full);
-  background: var(--color-surface-sunken);
+  background: var(--color-fill);
   /* An inset hairline, so the track survives forced-colours mode, where
      backgrounds are replaced and a fill-only track disappears entirely. */
   box-shadow: inset 0 0 0 var(--border-width-hairline) var(--chart-grid);
@@ -430,7 +452,7 @@
   background: var(--metric-value-color);
   /* A ring in the page colour, so the dot stays readable when it lands on top
      of the baseline line. */
-  box-shadow: 0 0 0 var(--border-width-emphasis) var(--color-surface);
+  box-shadow: 0 0 0 var(--border-width-emphasis) var(--color-surface-raised);
 }
 
 .nos-metric__mark--baseline {
@@ -459,17 +481,10 @@
   overflow: visible;
 }
 
-/*
- * A text token, not a series colour.
- *
- * §8.9(5) and §8.2: colour never encodes valence, and a lone line needs no
- * categorical hue either. `--color-data-1` would imply membership in a palette
- * where the next line means a different entity; this line means "the recent
- * shape of the number immediately to its left", which is a typographic
- * relationship, so it takes a typographic colour.
- */
+/* The section's colour, like every lone line (ADR-0023). It says where the
+   number belongs, never whether it is good (§8.2). */
 .nos-sparkline__line {
-  stroke: var(--color-text-secondary);
+  stroke: var(--color-pillar);
 }
 
 /* ==========================================================================
@@ -482,8 +497,8 @@
   gap: var(--space-1);
   padding: var(--space-px) var(--space-2);
   border-radius: var(--radius-full);
-  border: var(--border-width-hairline) solid var(--color-border-default);
-  background: var(--color-surface-overlay);
+  border: var(--border-width-hairline) solid var(--color-border-card);
+  background: var(--color-fill);
   color: var(--color-text-secondary);
   font-size: var(--typography-caption-font-size);
   line-height: var(--typography-caption-line-height);
@@ -496,20 +511,20 @@
 }
 
 .nos-badge--accent {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+  background: color-mix(in oklab, var(--color-accent) 14%, transparent);
+  color: color-mix(in oklab, var(--color-accent) 62%, var(--color-text-primary));
 }
 .nos-badge--positive {
-  border-color: var(--color-positive);
-  color: var(--color-positive);
+  background: color-mix(in oklab, var(--color-positive) 14%, transparent);
+  color: color-mix(in oklab, var(--color-positive) 62%, var(--color-text-primary));
 }
 .nos-badge--caution {
-  border-color: var(--color-caution);
-  color: var(--color-caution);
+  background: color-mix(in oklab, var(--color-caution) 14%, transparent);
+  color: color-mix(in oklab, var(--color-caution) 62%, var(--color-text-primary));
 }
 .nos-badge--critical {
-  border-color: var(--color-critical);
-  color: var(--color-critical);
+  background: color-mix(in oklab, var(--color-critical) 14%, transparent);
+  color: color-mix(in oklab, var(--color-critical) 62%, var(--color-text-primary));
 }
 
 /* ==========================================================================
@@ -522,7 +537,7 @@
   justify-content: center;
   overflow: hidden;
   border-radius: var(--radius-full);
-  background: var(--color-surface-overlay);
+  background: var(--color-fill);
   user-select: none;
   flex-shrink: 0;
 }
@@ -566,7 +581,7 @@
   overflow: hidden;
   width: 100%;
   border-radius: var(--radius-full);
-  background: var(--color-surface-overlay);
+  background: color-mix(in oklab, var(--color-accent) 18%, transparent);
 }
 .nos-progress__track--sm { height: var(--space-1); }
 .nos-progress__track--md { height: var(--space-2); }
@@ -582,6 +597,7 @@
    ========================================================================== */
 
 .nos-skeleton {
+  border-radius: var(--radius-sm);
   background: var(--skeleton-bg);
   /* No shimmer. §8.6: "Skeletons do not shimmer; they hold layout." */
 }
@@ -818,7 +834,8 @@
   padding: 0;
   border: var(--border-width-hairline) solid var(--input-border);
   border-radius: var(--radius-full);
-  background: var(--input-bg);
+  /* `border-strong` clears 3:1, so an off switch is visible without an outline. */
+  background: var(--color-border-strong);
   cursor: pointer;
   transition: background-color var(--motion-duration-fast) var(--motion-ease-out);
 }
@@ -843,12 +860,12 @@
   width: calc(var(--space-5) - var(--space-px));
   height: calc(var(--space-5) - var(--space-px));
   border-radius: var(--radius-full);
-  background: var(--color-text-primary);
+  background: var(--color-pure-white);
+  box-shadow: var(--shadow-card);
   transform: translateY(-50%);
   transition: transform var(--motion-duration-fast) var(--motion-ease-out);
 }
 .nos-switch.is-checked .nos-switch__thumb {
-  background: var(--color-text-on-accent);
   transform: translateY(-50%) translateX(calc(var(--space-5) - var(--space-px)));
 }
 
@@ -861,7 +878,7 @@
   justify-content: center;
   gap: var(--space-2);
   padding: var(--space-6);
-  border: var(--border-width-hairline) dashed var(--input-border);
+  border: var(--border-width-hairline) dashed var(--color-border-strong);
   border-radius: var(--input-radius);
   background: var(--input-bg);
   color: var(--color-text-secondary);
@@ -927,7 +944,7 @@
   min-block-size: var(--size-touch-target);
   padding-inline: var(--space-2);
   border: 0;
-  border-inline-start: var(--border-width-hairline) solid var(--input-border);
+  border-inline-start: var(--border-width-hairline) solid var(--color-border-default);
   border-radius: 0;
   background: transparent;
   color: var(--color-text-secondary);
@@ -1110,7 +1127,7 @@
   position: fixed;
   inset: 0;
   z-index: var(--z-index-overlay);
-  background: color-mix(in oklch, var(--dialog-backdrop) 70%, transparent);
+  background: color-mix(in oklch, var(--dialog-backdrop) var(--dialog-backdrop-opacity), transparent);
   animation: nos-fade-in var(--motion-duration-fast) var(--motion-ease-out);
 }
 
@@ -1231,7 +1248,7 @@
   display: flex;
   gap: var(--space-2);
   padding-top: var(--space-2);
-  border-top: var(--border-width-hairline) solid var(--sheet-border);
+  border-top: var(--border-width-hairline) solid var(--color-border-subtle);
 }
 
 /* --- Popover, Tooltip, Menu ----------------------------------------- */
@@ -1242,7 +1259,7 @@
   max-width: min(22rem, calc(100vw - var(--space-8)));
   padding: var(--space-4);
   border: var(--border-width-hairline) solid var(--dialog-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--dialog-bg);
   animation: nos-fade-in var(--motion-duration-fast) var(--motion-ease-out);
 }
@@ -1266,7 +1283,7 @@
   min-width: 12rem;
   padding: var(--space-1);
   border: var(--border-width-hairline) solid var(--dialog-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--dialog-bg);
   animation: nos-fade-in var(--motion-duration-fast) var(--motion-ease-out);
 }
@@ -1301,7 +1318,7 @@
 /* Radix sets data-highlighted for both hover and keyboard, so one rule covers
    pointer and arrow-key navigation identically. */
 .nos-menu__item[data-highlighted] {
-  background: var(--color-surface-overlay);
+  background: var(--color-fill);
 }
 /* Radix keeps `data-highlighted` set while the pointer is down, so the press
    has to out-specify it rather than sit beside it. */
@@ -1456,7 +1473,7 @@
 .nos-segmented {
   display: inline-flex;
   gap: var(--space-px);
-  padding: var(--space-px);
+  padding: calc(var(--space-px) * 2);
   border: var(--border-width-hairline) solid var(--input-border);
   border-radius: var(--input-radius);
   background: var(--input-bg);
@@ -1485,8 +1502,10 @@
   transition: background-color var(--motion-duration-instant) var(--motion-ease-out);
 }
 .nos-segmented__item[data-state='on'] {
-  background: var(--color-surface-overlay);
+  background: var(--color-thumb);
+  box-shadow: var(--shadow-card);
   color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
 }
 /* Both states press, and the selected one presses from its own fill — a
    segmented control whose selected item does not react reads as disabled. */
@@ -1497,7 +1516,7 @@
   background: color-mix(
     in oklab,
     var(--color-text-primary) var(--nos-press-tint),
-    var(--color-surface-overlay)
+    var(--color-thumb)
   );
 }
 .nos-segmented--sm .nos-segmented__item {
@@ -1556,12 +1575,8 @@
  * `surface` is one step of lightness. The most-looked-at object on most
  * screens was the least visible thing on them.
  *
- * Fixed with a ring rather than a louder fill: `border-strong` is the one
- * border token asserted at 3:1 against the surfaces (see the note in
- * `semantic.json`), it reads identically in both themes, and it survives
- * forced-colours mode, where the fill is replaced and a fill-only circle
- * vanishes outright. The glyph itself steps up from tertiary to secondary —
- * it is the subject of the state, not a footnote to it.
+ * Fixed with a tint of the section colour and the glyph in its strong step.
+ * The transparent border is what forced-colours mode draws the circle with.
  */
 .nos-state__icon {
   display: inline-flex;
@@ -1570,9 +1585,9 @@
   width: var(--space-12);
   height: var(--space-12);
   border-radius: var(--radius-full);
-  background: var(--color-surface-overlay);
-  color: var(--color-text-secondary);
-  box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-strong);
+  border: var(--border-width-hairline) solid var(--color-border-card);
+  background: color-mix(in oklab, var(--color-pillar) 14%, transparent);
+  color: var(--color-pillar-strong);
 }
 .nos-state__icon--caution { color: var(--color-caution); }
 
@@ -1652,8 +1667,6 @@
 .nos-chart__plot {
   position: relative;
   width: 100%;
-  border: var(--border-width-hairline) solid var(--chart-grid);
-  border-radius: var(--radius-md);
 }
 
 .nos-chart__placeholder {
@@ -1694,7 +1707,6 @@
   position: relative;
   width: 100%;
   min-width: 0;
-  padding: var(--space-2);
 }
 
 .nos-plot__svg {
@@ -1738,14 +1750,14 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1) var(--space-3);
-  padding-block-start: var(--space-1);
+  padding-block-end: var(--space-1);
   /* Reserved height, so scrubbing does not reflow the page under the finger. */
-  min-height: var(--space-5);
+  min-height: var(--space-6);
 }
 
 .nos-plot__readout-item {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: var(--space-1);
 }
 
@@ -1908,7 +1920,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  padding: var(--space-2);
   min-width: 0;
 }
 
@@ -1953,15 +1964,15 @@
   with no second palette.
 */
 .nos-grid__cell--0 {
-  background: var(--color-surface-sunken);
+  background: var(--color-fill);
   /* An outline, so "no record" stays distinguishable from the surface in
      forced-colours mode, where backgrounds are replaced. */
   box-shadow: inset 0 0 0 var(--border-width-hairline) var(--chart-grid);
 }
-.nos-grid__cell--1 { background: color-mix(in oklab, var(--color-data-1) 22%, var(--color-surface-raised)); }
-.nos-grid__cell--2 { background: color-mix(in oklab, var(--color-data-1) 45%, var(--color-surface-raised)); }
-.nos-grid__cell--3 { background: color-mix(in oklab, var(--color-data-1) 70%, var(--color-surface-raised)); }
-.nos-grid__cell--4 { background: var(--color-data-1); }
+.nos-grid__cell--1 { background: color-mix(in oklab, var(--color-pillar) 22%, var(--color-surface-raised)); }
+.nos-grid__cell--2 { background: color-mix(in oklab, var(--color-pillar) 45%, var(--color-surface-raised)); }
+.nos-grid__cell--3 { background: color-mix(in oklab, var(--color-pillar) 70%, var(--color-surface-raised)); }
+.nos-grid__cell--4 { background: var(--color-pillar); }
 
 /* Outside the requested range: nothing at all. A future Tuesday has not been
    missed, and an empty cell says that it has. */
@@ -2065,7 +2076,7 @@
 }
 
 .nos-option-row:hover {
-  background: var(--color-surface-raised);
+  background: var(--color-fill);
 }
 
 .nos-option-row:active {
@@ -2490,9 +2501,10 @@
   gap: var(--space-1);
   min-block-size: 4rem;
   padding: var(--space-3);
-  border: var(--border-width-hairline) solid var(--color-border-subtle);
-  border-radius: var(--radius-md);
+  border: var(--border-width-hairline) solid var(--card-border);
+  border-radius: var(--radius-lg);
   background: var(--color-surface-raised);
+  box-shadow: var(--card-shadow);
   color: var(--color-text-primary);
   text-align: start;
   cursor: pointer;
@@ -2769,9 +2781,8 @@
    ==========================================================================
 
    The colour change on press above says the tap landed. This adds a small
-   physical response on top of it: a button settles by 3%, and an interactive
-   card lifts by 2px on hover with a glow in the section's hue. Both are
-   multiplied by `--motion-travel`, which `base.css` sets to 0 under reduced
+   physical response on top of it: a button settles by 3% and an interactive
+   card by 1%. Both are multiplied by `--motion-travel`, which `base.css` sets to 0 under reduced
    motion, so they vanish without a second rule.
 
    The individual `scale` and `translate` properties are used rather than
@@ -2792,18 +2803,9 @@
     background-color var(--motion-duration-fast) var(--motion-ease-out),
     border-color var(--motion-duration-fast) var(--motion-ease-out),
     box-shadow var(--motion-duration-fast) var(--motion-ease-out),
-    translate var(--motion-duration-fast) var(--motion-ease-out),
     scale var(--motion-duration-instant) var(--motion-ease-out);
 }
-@media (hover: hover) {
-  .nos-card--interactive:hover {
-    translate: 0 calc(-2px * var(--motion-travel));
-    border-color: color-mix(in oklab, var(--color-pillar) 45%, var(--color-border-default));
-    box-shadow: 0 10px 28px -16px color-mix(in oklab, var(--color-pillar) 70%, transparent);
-  }
-}
 .nos-card--interactive:active {
-  translate: 0 0;
   scale: calc(1 - 0.01 * var(--motion-travel));
 }
 
@@ -2833,7 +2835,7 @@
 .nos-meter__track {
   block-size: 8px;
   border-radius: var(--radius-full);
-  background: var(--color-accent-subtle);
+  background: color-mix(in oklab, var(--color-accent) 18%, transparent);
   overflow: hidden;
 }
 .nos-meter__fill {
@@ -2852,16 +2854,10 @@
   flex-direction: column;
   gap: var(--space-5);
   padding: var(--space-6);
-  border-radius: var(--radius-xl);
-  border: var(--border-width-hairline) solid
-    color-mix(in oklab, var(--color-pillar) 30%, var(--card-border));
-  background:
-    radial-gradient(
-      120% 140% at 0% 0%,
-      color-mix(in oklab, var(--color-pillar) 16%, transparent),
-      transparent 60%
-    ),
-    var(--card-bg);
+  border-radius: var(--card-radius);
+  border: var(--border-width-hairline) solid var(--card-border);
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
 }
 .nos-hero__lead {
   display: flex;
@@ -2882,16 +2878,18 @@
   align-items: baseline;
   gap: var(--space-3);
   margin: 0;
-  font-size: clamp(3rem, 2.2rem + 3vw, 4.5rem);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.03em;
+  font-family: var(--font-family-rounded);
+  font-size: clamp(2.75rem, 2.3rem + 1.8vw, 3.5rem);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.05;
+  letter-spacing: -0.022em;
   font-variant-numeric: tabular-nums;
   color: var(--color-text-primary);
 }
 .nos-hero__context {
+  font-family: var(--font-family-sans);
   font-size: var(--typography-body-font-size);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-regular);
   letter-spacing: 0;
   color: var(--color-text-secondary);
 }
@@ -2909,20 +2907,33 @@
   display: flex;
   min-width: 0;
 }
+.nos-live-tile__corner {
+  position: absolute;
+  inset-block-start: var(--card-padding);
+  inset-inline-end: var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-tertiary);
+}
+/* The label is the tile's name, so it wears its section's colour and leaves
+   room for the corner. The reading below it never does (§8.2). */
+.nos-live-tile .nos-metric__label {
+  padding-inline-end: var(--space-10);
+  color: var(--color-pillar-strong);
+  font-weight: var(--font-weight-semibold);
+}
+/* The recent line runs the width of the tile, under the figure. */
+.nos-live-tile .nos-metric__spark {
+  flex: 1 0 100%;
+  inline-size: 100%;
+  block-size: var(--space-10);
+  margin-block-start: var(--space-1);
+}
 .nos-live-tile__link {
   position: relative;
   text-decoration: none;
   overflow: hidden;
-}
-/* A 3px rule in the tile's own section colour, so a grid of tiles from
-   different sections can be told apart before any label is read. */
-.nos-live-tile__link::before {
-  content: '';
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  inline-size: 3px;
-  background: var(--color-pillar);
 }
 .nos-live-tile__link:focus-visible {
   outline: var(--focus-ring-width) solid var(--color-focus-ring);
@@ -2973,4 +2984,303 @@
     opacity: 0;
     scale: 1.25;
   }
+}
+
+/* ==========================================================================
+   ProgressRing
+   ========================================================================== */
+
+.nos-ring {
+  position: relative;
+  flex: none;
+}
+.nos-ring svg {
+  display: block;
+}
+.nos-ring__track {
+  stroke: color-mix(in oklab, var(--color-accent) 18%, transparent);
+}
+.nos-ring__arc {
+  stroke: var(--color-accent);
+  transition: stroke-dashoffset var(--motion-duration-slow) var(--motion-ease-out);
+}
+.nos-ring__text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.nos-ring__figure {
+  font-family: var(--font-family-rounded);
+  font-size: var(--typography-metric-l-font-size);
+  line-height: var(--typography-metric-l-line-height);
+  letter-spacing: var(--typography-metric-l-letter-spacing);
+  font-weight: var(--typography-metric-l-font-weight);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+
+/* ==========================================================================
+   Section headers, grouped lists and About (ADR-0023)
+   ========================================================================== */
+
+.nos-section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.nos-section-header__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.nos-section-header__action {
+  flex: none;
+}
+
+.nos-list-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.nos-list-group__footer {
+  padding-inline: var(--card-padding);
+}
+
+.nos-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  border: var(--border-width-hairline) solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
+}
+/* Inside a card the list borrows the card's surface and runs to its edges. */
+.nos-card .nos-list {
+  margin-inline: calc(var(--card-padding) * -1);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.nos-list-row {
+  position: relative;
+  min-width: 0;
+}
+/* The hairline starts at the text, not at the edge, so rows read as one group. */
+.nos-list-row + .nos-list-row::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: var(--card-padding) 0;
+  block-size: var(--border-width-hairline);
+  background: var(--color-border-subtle);
+}
+.nos-list-row:has(.nos-list-row__icon)::before {
+  inset-inline-start: calc(var(--card-padding) + var(--space-8) + var(--space-3));
+}
+.nos-list-row__line {
+  display: flex;
+  align-items: center;
+}
+.nos-list-row__main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-block-size: var(--size-touch-target);
+  padding: var(--space-3) var(--card-padding);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+.nos-list-row__main--target {
+  cursor: pointer;
+  transition: background-color var(--motion-duration-instant) var(--motion-ease-out);
+}
+@media (hover: hover) {
+  .nos-list-row__main--target:hover {
+    background: color-mix(in oklab, var(--color-text-primary) 3%, transparent);
+  }
+}
+.nos-list-row__main--target:active {
+  background: color-mix(in oklab, var(--color-text-primary) var(--nos-press-tint), transparent);
+}
+.nos-list-row__main--target:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: calc(var(--focus-ring-width) * -1);
+}
+.nos-list-row__main[aria-pressed='true'] .nos-list-row__title {
+  font-weight: var(--font-weight-semibold);
+}
+.nos-list-row__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--space-8);
+  block-size: var(--space-8);
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklab, var(--color-pillar) 14%, transparent);
+  color: var(--color-pillar-strong);
+}
+.nos-list-row__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.nos-list-row__value {
+  flex: none;
+  max-inline-size: 50%;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.nos-list-row__chevron {
+  display: inline-flex;
+  flex: none;
+  margin-inline: calc(var(--space-1) * -1);
+  color: var(--color-text-tertiary);
+}
+.nos-list-row__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  padding-inline-end: var(--card-padding);
+}
+.nos-list-row__below {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 0 var(--card-padding) var(--space-4);
+}
+.nos-list-row:has(.nos-list-row__icon) > .nos-list-row__below {
+  padding-inline-start: calc(var(--card-padding) + var(--space-8) + var(--space-3));
+}
+
+.nos-card-group {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  border: var(--border-width-hairline) solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
+}
+/* An empty list must not leave an empty box. */
+.nos-card-group:empty {
+  display: none;
+}
+.nos-card-group > .nos-card {
+  position: relative;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.nos-card-group > .nos-card + .nos-card::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: var(--card-padding) 0;
+  block-size: var(--border-width-hairline);
+  background: var(--color-border-subtle);
+}
+.nos-card-group > .nos-card--interactive:hover {
+  background: color-mix(in oklab, var(--color-text-primary) 3%, transparent);
+}
+.nos-card-group > .nos-card--interactive:active {
+  background: color-mix(in oklab, var(--color-text-primary) var(--nos-press-tint), transparent);
+}
+/* A record's name is a row title here, not a section heading. */
+.nos-card-group > .nos-card .nos-text--title-2 {
+  font-size: var(--typography-title-3-font-size);
+  line-height: var(--typography-title-3-line-height);
+  letter-spacing: var(--typography-title-3-letter-spacing);
+  font-weight: var(--typography-title-3-font-weight);
+}
+.nos-card .nos-card-group {
+  margin-inline: calc(var(--card-padding) * -1);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.nos-about {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--card-padding);
+  border: var(--border-width-hairline) solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
+}
+.nos-about__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-inline-size: 68ch;
+}
+
+/* ==========================================================================
+   Category bars
+   ========================================================================== */
+
+.nos-bars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nos-bars__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.nos-bars__labels {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.nos-bars__detail {
+  margin-inline-start: var(--space-2);
+}
+.nos-bars__value {
+  flex: none;
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+.nos-bars__track {
+  block-size: var(--space-2);
+}
+/* Square at zero, rounded at the data end. */
+.nos-bars__fill {
+  block-size: 100%;
+  border-start-end-radius: var(--radius-full);
+  border-end-end-radius: var(--radius-full);
+  background: var(--color-pillar);
+}
+
+.nos-plot__readout-value {
+  font-family: var(--font-family-rounded);
+  font-variant-numeric: tabular-nums;
 }

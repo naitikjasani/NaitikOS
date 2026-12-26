@@ -1,11 +1,10 @@
 'use client';
 
-import { useMemo, useRef, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 
+import { Text } from '../primitives/Text';
 import { ChartFrame } from './ChartFrame';
-import { formatTick, resolveYDomain } from './scales';
-import { seriesColorVar, type ChartData } from './types';
-import { useElementWidth } from './useElementWidth';
+import type { ChartData } from './types';
 
 /**
  * Bars — §8.9's answer to "how much of something, per period?"
@@ -34,7 +33,9 @@ export type BarDatum = {
   readonly value: number;
   /** Fixed per entity, so a filter cannot repaint the survivors. */
   readonly slot: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
-  /** A second line under the label — "12 sets", "3 sessions". */
+  /** The printed value, when the caller owns its format: `₹24,000`. */
+  readonly display?: string;
+  /** A quiet note beside the label — "12 sets", "3 sessions". */
   readonly detail?: string;
 };
 
@@ -43,28 +44,14 @@ export type BarChartProps = {
   readonly description?: string;
   readonly data: readonly BarDatum[];
   readonly unit?: string;
-  /** Height per bar row. Horizontal bars: category labels need the width. */
-  readonly rowHeight?: number;
   readonly className?: string;
 };
-
-/**
- * Horizontal, not vertical.
- *
- * Twelve muscle groups with vertical bars at 360px gives each label 28 pixels,
- * which forces 45° rotated text — the single most common unreadable thing in a
- * dashboard. Horizontal bars give every label a full line at the body size and
- * cost only vertical space, which a phone has.
- */
-const DEFAULT_ROW_HEIGHT = 30;
-const LABEL_WIDTH = 96;
 
 export function BarChart({
   title,
   description,
   data,
   unit,
-  rowHeight = DEFAULT_ROW_HEIGHT,
   className,
 }: BarChartProps): ReactNode {
   /*
@@ -93,128 +80,57 @@ export function BarChart({
       title={title}
       {...(description === undefined ? {} : { description })}
       data={asChartData}
-      height={Math.max(rowHeight, data.length * rowHeight + 24)}
       {...(className === undefined ? {} : { className })}
     >
-      <BarPlot data={data} unit={unit} rowHeight={rowHeight} />
+      <BarRows data={data} unit={unit} />
     </ChartFrame>
   );
 }
 
-function BarPlot({
+/**
+ * One row per category: its name and value on a line, its bar beneath.
+ *
+ * Horizontal, because twelve muscle groups as vertical bars at 360px would give
+ * each label 28 pixels. Every row prints its own value, so there is no axis to
+ * read across to, and nothing to clip at the edge. One colour throughout: the
+ * names already say which bar is which.
+ */
+function BarRows({
   data,
   unit,
-  rowHeight,
 }: {
   readonly data: readonly BarDatum[];
   readonly unit: string | undefined;
-  readonly rowHeight: number;
 }): ReactNode {
-  const container = useRef<HTMLDivElement>(null);
-  const width = useElementWidth(container);
-
-  const height = Math.max(rowHeight, data.length * rowHeight + 24);
-
-  // Forced to zero — see the header. The `max` is over the data, so a single
-  // dominant category does not flatten the rest into invisibility.
-  const domain = resolveYDomain(
-    [{ id: 'all', label: 'all', slot: 1, points: data.map((datum) => ({ at: 'total', value: datum.value })) }],
-    { zeroBaseline: true },
-    3,
-  );
-
-  /*
-   * Text is measured by estimate rather than by the DOM: an SVG <text> has no
-   * width until it is laid out, and a second render to measure it would make
-   * the labels jump. ~7px per character at caption size is generous enough
-   * that a real label never spills into the plot.
-   */
-  const longestLabel = data.reduce((max, datum) => Math.max(max, datum.label.length), 0);
-  const plotLeft = Math.min(Math.max(LABEL_WIDTH, longestLabel * 7 + 16), Math.max(LABEL_WIDTH, width * 0.4));
-  const plotWidth = Math.max(1, width - plotLeft - 8);
-  const scale = (value: number): number =>
-    domain.max === 0 ? 0 : (Math.max(0, value) / domain.max) * plotWidth;
+  // Lengths run from zero to the largest value, always (see the header).
+  const max = data.reduce((largest, datum) => Math.max(largest, datum.value), 0);
 
   return (
-    <div className="nos-plot" ref={container}>
-      <svg
-        className="nos-plot__svg"
-        width={width}
-        height={height}
-        role="img"
-        aria-label="Bar chart. The data table below carries the values."
-      >
-        {domain.ticks.map((tick) => (
-          <g key={tick}>
-            <line
-              x1={plotLeft + scale(tick)}
-              x2={plotLeft + scale(tick)}
-              y1={0}
-              y2={data.length * rowHeight}
-              stroke="var(--chart-grid)"
-              strokeWidth={1}
-            />
-            <text
-              x={plotLeft + scale(tick)}
-              y={data.length * rowHeight + 14}
-              textAnchor="middle"
-              className="nos-plot__tick"
-            >
-              {formatTick(tick, domain.step)}
-            </text>
-          </g>
-        ))}
-
-        {data.map((datum, index) => {
-          const y = index * rowHeight;
-          const barHeight = Math.max(6, rowHeight - 12);
-          const length = scale(datum.value);
-
-          return (
-            <g key={datum.id}>
-              <text x={0} y={y + rowHeight / 2} dominantBaseline="middle" className="nos-plot__label">
+    <ul className="nos-bars" role="list">
+      {data.map((datum) => {
+        const ratio = max === 0 ? 0 : Math.max(0, datum.value) / max;
+        return (
+          <li key={datum.id} className="nos-bars__row">
+            <div className="nos-bars__labels">
+              <Text role="body-sm" as="span">
                 {datum.label}
-              </text>
-              <rect
-                x={plotLeft}
-                y={y + (rowHeight - barHeight) / 2}
-                width={Math.max(0, length)}
-                height={barHeight}
-                // 4px rounded ends on the data end only: the baseline end stays
-                // square so bars remain visually anchored to zero.
-                rx={4}
-                fill={seriesColorVar(datum.slot)}
-              />
-              {/*
-                Selective direct labels, not a number on every mark. The value
-                sits at the end of its own bar, which is where the eye already
-                is — and it is omitted when the bar is too short to hold it
-                without colliding with the next category.
-              */}
-              {(() => {
-                const text = `${formatTick(datum.value, domain.step)}${unit === undefined ? '' : ` ${unit}`}`;
-                const textWidth = text.length * 7 + 12;
-                // Inside the bar's end when it fits, just past it when it does
-                // not, and nowhere when neither has room.
-                const inside = length >= textWidth;
-                const outside = !inside && plotLeft + length + textWidth <= width;
-                if (!inside && !outside) return null;
-                return (
-                  <text
-                    x={inside ? plotLeft + length - 6 : plotLeft + length + 6}
-                    y={y + rowHeight / 2}
-                    textAnchor={inside ? 'end' : 'start'}
-                    dominantBaseline="middle"
-                    className="nos-plot__value"
-                  >
-                    {text}
-                  </text>
-                );
-              })()}
-            </g>
-          );
-        })}
-      </svg>
-    </div>
+                {datum.detail !== undefined && (
+                  <Text role="caption" tone="secondary" as="span" className="nos-bars__detail">
+                    {datum.detail}
+                  </Text>
+                )}
+              </Text>
+              <Text role="body-sm" as="span" className="nos-bars__value">
+                {datum.display ??
+                  `${datum.value.toLocaleString('en-GB', { maximumFractionDigits: 2 })}${unit === undefined ? '' : ` ${unit}`}`}
+              </Text>
+            </div>
+            <div className="nos-bars__track" aria-hidden="true">
+              <div className="nos-bars__fill" style={{ inlineSize: `${String(ratio * 100)}%` }} />
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

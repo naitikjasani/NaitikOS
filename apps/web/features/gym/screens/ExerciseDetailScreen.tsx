@@ -14,11 +14,13 @@ import {
   Stack,
   Text,
   TrendChart,
+  CardGroup,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import { queryKeys } from '@/lib/query/QueryProvider';
 import { fetchProgression, type WireProgressionPoint } from '../services/gymClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/body/gym/exercises/:id` — §3.2's "exercise detail + all-time progression".
@@ -174,7 +176,7 @@ export function ExerciseDetailScreen({ exerciseId }: { readonly exerciseId: stri
         <Text role="title-3" as="h2">
           Recent sessions
         </Text>
-        {data.points
+        <CardGroup>{data.points
           .slice()
           .reverse()
           .slice(0, 10)
@@ -183,7 +185,7 @@ export function ExerciseDetailScreen({ exerciseId }: { readonly exerciseId: stri
               <CardBody>
                 <Inline justify="between" align="center">
                   <Text role="body-sm" as="span">
-                    {point.dayKey}
+                    {displayDay(point.dayKey)}
                   </Text>
                   <Text role="mono" as="span">
                     {point.topLoad ?? '—'} kg × {point.topLoadReps ?? '—'}
@@ -193,7 +195,7 @@ export function ExerciseDetailScreen({ exerciseId }: { readonly exerciseId: stri
                 </Inline>
               </CardBody>
             </Card>
-          ))}
+          ))}</CardGroup>
       </Stack>
     </PageSections>
   );

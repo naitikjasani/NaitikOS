@@ -16,27 +16,14 @@
  *
  * ## Keeping them true
  *
- * Both are the sRGB rendering of a token, and `theme-colors.test.ts` asserts
- * that by running the same OKLCH conversion the contrast suite uses. Change the
- * ramp and the test fails with the value it expected — which is the whole point,
- * because the failure mode otherwise is a flash of the wrong colour at launch,
- * on the one screen the operator has nothing else to look at.
+ * `theme-colors.test.ts` reads `--color-surface` out of the token files, runs
+ * the same OKLCH conversion the contrast suite uses, and compares. An earlier
+ * version compared against a copy of the value kept in this file, so when the
+ * ramp moved the test still passed and the splash stayed in the old palette.
  */
 
-/**
- * `--color-surface` in the dark theme — `oklch(16.8% 0.017 255)`.
- *
- * Both constants moved when the neutral ramp was regraded onto hue 255 with
- * rising chroma. The test below is what made that a two-line edit rather than
- * a launch splash left behind in the old palette.
- */
-export const THEME_COLOR_DARK = '#0a0f16';
+/** `--color-surface` in the dark theme. */
+export const THEME_COLOR_DARK = '#0b0c0f';
 
-/** `--color-surface` in the light theme — `oklch(98.2% 0.004 255)`. */
-export const THEME_COLOR_LIGHT = '#f7f9fc';
-
-/** The OKLCH each constant is derived from, so the test has something to check. */
-export const THEME_COLOR_SOURCE = {
-  dark: 'oklch(16.8% 0.017 255)',
-  light: 'oklch(98.2% 0.004 255)',
-} as const;
+/** `--color-surface` in the light theme. */
+export const THEME_COLOR_LIGHT = '#f2f3f5';

@@ -31,13 +31,13 @@
       "bg": "{color.surface-raised}",
       "bg-raised": "{color.surface-overlay}",
       "bg-interactive-hover": "{color.surface-overlay}",
-      "border": "{color.border-subtle}",
-      "border-outlined": "{color.border-default}",
+      "border": "{color.border-card}",
+      "border-outlined": "{color.border-card}",
       "border-width": "{borderWidth.hairline}",
       "radius": "{radius.lg}",
       "padding": "{layout.card-padding}",
       "gap": "{space.3}",
-      "shadow": "{elevation.flat}",
+      "shadow": "{elevation.card}",
       "shadow-raised": "{elevation.raised}",
       "shadow-interactive-hover": "{elevation.raised}"
     },
@@ -50,18 +50,18 @@
       "primary-bg-hover": "{color.accent-hover}",
       "primary-bg-active": "{color.accent-active}",
       "primary-text": "{color.text-on-accent}",
-      "secondary-bg": "{color.surface-overlay}",
-      "secondary-text": "{color.text-primary}",
-      "secondary-border": "{color.border-default}",
-      "ghost-text": "{color.text-secondary}",
-      "ghost-bg-hover": "{color.surface-overlay}",
+      "secondary-bg": "{color.fill}",
+      "secondary-text": "{color.pillar-strong}",
+      "secondary-border": "{color.border-card}",
+      "ghost-text": "{color.pillar-strong}",
+      "ghost-bg-hover": "{color.fill}",
       "destructive-bg": "{color.critical}",
       "destructive-text": "{color.text-on-accent}"
     },
 
     "input": {
-      "bg": "{color.surface-sunken}",
-      "border": "{color.border-default}",
+      "bg": "{color.fill}",
+      "border": "{color.border-card}",
       "border-focus": "{color.accent}",
       "border-invalid": "{color.critical}",
       "text": "{color.text-primary}",
@@ -94,7 +94,7 @@
     ],
     "dialog": {
       "bg": "{color.surface-overlay}",
-      "border": "{color.border-default}",
+      "border": "{color.border-card}",
       "radius": "{radius.xl}",
       "padding": "{space.6}",
       "shadow": "{elevation.overlay}",
@@ -105,7 +105,7 @@
 
     "sheet": {
       "bg": "{color.surface-overlay}",
-      "border": "{color.border-default}",
+      "border": "{color.border-card}",
       "radius": "{radius.xl}",
       "padding": "{space.5}",
       "shadow": "{elevation.overlay}",
@@ -141,11 +141,11 @@
 
     "$comment_table": "§8.11: 'On mobile, tables become card lists.' Both renderings are one DOM switched by a container query, so the card tokens below are the same table dressed differently rather than a second component's palette.",
     "table": {
-      "header-bg": "{color.surface-sunken}",
+      "header-bg": "{color.surface-raised}",
       "header-text": "{color.text-secondary}",
       "header-border": "{color.border-default}",
       "row-border": "{color.border-subtle}",
-      "row-hover": "{color.surface-overlay}",
+      "row-hover": "{color.fill}",
       "row-height": "{layout.row-height}",
       "cell-padding-x": "{space.3}",
       "$comment_sticky": "The sticky first column scrolls over the rows beside it, so it needs an opaque fill of its own — a transparent sticky cell smears the columns it passes.",
@@ -169,9 +169,9 @@
 
     "$comment_tag": "TagField chips (§8.10). Neutral by construction — a tag is a label the operator chose, never a judgement about it (§8.2).",
     "tag": {
-      "bg": "{color.surface-overlay}",
+      "bg": "{color.fill}",
       "text": "{color.text-primary}",
-      "border": "{color.border-default}",
+      "border": "{color.border-card}",
       "remove": "{color.text-tertiary}"
     },
 
@@ -180,7 +180,7 @@
       "bg": "{color.surface}",
       "item-text": "{color.text-secondary}",
       "item-text-active": "{color.text-primary}",
-      "item-bg-active": "{color.surface-overlay}",
+      "item-bg-active": "{color.fill}",
       "item-indicator": "{color.accent}",
       "item-marker": "{color.pillar}",
       "border": "{color.border-subtle}",
@@ -195,7 +195,7 @@
     },
 
     "skeleton": {
-      "bg": "{color.surface-overlay}",
+      "bg": "{color.fill}",
       "$comment": "Skeletons hold layout; they do NOT shimmer (§8.6). Nothing animates on data load."
     }
   }

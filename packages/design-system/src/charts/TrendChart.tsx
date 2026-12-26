@@ -1,13 +1,6 @@
 'use client';
 
-import {
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type PointerEvent,
-  type ReactNode,
-} from 'react';
+import { useId, useMemo, useRef, type ReactNode } from 'react';
 
 import { Text } from '../primitives/Text';
 import { ChartFrame } from './ChartFrame';
@@ -25,8 +18,13 @@ import {
   plotBox,
   resolveXDomain,
   resolveYDomain,
+  smoothAreaPath,
+  smoothLinePath,
+  xTickBudget,
 } from './scales';
-import { seriesColorVar, type ChartData, type Series } from './types';
+import { Readout } from './Readout';
+import { seriesInk, type ChartData, type Series } from './types';
+import { useDayScrub } from './useDayScrub';
 import { useElementWidth } from './useElementWidth';
 
 /**
@@ -92,7 +90,7 @@ export function TrendChart({
 }
 
 /** Points before dots become clutter rather than information. */
-const MAX_DOTS = 24;
+const MAX_DOTS = 16;
 
 function TrendPlot({
   data,
@@ -105,7 +103,6 @@ function TrendPlot({
 }): ReactNode {
   const container = useRef<HTMLDivElement>(null);
   const width = useElementWidth(container);
-  const [activeDay, setActiveDay] = useState<number | null>(null);
 
   const geometry = useMemo(() => {
     const yDomain = resolveYDomain(data.series, data.yAxis);
@@ -113,7 +110,10 @@ function TrendPlot({
     // see `scales.ts`. A `10,000` tick is 42.1px in Inter and the old fixed
     // 42px margin put it entirely outside the chart.
     const box = plotBox(width, height, leftGutter(yDomain.ticks, yDomain.step, width));
-    const xDomain = resolveXDomain(data.series);
+    // The label budget depends on whether labels carry a year, which only the
+    // domain knows, so it is resolved once to find out.
+    const { spansYears } = resolveXDomain(data.series);
+    const xDomain = resolveXDomain(data.series, xTickBudget(box.width, spansYears));
     const x = linearScale(xDomain, box.left, box.left + box.width);
     // Inverted: SVG's y grows downward and the axis does not.
     const y = linearScale(yDomain, box.top + box.height, box.top);
@@ -164,48 +164,12 @@ function TrendPlot({
     })
     .sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
 
-  const onPointer = (event: PointerEvent<SVGSVGElement>): void => {
-    const bounds = event.currentTarget.getBoundingClientRect();
-    const pointerX = event.clientX - bounds.left;
-
-    let nearest: number | null = null;
-    let best = Number.POSITIVE_INFINITY;
-    for (const day of days) {
-      const distance = Math.abs(x(day) - pointerX);
-      if (distance < best) {
-        best = distance;
-        nearest = day;
-      }
-    }
-    setActiveDay(nearest);
-  };
-
-  /*
-   * Keyboard scrubbing: the same crosshair and readout, moved one reading at a
-   * time. Without it the readout strip was pointer-only, and a keyboard user
-   * had the data table but no way to point at a place on the line.
-   */
-  const ordered = days; // already sorted ascending, above
-  const onKey = (event: KeyboardEvent<SVGSVGElement>): void => {
-    if (ordered.length === 0) return;
-    const last = ordered.length - 1;
-    const current = activeDay === null ? -1 : ordered.indexOf(activeDay);
-    let next: number | null = null;
-    if (event.key === 'ArrowRight') next = current < 0 ? last : Math.min(last, current + 1);
-    else if (event.key === 'ArrowLeft') next = current < 0 ? last : Math.max(0, current - 1);
-    else if (event.key === 'Home') next = 0;
-    else if (event.key === 'End') next = last;
-    else if (event.key === 'Escape') {
-      setActiveDay(null);
-      return;
-    }
-    if (next === null) return;
-    event.preventDefault();
-    setActiveDay(ordered[next] ?? null);
-  };
+  const { activeDay, handlers } = useDayScrub(days, x);
+  const seriesCount = data.series.length;
 
   return (
     <div className="nos-plot" ref={container}>
+      <Readout day={activeDay} series={data.series} unit={data.yAxis.unit} />
       <svg
         className="nos-plot__svg"
         width={width}
@@ -216,15 +180,7 @@ function TrendPlot({
         // better — a hundred unlabelled numbers in reading order.
         aria-label={`${String(data.series.length)} series. Use the arrow keys to read values; the data table below carries them all.`}
         tabIndex={hasValues ? 0 : undefined}
-        onKeyDown={onKey}
-        onBlur={() => {
-          setActiveDay(null);
-        }}
-        onPointerMove={onPointer}
-        onPointerDown={onPointer}
-        onPointerLeave={() => {
-          setActiveDay(null);
-        }}
+        {...handlers}
       >
         {/* Tier 1 — the grid. Recessive: the data is the foreground (`ink.ts`). */}
         {yDomain.ticks.map((tick) => (
@@ -352,7 +308,7 @@ function TrendPlot({
             <path
               key={`band-${series.id}`}
               d={path}
-              fill={seriesColorVar(series.slot)}
+              fill={seriesInk(series, seriesCount)}
               opacity={SERIES.bandOpacity}
               stroke="none"
             />
@@ -360,7 +316,15 @@ function TrendPlot({
         })}
 
         {data.series.map((series) => (
-          <SeriesLine key={series.id} series={series} x={x} y={y} />
+          <SeriesLine
+            key={series.id}
+            series={series}
+            x={x}
+            y={y}
+            colour={seriesInk(series, seriesCount)}
+            // Overlapping washes muddy each other, so only a lone line has one.
+            floor={seriesCount === 1 ? box.top + box.height : null}
+          />
         ))}
 
         {/* The crosshair. Drawn last, so it is never behind a band. */}
@@ -393,7 +357,7 @@ function TrendPlot({
             const point = series.points.find((candidate) => candidate.at === dayKeyOf(activeDay));
             if (point?.value === undefined || point.value === null || !Number.isFinite(point.value))
               return null;
-            const colour = seriesColorVar(series.slot);
+            const colour = seriesInk(series, seriesCount);
             return (
               <g key={`active-${series.id}`}>
                 <circle
@@ -431,17 +395,6 @@ function TrendPlot({
         )}
       </svg>
 
-      {/*
-        Always rendered, empty when nothing is scrubbed.
-
-        `.nos-plot__readout` reserves its own height precisely so that
-        scrubbing does not reflow the page under the finger — but the strip was
-        mounted only once a day was active, so the first touch pushed
-        everything below the chart down by exactly the height that had been
-        reserved to stop that happening.
-      */}
-      <Readout day={activeDay} series={data.series} unit={data.yAxis.unit} />
-
       {visibleAnnotations.length > 0 && (
         <ol className="nos-plot__markers">
           {visibleAnnotations.map((annotation, index) => (
@@ -450,7 +403,7 @@ function TrendPlot({
                 {String(index + 1)}
               </span>
               <Text role="caption" tone="secondary" as="span">
-                {annotation.label} · {annotation.at}
+                {annotation.label} · {annotationDate(annotation.at)}
               </Text>
             </li>
           ))}
@@ -470,12 +423,17 @@ function SeriesLine({
   series,
   x,
   y,
+  colour,
+  floor,
 }: {
   readonly series: Series;
   readonly x: (value: number) => number;
   readonly y: (value: number) => number;
+  readonly colour: string;
+  /** Where the wash under the line ends, or `null` for no wash. */
+  readonly floor: number | null;
 }): ReactNode {
-  const colour = seriesColorVar(series.slot);
+  const washId = useId();
   const placed = placePoints(series.points, x, y);
 
   /*
@@ -496,7 +454,25 @@ function SeriesLine({
 
   return (
     <g>
-      <path d={linePath(measured)} fill="none" stroke={colour} strokeWidth={2} strokeLinejoin="round" />
+      {/* The wash fades to nothing, so it never reads as an amount measured
+          from a floor that may not be zero. */}
+      {floor !== null && (
+        <>
+          <linearGradient id={washId} x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stopColor={colour} stopOpacity={SERIES.washOpacity} />
+            <stop offset="1" stopColor={colour} stopOpacity={0} />
+          </linearGradient>
+          <path d={smoothAreaPath(measured, floor)} fill={`url(#${washId})`} />
+        </>
+      )}
+      <path
+        d={smoothLinePath(measured)}
+        fill="none"
+        stroke={colour}
+        strokeWidth={SERIES.width}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
       {firstProjection !== -1 && (
         <path
           d={linePath(projected)}
@@ -525,54 +501,8 @@ function SeriesLine({
   );
 }
 
-/**
- * The value readout for the scrubbed day.
- *
- * A fixed strip rather than a floating tooltip, and that is a mobile decision:
- * a tooltip anchored to the touch point is under the finger that summoned it.
- * The strip sits above the plot, stays put, and is legible while scrubbing.
- */
-function Readout({
-  day,
-  series,
-  unit,
-}: {
-  readonly day: number | null;
-  readonly series: readonly Series[];
-  readonly unit: string | undefined;
-}): ReactNode {
-  const dayKey = day === null ? null : dayKeyOf(day);
-
-  return (
-    <div className="nos-plot__readout" aria-live="off">
-      {day === null ? (
-        <span aria-hidden="true">&nbsp;</span>
-      ) : (
-        <>
-          <Text role="caption" tone="secondary" as="span">
-            {axisLabel(day, true)}
-          </Text>
-          {series.map((one) => {
-            const point = one.points.find((candidate) => candidate.at === dayKey);
-            return (
-              <span key={one.id} className="nos-plot__readout-item">
-                <span
-                  className="nos-chart__swatch"
-                  style={{ background: seriesColorVar(one.slot) }}
-                  aria-hidden="true"
-                />
-                <Text role="caption" as="span">
-                  {/* An em dash for a gap, never a zero (§8.9(3)). */}
-                  {point?.value ?? '—'}
-                  {point?.value !== null && point?.value !== undefined
-                    ? ` ${one.unit ?? unit ?? ''}`
-                    : ''}
-                </Text>
-              </span>
-            );
-          })}
-        </>
-      )}
-    </div>
-  );
+/** `25 Dec 26` for a day key; anything else is printed as it came. */
+function annotationDate(at: string): string {
+  const index = dayIndex(at);
+  return index === null ? at : axisLabel(index, true);
 }
