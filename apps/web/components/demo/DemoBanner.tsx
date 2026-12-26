@@ -53,7 +53,7 @@ export function DemoBanner(): ReactNode {
     <div className="demo-banner" role="note" aria-label="Demo">
       <Badge tone="neutral">Demo</Badge>
       <Text role="caption" tone="secondary" className="demo-banner__text">
-        Sample data. Changes aren&apos;t kept.{' '}
+        Sample data. Nothing is kept.{' '}
         <a href={SOURCE_URL} target="_blank" rel="noreferrer" className="nos-inline-link">
           Source
         </a>

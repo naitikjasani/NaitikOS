@@ -6,7 +6,6 @@ import { uuidV7 } from '@naitikos/shared';
 import {
   LABEL_REVIEW_FLOOR,
   PROTEIN_SOURCE_LABELS,
-  foodLabel,
   formatMeasured,
   nutrientByKey,
   systemClock,
@@ -75,14 +74,9 @@ export function FoodDetailScreen({ detail }: FoodDetailScreenProps): ReactNode {
 
   return (
     <PageSections>
-      <Inline gap="2" align="center" wrap>
-        <Text role="title-2" as="h1">
-          {foodLabel(detail.food)}
-        </Text>
-        {detail.food.proteinSource !== null && (
-          <Badge tone="neutral">{PROTEIN_SOURCE_LABELS[detail.food.proteinSource]}</Badge>
-        )}
-      </Inline>
+      {detail.food.proteinSource !== null && (
+        <Inline><Badge tone="neutral">{PROTEIN_SOURCE_LABELS[detail.food.proteinSource]}</Badge></Inline>
+      )}
 
       <Text role="caption" tone="tertiary">
         {detail.food.timesEaten === 0
@@ -105,7 +99,7 @@ export function FoodDetailScreen({ detail }: FoodDetailScreenProps): ReactNode {
           }}
         />
       ) : (
-        <Inline justify="end">
+        <Inline>
           <Button
             variant="secondary"
             onClick={() => {

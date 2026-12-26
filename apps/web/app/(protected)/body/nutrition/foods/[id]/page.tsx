@@ -8,6 +8,7 @@ import { getDb, requireServerPermission } from '@/lib/auth/session';
 import { loadFoodDetail } from '@/lib/platform/nutrition';
 import { FoodDetailScreen } from '@/features/nutrition';
 import { PermissionRevoked } from '@/app/(protected)/_lib/access';
+import { foodLabel } from '@naitikos/core';
 import { ErrorState } from '@naitikos/design-system';
 
 export const metadata = { title: 'Food · Ekayu' };
@@ -27,7 +28,10 @@ export default async function FoodDetailPage({
   if (detail.ok && detail.value === null) notFound();
 
   return (
-    <PageContainer title="Food" description="Versions are added, never edited — a logged meal keeps the numbers it was eaten with.">
+    <PageContainer
+      title={detail.ok && detail.value !== null ? foodLabel(detail.value.food) : 'Food'}
+      description="Versions are added, never edited. A logged meal keeps the numbers it was eaten with."
+    >
       {detail.ok && detail.value !== null ? (
         <FoodDetailScreen detail={detail.value} />
       ) : (

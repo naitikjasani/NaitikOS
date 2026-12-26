@@ -159,7 +159,7 @@ export default async function RootLayout({ children }: { children: ReactNode }):
   return (
     // `suppressHydrationWarning` because ThemeScript mutates these attributes
     // before React hydrates. It is scoped to <html> and covers exactly that.
-    <html lang="en-GB" data-theme="dark" data-density="comfortable" suppressHydrationWarning>
+    <html lang="en-GB" data-theme="system" data-density="comfortable" suppressHydrationWarning>
       <head>
         {/* Preloaded above by `preload()`, not by a `<link>` element here. */}
         <ThemeScript nonce={nonce} />

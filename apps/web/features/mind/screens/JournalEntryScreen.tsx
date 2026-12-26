@@ -101,7 +101,7 @@ export function JournalEntryScreen({ entryId }: { readonly entryId: string }): R
         been built rather than a capability that does not exist.
       */}
       <Text role="caption" tone="tertiary">
-        Read-only for now. Entries can be added to, but that surface is not built yet.
+        Entries are read-only.
       </Text>
     </PageSections>
   );

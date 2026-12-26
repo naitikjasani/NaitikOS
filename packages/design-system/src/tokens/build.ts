@@ -406,7 +406,15 @@ function renderCss(): string {
     })
     .join('\n\n');
 
-  return `${header}\n${body}\n`;
+  /*
+   * The server renders `data-theme="system"` and a script in <head> replaces it
+   * with the resolved theme before the first paint. Where that script cannot run
+   * (the pre-cached offline page has no nonce) this still follows the device.
+   */
+  const light = resolved.light.map((v) => `    ${v.name}: ${v.value};`).join('\n');
+  const system = `/* TIER 2 — the device's theme, before or without the script */\n@media (prefers-color-scheme: light) {\n  [data-theme='system'] {\n${light}\n  }\n}`;
+
+  return `${header}\n${body}\n\n${system}\n`;
 }
 
 /* ------------------------------------------------------------------ *

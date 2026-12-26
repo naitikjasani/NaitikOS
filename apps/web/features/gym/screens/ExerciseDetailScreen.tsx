@@ -172,6 +172,7 @@ export function ExerciseDetailScreen({ exerciseId }: { readonly exerciseId: stri
         </Stack>
       )}
 
+      {data.points.length > 0 && (
       <Stack gap="2">
         <Text role="title-3" as="h2">
           Recent sessions
@@ -187,7 +188,7 @@ export function ExerciseDetailScreen({ exerciseId }: { readonly exerciseId: stri
                   <Text role="body-sm" as="span">
                     {displayDay(point.dayKey)}
                   </Text>
-                  <Text role="mono" as="span">
+                  <Text role="body-sm" tone="secondary" as="span" className="nos-list-row__value">
                     {point.topLoad ?? '—'} kg × {point.topLoadReps ?? '—'}
                     {point.relativeTopLoad === null ? '' : ` (${point.relativeTopLoad}× bw)`} ·{' '}
                     {String(point.workingSets)} sets
@@ -197,6 +198,7 @@ export function ExerciseDetailScreen({ exerciseId }: { readonly exerciseId: stri
             </Card>
           ))}</CardGroup>
       </Stack>
+      )}
     </PageSections>
   );
 }

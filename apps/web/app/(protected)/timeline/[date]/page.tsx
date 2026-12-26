@@ -12,6 +12,7 @@ import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadTimelineDay } from '@/lib/platform/timeline-day';
 import { PermissionRevoked } from '@/app/(protected)/_lib/access';
 import { BudgetedRead } from '@/app/(protected)/_lib/BudgetedRead';
+import { displayDay } from '@/lib/format/day';
 
 export const metadata = { title: 'Day · Ekayu' };
 export const dynamic = 'force-dynamic';
@@ -29,7 +30,7 @@ export default async function TimelineDayPage({
 
   return (
     <PageContainer
-      title={date}
+      title={displayDay(date)}
       description="Everything recorded on this day, including the detail the main timeline collapses."
     >
       <Suspense fallback={<LoadingState rows={6} label="Loading the day" />}>
