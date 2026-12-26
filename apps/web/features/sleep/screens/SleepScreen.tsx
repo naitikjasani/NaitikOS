@@ -215,31 +215,36 @@ function Consistency({ board }: { readonly board: SleepBoard }): ReactNode {
               anything about consistency yet.
             </Text>
           ) : (
-            <Figures>
-              <Metric
-                size="sm"
-                label="Midpoint spread"
-                value={
-                  report.midpointSpreadMinutes === null
-                    ? null
-                    : `± ${String(Math.round(report.midpointSpreadMinutes))} min`
-                }
-                hint="How much the middle of the night moves. Measured around the clock, so 03:00 and 23:00 are two hours apart."
-              />
-              <Metric
-                size="sm"
-                label="Mean duration"
-                value={report.meanDurationHours === null ? null : `${report.meanDurationHours.toFixed(1)} h`}
-              />
-              <Metric
-                size="sm"
-                label="Duration spread"
-                value={
-                  report.durationSpreadHours === null ? null : `± ${report.durationSpreadHours.toFixed(1)} h`
-                }
-              />
-              <Metric size="sm" label="Nights recorded" value={String(report.nights)} />
-            </Figures>
+            <Stack gap="3">
+              <Figures>
+                <Metric
+                  size="sm"
+                  label="Midpoint spread"
+                  value={
+                    report.midpointSpreadMinutes === null
+                      ? null
+                      : `± ${String(Math.round(report.midpointSpreadMinutes))} min`
+                  }
+                />
+                <Metric
+                  size="sm"
+                  label="Mean duration"
+                  value={report.meanDurationHours === null ? null : `${report.meanDurationHours.toFixed(1)} h`}
+                />
+                <Metric
+                  size="sm"
+                  label="Duration spread"
+                  value={
+                    report.durationSpreadHours === null ? null : `± ${report.durationSpreadHours.toFixed(1)} h`
+                  }
+                />
+                <Metric size="sm" label="Nights recorded" value={String(report.nights)} />
+              </Figures>
+              <Text role="caption" tone="tertiary">
+                Midpoint spread is how much the middle of the night moves. It is measured around the clock, so
+                23:00 and 01:00 are two hours apart.
+              </Text>
+            </Stack>
           )}
 
           {report.longestGapNights > 0 && (
