@@ -153,19 +153,19 @@ Roles, not sizes:
 
 | Role | Size/LH | For |
 |---|---|---|
-| `display` | 36/40 | Hero metric on a pillar overview |
-| `title-1` | 24/32 | Screen title |
-| `title-2` | 20/28 | Section |
-| `title-3` | 16/24 | Card |
-| `body` | 15/24 | Default |
-| `body-sm` | 13/20 | Secondary |
+| `display` | 44/48 | Hero metric on a pillar overview |
+| `title-1` | 34/40 | Screen title |
+| `title-2` | 22/28 | Section |
+| `title-3` | 17/24 | Card |
+| `body` | 16/24 | Default |
+| `body-sm` | 14/20 | Secondary |
 | `caption` | 12/16 | Labels, units, timestamps |
 | `metric-l` | 32/36 | Primary metric value — **tabular** |
-| `metric-m` | 20/24 | Secondary metric — **tabular** |
+| `metric-m` | 22/28 | Secondary metric — **tabular** |
 | `mono` | 13/20 | IDs, codes — **tabular** |
 
 `<Text role="…">` is the only way to set type. A caller asks for `title-2`, never
-for 20px, so retuning the scale in year four updates every screen.
+for 22px, so retuning the scale in year four updates every screen.
 
 **Tabular figures are automatic** on the `metric-*` and `mono` roles. Non-tabular
 numerals make columns jitter, which reads as instability in a data-dense product.
@@ -247,15 +247,11 @@ un-suppressed animation on first paint.
 
 ## 6. Dark mode
 
-**Dark is the default** (§8.7), and this is a decision rather than a preference:
-*"the application is opened last thing at night for the Daily Close and in a
-dimly lit gym. Defaulting to light and requiring a setting change is optimising
-for the wrong context."*
-
-> An earlier revision of `core/auth/preferences.ts` defaulted to `system` on P6
-> reasoning. That was wrong and has been corrected — §8.7 is naming the two
-> contexts the application is actually opened in, and a phone set to light mode
-> in a dark gym is the case it guards against.
+**The theme follows the device by default**
+([ADR-0023](adr/ADR-0023-calm-surfaces.md)). A choice stored in Settings →
+Appearance wins. The server renders `data-theme="system"`, which the generated
+CSS resolves with `prefers-color-scheme`, so the right theme shows even where
+no script runs (the offline page).
 
 Implemented as a **semantic-token remap**, not a class override. Every tier-2
 token has a dark value; tier 3 and the components are unchanged.

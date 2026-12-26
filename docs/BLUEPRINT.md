@@ -1189,7 +1189,9 @@ The semantic palette is deliberately restrained, because this application displa
 
 The one deliberate exception: sync failure and data loss risk use `--color-caution`, because those are *system* states requiring user action, not statements about the user.
 
-**Pillar themes ([ADR-0022](adr/ADR-0022-pillar-themes.md)).** Each pillar remaps `--color-accent*` and `--color-focus-ring` to its own hue: Body aqua, Gym ember, Nutrition lime, Sleep violet, Mind orchid, Life rose, Work cobalt-cyan, Money jade. The table above is unchanged; a pillar hue is still an accent, so it marks interactive elements and the current section, never a reading. Every pillar hue sits at least 25° from the positive, caution and critical hues, so a section colour cannot be mistaken for a status. Settings → Appearance → Section colours → Calm returns the whole app to the single brand accent.
+**Pillar themes ([ADR-0022](adr/ADR-0022-pillar-themes.md)).** Each pillar remaps `--color-accent*` and `--color-focus-ring` to its own hue: Body aqua, Gym ember, Nutrition lime, Sleep indigo, Mind orchid, Life rose, Work cobalt-cyan, Money jade. The table above is unchanged; a pillar hue is still an accent, so it marks interactive elements and the current section, never a reading. Every pillar hue sits at least 25° from the positive, caution and critical hues, so a section colour cannot be mistaken for a status. Settings → Appearance → Section colours → Calm returns the whole app to the single brand accent.
+
+**Surfaces ([ADR-0023](adr/ADR-0023-calm-surfaces.md)).** Cards are separated from the page by fill, not by a border. A progress ring is used only for a real target, never for a reading.
 
 ### 8.3 Typography
 
@@ -1202,15 +1204,15 @@ A two-family system:
 Scale — a modular scale at 1.2, mapped to semantic roles rather than sizes:
 
 ```
-display   36 / 40   -0.02em   600      hero metric on a pillar overview
-title-1   24 / 32   -0.01em   600      screen title
-title-2   20 / 28   -0.01em   600      section
-title-3   16 / 24    0        600      card
-body      15 / 24    0        400      default
-body-sm   13 / 20    0        400      secondary
-caption   12 / 16    0.01em   500      labels, units, timestamps
+display   44 / 48   -0.02em   700      hero metric on a pillar overview
+title-1   34 / 40   -0.02em   700      screen title
+title-2   22 / 28   -0.01em   700      section
+title-3   17 / 24    0        600      card
+body      16 / 24    0        400      default
+body-sm   14 / 20    0        400      secondary
+caption   12 / 16    0.01em   400      labels, units, timestamps
 metric-l  32 / 36   -0.02em   600 tab  primary metric value
-metric-m  20 / 24   -0.01em   600 tab  secondary metric
+metric-m  22 / 28   -0.01em   600 tab  secondary metric
 mono      13 / 20    0        400      IDs, codes, technical
 ```
 
@@ -1256,7 +1258,7 @@ Motion is functional. It communicates causality, continuity, and state change �
 
 ### 8.7 Dark mode
 
-Dark is the **default**, with light available. This is a real decision, not a preference: the application is opened last thing at night for the Daily Close and in a dimly lit gym. Defaulting to light and requiring a setting change is optimising for the wrong context.
+The theme **follows the device** by default, and Settings can fix it to light or dark ([ADR-0023](adr/ADR-0023-calm-surfaces.md)). Dark used to be the default, for the Daily Close at night and a dimly lit gym. A device that turns dark in the evening covers both.
 
 Implemented as a semantic-token remap, not a class-based override — every tier-2 token has a dark value; tier 3 and components are unchanged. Both themes are contrast-audited in CI (§8.13).
 
@@ -1269,7 +1271,7 @@ Cards are the primary container. Four variants, and no more, because container p
 | Variant | Use |
 |---|---|
 | `flat` | Grouping without emphasis. No border, no shadow — the default. |
-| `outlined` | Distinct entity. 1px subtle border. |
+| `outlined` | Distinct entity. White fill on the grey page; no visible border (ADR-0023). |
 | `raised` | Elevated content — modals, popovers. Subtle shadow. |
 | `interactive` | Whole card is a target. Hover and focus states, cursor affordance. |
 

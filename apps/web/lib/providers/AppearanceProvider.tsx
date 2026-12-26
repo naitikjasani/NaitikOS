@@ -135,8 +135,8 @@ export function ThemeScript({ nonce }: { readonly nonce: string }): ReactNode {
     if (stored.sectionColours === 'calm') root.dataset.pillarThemes = 'off';
     root.style.colorScheme = resolved;
   } catch (e) {
-    // Storage disabled, or corrupt JSON. Fall through to the dark default in
-    // :root — a working app in the wrong theme beats a blank page.
+    // Storage disabled, or corrupt JSON. The server's
+    // data-theme="system" still follows the device.
   }
 })();`.trim();
 

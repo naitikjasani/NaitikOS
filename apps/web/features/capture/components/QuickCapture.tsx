@@ -57,9 +57,10 @@ export type QuickCaptureProps = {
 
 export function QuickCapture({ zone }: QuickCaptureProps): ReactNode {
   const queryClient = useQueryClient();
-  // The Daily Close is itself capture, and its Next button sits where this
-  // button floats.
-  const isGuidedFlow = usePathname() === '/today/close';
+  // These two pages are themselves capture, and their own controls (Next, and
+  // the rest timer's Done) sit where this button floats.
+  const pathname = usePathname();
+  const isGuidedFlow = pathname === '/today/close' || pathname === '/body/gym/log';
   /*
    * Which sheet is open lives in the shell store, not here.
    *

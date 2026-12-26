@@ -307,7 +307,7 @@ if (selfReferential.length > 0) {
 blocks.push(
   {
     selector: ':root',
-    comment: 'TIER 1 — primitives, plus TIER 2 dark semantics (dark is the default theme, §8.7)',
+    comment: 'TIER 1 — primitives, plus TIER 2 dark semantics (light is remapped below)',
     variables: [...resolved.primitives, ...resolved.dark, ...resolved.typography],
   },
   {
@@ -445,7 +445,7 @@ function renderTs(): string {
     cssVarEntries,
     '} as const satisfies Record<TokenName, string>;',
     '',
-    '/** Theme identifiers. Dark is the default (§8.7). */',
+    '/** Theme identifiers. The device chooses by default (ADR-0023). */',
     "export const THEMES = ['dark', 'light'] as const;",
     'export type Theme = (typeof THEMES)[number];',
     '',

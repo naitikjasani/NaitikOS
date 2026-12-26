@@ -59,6 +59,8 @@ import {
   createWorkoutRepository,
 } from '@naitikos/db';
 
+import { displayDecimal } from '@/lib/format/decimal';
+
 /**
  * How far back "recently used" reaches on the exercise page.
  *
@@ -219,7 +221,7 @@ export async function loadFoodLibrary(db: Database): Promise<Result<FoodLibraryB
   for (const version of versions.value) {
     const previous = current.get(version.foodId);
     current.set(version.foodId, {
-      basis: `${version.basisQuantity} ${version.basisUnit}`,
+      basis: `${displayDecimal(version.basisQuantity)} ${version.basisUnit}`,
       count: (previous?.count ?? 0) + 1,
     });
   }

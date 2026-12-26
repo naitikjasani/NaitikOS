@@ -9,6 +9,7 @@ import {
   Button,
   Card,
   CardBody,
+  CardGroup,
   Inline,
   LoadingState,
   ScaleField,
@@ -266,7 +267,8 @@ export function AnxietyScreen({
             </Text>
           )}
 
-          {episodes.map((episode) => {
+          <CardGroup>
+            {episodes.map((episode) => {
             const minutes = episodeDurationMinutes(episode);
             return (
               <Card key={episode.id} variant="outlined">
@@ -296,7 +298,8 @@ export function AnxietyScreen({
                 </CardBody>
               </Card>
             );
-          })}
+            })}
+          </CardGroup>
         </>
       )}
     </PageSections>

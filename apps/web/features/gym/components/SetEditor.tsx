@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { MAX_RPE, MIN_RPE, RPE_STEP, type Exercise, type SetPrefill } from '@naitikos/core';
 import { Badge, Button, Card, CardBody, Inline, NumberField, Stack, Text } from '@naitikos/design-system';
 
+import { displayDecimal } from '@/lib/format/decimal';
 import type { LoggedSet } from '../services/liveSessionStore';
 
 /**
@@ -150,7 +151,7 @@ export function SetEditor({
             */}
             {prefill.source !== 'none' && prefill.fromDayKey !== null && (
               <Text role="caption" as="p" tone="tertiary">
-                Last time: {prefill.load ?? '—'} {prefill.loadUnit} × {prefill.reps ?? '—'}
+                Last time: {prefill.load === null ? '—' : displayDecimal(prefill.load)} {prefill.loadUnit} × {prefill.reps ?? '—'}
               </Text>
             )}
           </Stack>

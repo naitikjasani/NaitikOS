@@ -544,6 +544,8 @@
 
 .tab-link > .nos-text {
   max-width: 100%;
+  /* Five labels share the width, so large text grows only until it would be cut. */
+  font-size: min(var(--typography-caption-font-size), 3.4vw);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1016,6 +1018,7 @@ kbd.palette__hint,
    page rather than as a second header. */
 .demo-banner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   margin-inline: var(--layout-gutter);
@@ -1027,7 +1030,7 @@ kbd.palette__hint,
 }
 
 .demo-banner__text {
-  flex: 1;
+  flex: 1 1 8rem;
   min-width: 0;
 }
 

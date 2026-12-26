@@ -106,6 +106,12 @@ Values are direct-labelled selectively — at the end of the bar, and only when 
 bar is long enough to hold the label without collision. Never a number on every
 mark.
 
+### `ColumnChart`
+
+Vertical columns for one total per day, such as hours slept. The baseline is
+always zero, a missing night is an empty slot, and tapping or arrowing to a
+column reads out its value.
+
 ### `AdherenceGrid`
 
 The calendar heatmap, and the one chart that must be exactly right about absence.

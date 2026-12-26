@@ -750,6 +750,8 @@
 
 .nos-scale {
   display: flex;
+  /* At 200% text five full touch targets are wider than a phone. */
+  flex-wrap: wrap;
   gap: var(--space-2);
 }
 

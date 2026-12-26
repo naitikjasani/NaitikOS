@@ -98,7 +98,7 @@ export function SettingsDrawer(): ReactNode {
             onValueChange={setTheme}
           />
           <Text role="caption" tone="tertiary">
-            Dark is the default. The application is opened last thing at night and in dim rooms.
+            System follows your device, so it can be light by day and dark at night.
           </Text>
         </Stack>
 

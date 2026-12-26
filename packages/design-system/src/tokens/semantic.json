@@ -4,9 +4,8 @@
     "Blueprint §8.1. Every value here is a reference into tier 1 — a raw colour",
     "appearing in this file is a bug.",
     "",
-    "Dark is the DEFAULT theme (§8.7): 'the application is opened last thing at",
-    "night for the Daily Close and in a dimly lit gym. Defaulting to light and",
-    "requiring a setting change is optimising for the wrong context.'",
+    "The theme follows the device by default (ADR-0023). Dark values sit on",
+    ":root and light remaps them.",
     "",
     "Dark never uses pure black (§8.7) — pure black causes OLED smearing on",
     "scroll and excessive contrast fatigue. The base is neutral.950."

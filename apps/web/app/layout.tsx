@@ -60,20 +60,11 @@ export const metadata: Metadata = {
     capable: true,
     title: 'Ekayu',
     /*
-     * `black-translucent`, not `default`.
-     *
-     * `default` paints a light status bar — dark glyphs on white — and §8.7
-     * makes dark the default theme, so an installed app opened on iOS showed
-     * black-on-white time and battery sitting directly above a near-black
-     * surface. Worse in combination with `viewportFit: 'cover'` below: the
-     * viewport already extends under the status bar, so the white strip was
-     * drawn over the app's own background rather than beside it.
-     *
-     * `black-translucent` lets the app's surface show through and renders the
-     * glyphs light, which is the only value consistent with a dark default and
-     * an edge-to-edge viewport.
+     * `default`, because the theme follows the device (ADR-0023).
+     * `black-translucent` always draws white glyphs, which cannot be read over
+     * the light page.
      */
-    statusBarStyle: 'black-translucent',
+    statusBarStyle: 'default',
   },
   /*
    * ## Why `apple-touch-icon` is listed separately from the manifest icons

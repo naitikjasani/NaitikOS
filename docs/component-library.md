@@ -170,7 +170,7 @@ selected is a state the caller cannot render.
 | Variant | Use |
 |---|---|
 | `flat` | Grouping without emphasis. No border, no shadow. The default. |
-| `outlined` | Distinct entity. 1px subtle border. |
+| `outlined` | Distinct entity. White fill on the grey page (ADR-0023). |
 | `raised` | Elevated. Lightness in dark, shadow in light (§8.7). |
 | `interactive` | Whole card is a target. |
 
@@ -179,6 +179,19 @@ what `onActivate` exists for — bolting `role="button"` and a keydown handler o
 a div is the pattern that reliably breaks keyboard users.
 
 Adding a fifth variant is a design-system decision, not a prop.
+
+### `ListGroup` · `ListRow` · `CardGroup`
+
+Repeated records are rows on one surface, not a card each. `ListRow` takes an
+icon, a title, a detail line, a value and a chevron, and renders a link or a
+button when it leads somewhere. `CardGroup` is for records with their own
+controls.
+
+### `Figures` · `Disclosure`
+
+`Figures` sets two to four metrics side by side. `Disclosure` is a native
+`<details>` for a form that should not take up the page until it is wanted. Open
+it by default when nothing has been recorded yet.
 
 ### `Badge` · `Avatar` · `Progress`
 
