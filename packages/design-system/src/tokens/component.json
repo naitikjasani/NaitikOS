@@ -29,7 +29,7 @@
     ],
     "card": {
       "bg": "{color.surface-raised}",
-      "bg-raised": "{color.surface-overlay}",
+      "bg-raised": "{color.surface-raised}",
       "bg-interactive-hover": "{color.surface-overlay}",
       "border": "{color.border-card}",
       "border-outlined": "{color.border-card}",
@@ -38,7 +38,7 @@
       "padding": "{layout.card-padding}",
       "gap": "{space.3}",
       "shadow": "{elevation.card}",
-      "shadow-raised": "{elevation.raised}",
+      "shadow-raised": "{elevation.card}",
       "shadow-interactive-hover": "{elevation.raised}"
     },
 

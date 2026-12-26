@@ -22,7 +22,7 @@ export default async function ShoppingPage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Shopping"
-      description="A list and a purchase history, because they are one thing at two moments."
+      description="What you want, and what you bought."
     >
       {board.ok ? (
         <ShoppingScreen board={board.value} zone={DEFAULT_PROFILE_ZONE} />

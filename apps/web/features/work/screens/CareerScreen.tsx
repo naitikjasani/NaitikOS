@@ -20,6 +20,9 @@ import {
   TextField,
   ToggleField,
   CardGroup,
+  Metric,
+  Figures,
+  Disclosure,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -86,12 +89,12 @@ export function CareerScreen({ board, zone }: { readonly board: CareerBoard; rea
         <Text role="title-3" as="h2">
           {displayDay(period.fromDayKey)} to {displayDay(period.toDayKey)}
         </Text>
-        <Inline gap="4" wrap>
-          <Metric label="Entries" value={period.total} />
-          <Metric label="Seen by leadership" value={period.visible} />
-          <Metric label="Not seen" value={period.notVisible} />
-          <Metric label="Not recorded" value={period.visibilityUnknown} />
-        </Inline>
+        <Figures boxed>
+          <Metric size="sm" label="Entries" value={period.total} />
+          <Metric size="sm" label="Seen by leadership" value={period.visible} />
+          <Metric size="sm" label="Not seen" value={period.notVisible} />
+          <Metric size="sm" label="Not recorded" value={period.visibilityUnknown} />
+        </Figures>
         {/* Named rather than folded away. The unknown column is the honest one
             and a percentage would hide it. */}
         <Text role="caption" tone="tertiary">
@@ -138,7 +141,7 @@ export function CareerScreen({ board, zone }: { readonly board: CareerBoard; rea
                     </Badge>
                   </Inline>
                   <Text role="caption" tone="tertiary">
-                    {entry.occurredAt.slice(0, 10)}
+                    {displayDay(entry.occurredAt.slice(0, 10))}
                     {entry.attributedTo === null ? '' : ` · ${entry.attributedTo}`}
                     {entry.projectId === null
                       ? ''
@@ -176,18 +179,6 @@ export function CareerScreen({ board, zone }: { readonly board: CareerBoard; rea
   );
 }
 
-function Metric({ label, value }: { readonly label: string; readonly value: number }): ReactNode {
-  return (
-    <Stack gap="1">
-      <Text role="caption" tone="tertiary">
-        {label}
-      </Text>
-      <Text role="metric-m" as="span">
-        {String(value)}
-      </Text>
-    </Stack>
-  );
-}
 
 function AddEntry({
   board,
@@ -258,8 +249,7 @@ function AddEntry({
   const usable = title.trim() !== '' && (!needsSource || attributedTo.trim() !== '');
 
   return (
-    <Card variant="raised">
-      <CardBody>
+    <Disclosure title="Log an entry" defaultOpen={board.period.total === 0}>
         <Stack gap="3">
           <Inline gap="2" wrap>
             {CAREER_ENTRY_KINDS.map((option) => (
@@ -376,7 +366,6 @@ function AddEntry({
             </Button>
           </Inline>
         </Stack>
-      </CardBody>
-    </Card>
+    </Disclosure>
   );
 }

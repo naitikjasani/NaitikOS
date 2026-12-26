@@ -32,6 +32,7 @@ import {
 import { PageSections } from '@/components/page';
 import type { GoalsOverview } from '@/lib/platform/goals';
 import { createGoal, type GoalTargetDraft } from '../services/goalClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/life/goals` — §4.10.
@@ -103,9 +104,9 @@ export function GoalsScreen({ overview }: { readonly overview: GoalsOverview }):
           }}
         />
       ) : (
-        <Inline justify="end">
+        <Inline>
           <Button
-            variant="secondary"
+            variant="primary"
             onClick={() => {
               setAdding(true);
             }}
@@ -117,7 +118,7 @@ export function GoalsScreen({ overview }: { readonly overview: GoalsOverview }):
 
       {overview.goals.length === 0 ? (
         <EmptyState
-          icon="domain.streak"
+          icon="domain.goal"
           title="No goals set"
           description="A goal here is a target over numbers you already record — a rate of weight gain, a volume trend. Nothing new gets logged; the progress is derived from what is already there."
         />
@@ -134,7 +135,7 @@ export function GoalsScreen({ overview }: { readonly overview: GoalsOverview }):
                       </Link>
                       {entry.goal.horizonAt !== null && (
                         <Text role="caption" tone="tertiary">
-                          by {entry.goal.horizonAt.slice(0, 10)}
+                          by {displayDay(entry.goal.horizonAt.slice(0, 10))}
                         </Text>
                       )}
                     </Inline>

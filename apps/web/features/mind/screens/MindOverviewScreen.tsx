@@ -180,7 +180,7 @@ export function MindOverviewScreen({
               {data.episodes.slice(0, 5).map((episode) => (
                 <Inline key={episode.id} justify="between" align="center" gap="3" wrap>
                   <Text role="body-sm" as="span">
-                    {episode.startedAt.slice(0, 10)}
+                    {displayDay(episode.startedAt.slice(0, 10))}
                     {episode.trigger === null ? '' : ` · ${episode.trigger}`}
                   </Text>
                   {episode.intensity !== null && <IntensityBadge intensity={episode.intensity} />}

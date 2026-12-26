@@ -2,7 +2,20 @@
 
 import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { Badge, Button, Card, CardBody, Divider, Inline, Spinner, Stack, Text, TextAreaField } from '@naitikos/design-system';
+import {
+  Badge,
+  Button,
+  Card,
+  CardBody,
+  Divider,
+  Inline,
+  Spinner,
+  Stack,
+  Text,
+  TextAreaField,
+  ListGroup,
+  ListRow,
+} from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { AskResult } from '@/lib/platform/ask';
@@ -126,26 +139,18 @@ export function AskScreen(): ReactNode {
       </Stack>
 
       {result === null && !busy && (
-        <Stack gap="2">
-          <Text role="caption" tone="tertiary">
-            Questions this is for
-          </Text>
-          <Stack gap="1">
-            {EXAMPLES.map((example) => (
-              <Button
-                key={example}
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setQuestion(example);
-                  submit(example);
-                }}
-              >
-                {example}
-              </Button>
-            ))}
-          </Stack>
-        </Stack>
+        <ListGroup title="Questions this is for">
+          {EXAMPLES.map((example) => (
+            <ListRow
+              key={example}
+              title={example}
+              onSelect={() => {
+                setQuestion(example);
+                submit(example);
+              }}
+            />
+          ))}
+        </ListGroup>
       )}
 
       {busy && (

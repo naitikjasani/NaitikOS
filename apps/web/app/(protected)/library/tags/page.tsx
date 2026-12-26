@@ -27,7 +27,7 @@ export default async function TagVocabularyPage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Tags"
-      description="The controlled vocabulary applied across every domain, so that 'everything tagged travel' is one query."
+      description="One set of tags, shared by every section."
     >
       {board.ok ? (
         <TagVocabularyScreen board={board.value} />

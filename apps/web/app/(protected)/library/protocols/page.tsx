@@ -21,7 +21,7 @@ export default async function ProtocolLibraryPage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Protocols"
-      description="The routine engine's definitions, read as documents. Skincare, dental hygiene and supplements all run on the same one."
+      description="Skincare, dental hygiene and supplement routines, read as documents."
     >
       {board.ok ? (
         <ProtocolLibraryScreen board={board.value} />

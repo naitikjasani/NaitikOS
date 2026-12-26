@@ -97,7 +97,7 @@ export function TimelineList({ grouping = 'day', limit = 50 }: TimelineListProps
     return (
       <EmptyState
         title="Nothing recorded yet"
-        description="Close a day, or capture something with c then m. Entries appear here automatically."
+        description="Close a day or capture something, and it appears here."
       />
     );
   }

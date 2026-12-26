@@ -22,7 +22,7 @@ export default async function AccountsPage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Accounts"
-      description="Named, not numbered. Each with the balance last read off it, and how long ago that was."
+      description="Each account, with the balance last read off it."
     >
       {board.ok ? (
         <AccountsScreen board={board.value} />

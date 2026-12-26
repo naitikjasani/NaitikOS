@@ -26,6 +26,7 @@ import {
   type ImportSummary,
   type RawSampleRow,
 } from '../services/devicesClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/body/devices` — where wearable data lands, and therefore where it is
@@ -273,7 +274,7 @@ function ImportSummaryPanel({ summary }: { readonly summary: ImportSummary }): R
  * history is here" and not "which local day did it start on".
  */
 function formatSpan(earliest: string, latest: string): string {
-  const from = earliest.slice(0, 10);
-  const to = latest.slice(0, 10);
+  const from = displayDay(earliest.slice(0, 10));
+  const to = displayDay(latest.slice(0, 10));
   return from === to ? from : `${from} to ${to}`;
 }

@@ -18,11 +18,14 @@ import {
   Text,
   TextField,
   CardGroup,
+  Metric,
+  Figures,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { ProjectBoard } from '@/lib/platform/work';
 import { createProject, setProjectStatus } from '../services/workClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/work/projects` — §4.8's "container above tasks, linked to career artifacts".
@@ -88,7 +91,7 @@ export function ProjectsScreen({ board }: { readonly board: ProjectBoard }): Rea
                     </Text>
                     <Text role="caption" tone="tertiary">
                       {project.context ?? 'No context recorded'}
-                      {project.startedAt === null ? '' : ` · since ${project.startedAt.slice(0, 10)}`}
+                      {project.startedAt === null ? '' : ` · since ${displayDay(project.startedAt.slice(0, 10))}`}
                     </Text>
                   </Stack>
                   <Badge tone={project.status === 'active' ? 'accent' : 'neutral'}>
@@ -102,32 +105,11 @@ export function ProjectsScreen({ board }: { readonly board: ProjectBoard }): Rea
                   </Text>
                 )}
 
-                <Inline gap="4" wrap>
-                  <Stack gap="1">
-                    <Text role="caption" tone="tertiary">
-                      Open tasks
-                    </Text>
-                    <Text role="metric-m" as="span">
-                      {String(project.standing.openTasks)}
-                    </Text>
-                  </Stack>
-                  <Stack gap="1">
-                    <Text role="caption" tone="tertiary">
-                      Done
-                    </Text>
-                    <Text role="metric-m" as="span">
-                      {String(project.standing.doneTasks)}
-                    </Text>
-                  </Stack>
-                  <Stack gap="1">
-                    <Text role="caption" tone="tertiary">
-                      Logged
-                    </Text>
-                    <Text role="metric-m" as="span">
-                      {String(project.standing.careerEntries)}
-                    </Text>
-                  </Stack>
-                </Inline>
+                <Figures>
+                  <Metric size="sm" label="Open tasks" value={project.standing.openTasks} />
+                  <Metric size="sm" label="Done" value={project.standing.doneTasks} />
+                  <Metric size="sm" label="Logged" value={project.standing.careerEntries} />
+                </Figures>
 
                 {project.openTaskTitles.length > 0 && (
                   <Stack gap="1">
@@ -142,7 +124,7 @@ export function ProjectsScreen({ board }: { readonly board: ProjectBoard }): Rea
                 <Text role="caption" tone="tertiary">
                   {project.standing.lastActivityAt === null
                     ? 'Nothing recorded against this yet.'
-                    : `Last activity ${project.standing.lastActivityAt.slice(0, 10)}.`}
+                    : `Last activity ${displayDay(project.standing.lastActivityAt.slice(0, 10))}.`}
                 </Text>
 
                 <Inline gap="2" wrap>

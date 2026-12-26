@@ -89,7 +89,7 @@ export default async function PrivacyPage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Privacy"
-      description="Where the encryption boundary sits, what each tier holds, what leaves this machine, and what this browser is still holding."
+      description="What is encrypted, what leaves this device, and what this browser still holds."
     >
       <PageSections>
         <Card variant="outlined">

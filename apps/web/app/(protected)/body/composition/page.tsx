@@ -18,7 +18,7 @@ export const dynamic = 'force-dynamic';
 export default function CompositionPage(): ReactNode {
   const today = dayKeyInZone(isoFromMillis(systemClock.nowMillis()), DEFAULT_PROFILE_ZONE);
   return (
-    <PageContainer title="Composition" description="Bodyweight, and the trend that means something." width="wide">
+    <PageContainer title="Composition" description="Bodyweight and its seven-day trend." width="wide">
       <CompositionScreen todayDayKey={today} />
     </PageContainer>
   );

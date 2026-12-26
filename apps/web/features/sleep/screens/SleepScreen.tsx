@@ -14,7 +14,6 @@ import {
 } from '@naitikos/core';
 import type { SleepDisturbance } from '@naitikos/core';
 import {
-  AdherenceGrid,
   Badge,
   Button,
   Card,
@@ -30,6 +29,9 @@ import {
   Text,
   TextField,
   CardGroup,
+  Figures,
+  Disclosure,
+  ColumnChart,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -85,36 +87,20 @@ export function SleepScreen({
     <PageSections>
       <SleepHero board={board} />
 
+
+      <ColumnChart
+        title="Hours asleep"
+        description={`The last ${String(board.windowDays)} nights, by the morning each one ended.`}
+        label="Hours slept"
+        unit="h"
+        points={board.series.map((day) => ({ at: day.dayKey, value: day.durationHours }))}
+      />
+
       <LogNight
         board={board}
         zone={zone}
         onSaved={() => {
           router.refresh();
-        }}
-      />
-
-      <AdherenceGrid
-        title={`Sleep duration — last ${String(board.windowDays)} nights`}
-        description="Day-keyed to the morning each night ended, so it lines up with mood, training and skin."
-        fromDayKey={board.series[0]?.dayKey ?? board.todayDayKey}
-        toDayKey={board.todayDayKey}
-        data={{
-          series: [
-            {
-              id: 'duration',
-              label: 'Hours slept',
-              slot: 1,
-              unit: 'h',
-              points: board.series.map((day) => ({
-                at: day.dayKey,
-                /* A morning with no record is absent, not zero. §8.9 — and a
-                 * night the operator did not log is not a night they did not
-                 * sleep. */
-                value: day.durationHours,
-              })),
-            },
-          ],
-          yAxis: { zeroBaseline: true, unit: 'h' },
         }}
       />
 
@@ -229,8 +215,9 @@ function Consistency({ board }: { readonly board: SleepBoard }): ReactNode {
               anything about consistency yet.
             </Text>
           ) : (
-            <Inline gap="4" wrap>
-              <Figure
+            <Figures>
+              <Metric
+                size="sm"
                 label="Midpoint spread"
                 value={
                   report.midpointSpreadMinutes === null
@@ -239,18 +226,20 @@ function Consistency({ board }: { readonly board: SleepBoard }): ReactNode {
                 }
                 hint="How much the middle of the night moves. Measured around the clock, so 03:00 and 23:00 are two hours apart."
               />
-              <Figure
+              <Metric
+                size="sm"
                 label="Mean duration"
                 value={report.meanDurationHours === null ? null : `${report.meanDurationHours.toFixed(1)} h`}
               />
-              <Figure
+              <Metric
+                size="sm"
                 label="Duration spread"
                 value={
                   report.durationSpreadHours === null ? null : `± ${report.durationSpreadHours.toFixed(1)} h`
                 }
               />
-              <Figure label="Nights recorded" value={String(report.nights)} />
-            </Inline>
+              <Metric size="sm" label="Nights recorded" value={String(report.nights)} />
+            </Figures>
           )}
 
           {report.longestGapNights > 0 && (
@@ -283,14 +272,15 @@ function Debt({ board }: { readonly board: SleepBoard }): ReactNode {
             </Text>
           ) : (
             <>
-              <Inline gap="4" wrap>
-                <Figure label="Slept" value={`${debt.actualHours.toFixed(1)} h`} />
-                <Figure label="Target for those nights" value={`${debt.expectedHours.toFixed(1)} h`} />
-                <Figure
+              <Figures>
+                <Metric size="sm" label="Slept" value={`${debt.actualHours.toFixed(1)} h`} />
+                <Metric size="sm" label="Target for those nights" value={`${debt.expectedHours.toFixed(1)} h`} />
+                <Metric
+                  size="sm"
                   label={debt.deficitHours >= 0 ? 'Short by' : 'Over by'}
                   value={`${Math.abs(debt.deficitHours).toFixed(1)} h`}
                 />
-              </Inline>
+              </Figures>
               {/*
                 The denominator is stated, because it is the part that would
                 otherwise mislead. Debt is counted only over nights that were
@@ -316,32 +306,6 @@ function Debt({ board }: { readonly board: SleepBoard }): ReactNode {
   );
 }
 
-function Figure({
-  label,
-  value,
-  hint,
-}: {
-  readonly label: string;
-  readonly value: string | null;
-  readonly hint?: string;
-}): ReactNode {
-  return (
-    <Stack gap="1">
-      <Text role="caption" tone="tertiary">
-        {label}
-      </Text>
-      <Text role="metric-m" as="span">
-        {/* Never a dash and never a zero. The absence is spelled out. */}
-        {value ?? 'not enough yet'}
-      </Text>
-      {hint !== undefined && (
-        <Text role="caption" tone="tertiary">
-          {hint}
-        </Text>
-      )}
-    </Stack>
-  );
-}
 
 const QUALITIES = [1, 2, 3, 4, 5] as const;
 
@@ -409,12 +373,8 @@ function LogNight({
   const usable = duration.trim() !== '' || (bedTime !== '' && wakeTime !== '');
 
   return (
-    <Card variant="raised">
-      <CardBody>
+    <Disclosure title="Log a night" defaultOpen={board.nights.length === 0}>
         <Stack gap="3">
-          <Text role="title-3" as="h2">
-            Log a night
-          </Text>
 
           <DateField
             label="Morning it ended"
@@ -460,34 +420,22 @@ function LogNight({
             larger accessibility liabilities a design system can take on.
           */}
           <Inline gap="3" wrap>
-            <Stack gap="1">
-              <Text role="caption" tone="tertiary" as="label" id="sleep-bed-label">
-                Lights out
-              </Text>
-              <input
-                type="time"
-                className="nos-input"
-                aria-labelledby="sleep-bed-label"
-                value={bedTime}
-                onChange={(event) => {
-                  setBedTime(event.target.value);
-                }}
-              />
-            </Stack>
-            <Stack gap="1">
-              <Text role="caption" tone="tertiary" as="label" id="sleep-wake-label">
-                Out of bed
-              </Text>
-              <input
-                type="time"
-                className="nos-input"
-                aria-labelledby="sleep-wake-label"
-                value={wakeTime}
-                onChange={(event) => {
-                  setWakeTime(event.target.value);
-                }}
-              />
-            </Stack>
+            <TextField
+              label="Lights out"
+              type="time"
+              value={bedTime}
+              onChange={(event) => {
+                setBedTime(event.target.value);
+              }}
+            />
+            <TextField
+              label="Out of bed"
+              type="time"
+              value={wakeTime}
+              onChange={(event) => {
+                setWakeTime(event.target.value);
+              }}
+            />
           </Inline>
           <Text role="caption" tone="tertiary">
             Timing is optional. Duration and quality already arrive through the Daily Close; these two are
@@ -567,8 +515,7 @@ function LogNight({
             </Text>
           </Inline>
         </Stack>
-      </CardBody>
-    </Card>
+    </Disclosure>
   );
 }
 

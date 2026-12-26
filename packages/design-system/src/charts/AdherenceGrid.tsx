@@ -3,7 +3,7 @@
 import { type ReactNode } from 'react';
 
 import { ChartFrame } from './ChartFrame';
-import { dayIndex, dayKeyOf, monthLabel, weekStartIndex } from './calendar';
+import { axisLabel, dayIndex, monthLabel, weekStartIndex } from './calendar';
 import type { ChartData } from './types';
 
 /**
@@ -208,7 +208,7 @@ function Row({
 
         const value = values.get(day);
         const level = levelFor(value, max);
-        const dayKey = dayKeyOf(day);
+        const name = axisLabel(day, true);
 
         return (
           <span
@@ -216,10 +216,10 @@ function Row({
             className={`nos-grid__cell nos-grid__cell--${String(level)}`}
             // The accessible name is the whole of this cell's information, and
             // it says "no record" rather than "0" for an absent day.
-            title={`${dayKey}: ${value === undefined ? 'no record' : `${String(value)}${unit === undefined ? '' : ` ${unit}`}`}`}
+            title={`${name}: ${value === undefined ? 'no record' : `${String(value)}${unit === undefined ? '' : ` ${unit}`}`}`}
           >
             <span className="nos-visually-hidden">
-              {dayKey}: {value === undefined ? 'no record' : String(value)}
+              {name}: {value === undefined ? 'no record' : String(value)}
             </span>
           </span>
         );

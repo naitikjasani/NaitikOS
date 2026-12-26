@@ -3,7 +3,14 @@
 import type { ReactNode } from 'react';
 import { DENSITIES, MOTION_PREFERENCES, SECTION_COLOUR_MODES, THEMES } from '@naitikos/core';
 import type { Density, MotionPreference, SectionColourMode, Theme } from '@naitikos/core';
-import { Badge, Button, Card, CardBody, Inline, Stack, Text } from '@naitikos/design-system';
+import {
+  Card,
+  CardBody,
+  Inline,
+  Stack,
+  Text,
+  SegmentedControl,
+} from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import { useAppearanceStore } from '@/lib/stores/appearance.store';
@@ -68,9 +75,7 @@ export function AppearanceSettingsScreen(): ReactNode {
             />
             {/* §8.7, quoted rather than paraphrased: this is a decision, not a taste. */}
             <Text role="caption" tone="tertiary">
-              Dark is the default, because Ekayu is mostly opened last thing at night for the Daily Close
-              and in a dimly lit gym, and defaulting to light is optimising for the wrong context. System
-              follows the operating system.
+              System follows your device, and is the default. Light and dark stay as you set them.
             </Text>
           </Stack>
         </CardBody>
@@ -89,9 +94,8 @@ export function AppearanceSettingsScreen(): ReactNode {
               options={SECTION_COLOUR_MODES.map((value) => ({ value, label: sectionColourLabel(value) }))}
             />
             <Text role="caption" tone="tertiary">
-              Vivid gives each part of Ekayu its own colour: ember for Gym, jade for Money, orchid for
-              Mind. Calm uses one quiet indigo everywhere and skips the small celebrations. Neither ever
-              colours a reading as good or bad.
+              Vivid gives each part of Ekayu its own colour. Calm uses one quiet blue everywhere and skips the
+              small celebrations. Neither ever colours a reading as good or bad.
             </Text>
           </Stack>
         </CardBody>
@@ -110,8 +114,7 @@ export function AppearanceSettingsScreen(): ReactNode {
               options={DENSITIES.map((value) => ({ value, label: densityLabel(value) }))}
             />
             <Text role="caption" tone="tertiary">
-              Compact tightens the gutter, section gap, card padding, control height and row height. It
-              changes spacing tokens only — no type size, and no touch target below the accessible minimum.
+              Compact tightens the spacing. Text size and touch targets stay the same.
             </Text>
           </Stack>
         </CardBody>
@@ -136,9 +139,8 @@ export function AppearanceSettingsScreen(): ReactNode {
               changing it for the whole device.
             */}
             <Text role="caption" tone="tertiary">
-              Reduced collapses every transition and animation to zero duration. System follows
-              <code> prefers-reduced-motion</code>. Full overrides the device setting — choose it only
-              deliberately, because it defeats an accessibility preference you may have set elsewhere.
+              Reduced turns off every transition. System follows your device. Full overrides it, so choose Full
+              only if you mean to.
             </Text>
           </Stack>
         </CardBody>
@@ -149,19 +151,12 @@ export function AppearanceSettingsScreen(): ReactNode {
           <Stack gap="2">
             <Inline gap="2" align="center">
               <Text role="title-3" as="h2">
-                Where these are stored
+                Kept on this device
               </Text>
-              <Badge tone="caution">this device only</Badge>
             </Inline>
             <Text role="body-sm" tone="secondary">
-              All four are held in this browser&rsquo;s local storage and applied before the first paint,
-              so there is no flash of the wrong theme on load. They are not written to the server, so they
-              do not follow you to another device and clearing site data resets them to dark, vivid, comfortable and system.
-            </Text>
-            <Text role="caption" tone="tertiary">
-              The <code>setting</code> row has fields for all three and nothing writes them yet. When
-              something does, the server row becomes the record and this store becomes its cache — the
-              direction of authority is already fixed in <code>appearance.store.ts</code>.
+              These four choices are kept in this browser. They do not follow you to another device, and
+              clearing site data returns them to System, Vivid, Comfortable and System.
             </Text>
           </Stack>
         </CardBody>
@@ -192,23 +187,13 @@ function OptionRow<T extends string>({
     // A plain element, because `Inline` forwards no ARIA attributes. The group
     // name has to reach a screen reader from somewhere, and a wrapper is
     // cheaper than widening a layout primitive's prop surface.
-    <div role="group" aria-label={groupLabel}>
-      <Inline gap="2" wrap>
-        {options.map((option) => (
-          <Button
-            key={option.value}
-            size="sm"
-            variant={option.value === value ? 'primary' : 'secondary'}
-            aria-pressed={option.value === value}
-            onClick={() => {
-              onSelect(option.value);
-            }}
-          >
-            {option.label}
-          </Button>
-        ))}
-      </Inline>
-    </div>
+    <SegmentedControl<T>
+      label={groupLabel}
+      options={options}
+      value={value}
+      onValueChange={onSelect}
+      fullWidth
+    />
   );
 }
 

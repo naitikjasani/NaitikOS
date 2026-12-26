@@ -26,6 +26,7 @@ import {
   TextAreaField,
   TextField,
   CardGroup,
+  Disclosure,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -71,7 +72,7 @@ export function LearningScreen({ board }: { readonly board: LearningBoard }): Re
 
   return (
     <PageSections>
-      <AddItem onSaved={refresh} />
+      <AddItem empty={board.items.length === 0} onSaved={refresh} />
 
       <Stack gap="2">
         <Text role="title-3" as="h2">
@@ -353,7 +354,13 @@ function SkillList({ title, skills }: { readonly title: string; readonly skills:
  * Adding
  * ====================================================================== */
 
-function AddItem({ onSaved }: { readonly onSaved: () => void }): ReactNode {
+function AddItem({
+  empty,
+  onSaved,
+}: {
+  readonly empty: boolean;
+  readonly onSaved: () => void;
+}): ReactNode {
   const [kind, setKind] = useState<LearningKind>('book');
   const [title, setTitle] = useState('');
   const [author, setAuthor] = useState('');
@@ -397,8 +404,7 @@ function AddItem({ onSaved }: { readonly onSaved: () => void }): ReactNode {
   });
 
   return (
-    <Card variant="raised">
-      <CardBody>
+    <Disclosure title="Add something to learn" defaultOpen={empty}>
         <Stack gap="3">
           <Inline gap="2" wrap>
             {LEARNING_KINDS.map((option) => (
@@ -493,8 +499,7 @@ function AddItem({ onSaved }: { readonly onSaved: () => void }): ReactNode {
             </Text>
           </Inline>
         </Stack>
-      </CardBody>
-    </Card>
+    </Disclosure>
   );
 }
 

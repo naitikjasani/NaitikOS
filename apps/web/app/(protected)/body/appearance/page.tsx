@@ -22,7 +22,7 @@ export default async function AppearancePage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Appearance"
-      description="Skin and physique over the same ninety days. Two figures next to each other, and no number combining them."
+      description="Skin and physique over the same ninety days."
     >
       {board.ok ?
         <AppearanceScreen board={board.value} />

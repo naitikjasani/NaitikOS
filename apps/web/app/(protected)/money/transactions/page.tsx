@@ -24,7 +24,7 @@ export default async function TransactionsPage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Transactions"
-      description="Import a statement instead of typing rows. Re-importing a statement is a no-op, not a double count."
+      description="Import a statement as often as you like. Nothing is counted twice."
     >
       <Suspense fallback={<LoadingState rows={8} label="Loading transactions" />}>
         <BudgetedRead

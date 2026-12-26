@@ -194,13 +194,13 @@ export function ReviewsScreen({
               <CardBody>
                 <Inline gap="3" align="center" justify="between" wrap>
                   <Link className="nos-inline-link" href={`/life/reviews/${review.id}`}>
-                    {REVIEW_KIND_LABELS[review.kind]} · {review.periodStart.slice(0, 10)}
+                    {REVIEW_KIND_LABELS[review.kind]} · {displayDay(review.periodStart.slice(0, 10))}
                   </Link>
                   <Inline gap="2" align="center">
                     <StateBadge state={review.state} />
                     {review.completedAt !== null && (
                       <Text role="caption" tone="tertiary">
-                        {review.completedAt.slice(0, 10)}
+                        {displayDay(review.completedAt.slice(0, 10))}
                       </Text>
                     )}
                   </Inline>

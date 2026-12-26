@@ -21,6 +21,7 @@ import {
 import { PageSections } from '@/components/page';
 import type { EnquiryBoard } from '@/lib/platform/enquiry';
 import { saveThread } from '../services/askClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * The saved lines of enquiry, listed above the Ask box.
@@ -149,7 +150,7 @@ export function ThreadListScreen({ board }: { readonly board: EnquiryBoard }): R
                     <Text role="caption" tone="tertiary">
                       {thread.turnCount === 0 ?
                         'not yet asked'
-                      : `${String(thread.turnCount)} ${thread.turnCount === 1 ? 'question' : 'questions'} · ${thread.lastAskedAt?.slice(0, 10) ?? ''}`
+                      : `${String(thread.turnCount)} ${thread.turnCount === 1 ? 'question' : 'questions'} · ${thread.lastAskedAt === null ? '' : displayDay(thread.lastAskedAt.slice(0, 10))}`
                       }
                     </Text>
                   </Inline>

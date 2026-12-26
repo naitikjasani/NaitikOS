@@ -31,6 +31,7 @@ import {
 import { PageSections } from '@/components/page';
 import type { FoodDetail } from '@/lib/platform/nutrition';
 import { addFoodVersion, parseLabelText } from '../services/nutritionClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/body/nutrition/foods/[id]` — one food, and every version it has had.
@@ -86,7 +87,7 @@ export function FoodDetailScreen({ detail }: FoodDetailScreenProps): ReactNode {
       <Text role="caption" tone="tertiary">
         {detail.food.timesEaten === 0
           ? 'Never logged.'
-          : `Logged ${String(detail.food.timesEaten)} times${detail.food.lastEatenAt === null ? '' : `, last on ${detail.food.lastEatenAt.slice(0, 10)}`}.`}
+          : `Logged ${String(detail.food.timesEaten)} times${detail.food.lastEatenAt === null ? '' : `, last on ${displayDay(detail.food.lastEatenAt.slice(0, 10))}`}.`}
         {detail.food.proteinSource === null &&
           ' No protein source recorded, so this food is left out of the protein split rather than guessed at.'}
       </Text>
@@ -141,7 +142,7 @@ function VersionCard({
     <Card variant="outlined">
       <CardHeader
         title={`Version ${String(version.versionNumber)}`}
-        description={`Per ${formatMeasured(version.basisQuantity)} ${version.basisUnit} · from ${version.effectiveFrom.slice(0, 10)}`}
+        description={`Per ${formatMeasured(version.basisQuantity)} ${version.basisUnit} · from ${displayDay(version.effectiveFrom.slice(0, 10))}`}
       />
       <CardBody>
         <Stack gap="2">

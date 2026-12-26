@@ -21,7 +21,7 @@ export default async function LibraryPage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Library"
-      description="Reference data. The vocabulary the record is written in — not a new domain, a place to read the ones that already exist."
+      description="The reference lists the rest of the app reads from."
     >
       {board.ok ? (
         <LibraryOverviewScreen board={board.value} />

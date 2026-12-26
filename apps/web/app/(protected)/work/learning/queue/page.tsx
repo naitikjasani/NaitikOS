@@ -35,7 +35,7 @@ export default async function LearningQueuePage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Reading queue"
-      description="What is open, what is next, and what was put down. Putting something down is an ending, not a failure."
+      description="What is open, what is next, and what was put down."
     >
       {board.ok ? (
         <LearningScreen board={board.value} />

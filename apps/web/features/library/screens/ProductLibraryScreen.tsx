@@ -13,6 +13,7 @@ import {
 
 import { PageSections } from '@/components/page';
 import type { ProductEntry, ProductLibraryBoard } from '@/lib/platform/library';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/library/products` — the product register (§3.2, §4.2).
@@ -140,7 +141,7 @@ function ProductCard({ entry }: { readonly entry: ProductEntry }): ReactNode {
                   screens render the local time; a library row only needs the
                   day, and slicing avoids inventing a zone this page has no
                   business choosing. */}
-              {`First introduced ${entry.introducedAt.slice(0, 10)}`}
+              {`First introduced ${displayDay(entry.introducedAt.slice(0, 10))}`}
             </Text>
           )}
         </Stack>

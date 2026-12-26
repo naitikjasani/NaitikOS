@@ -1,7 +1,15 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Card, CardBody, Inline, Stack, Text, TrendChart } from '@naitikos/design-system';
+import {
+  Card,
+  CardBody,
+  Stack,
+  Text,
+  TrendChart,
+  Metric,
+  PageHero,
+} from '@naitikos/design-system';
 import type { ChartData } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -88,15 +96,13 @@ export function NetWorthScreen({ board }: { readonly board: NetWorthBoard }): Re
 
   return (
     <PageSections>
-      <Inline gap="6" wrap>
-        {/* Three figures. Never combined, and never a score. */}
-        <Figure label={`Assets in ${board.currency}`} value={board.assets ?? 'No readings yet'} />
-        <Figure
-          label={`Owed in ${board.currency}`}
-          value={board.liabilities ?? 'No readings yet'}
-        />
-        <Figure label={`Net in ${board.currency}`} value={board.net ?? 'No readings yet'} />
-      </Inline>
+      <PageHero
+        label={`Net worth, in ${board.currency}`}
+        figure={board.net ?? 'No readings yet'}
+      >
+        <Metric size="sm" label="Assets" value={board.assets} absent="no readings yet" />
+        <Metric size="sm" label="Owed" value={board.liabilities} absent="no readings yet" />
+      </PageHero>
 
       <Stack gap="1">
         <Text role="body-sm" tone="secondary">
@@ -164,18 +170,6 @@ function describeReliability(board: NetWorthBoard): string {
   return `${counted}, and ${String(board.accountsStale)} of those ${board.accountsStale === 1 ? 'reading is' : 'readings are'} more than ${String(board.staleThresholdDays)} days old. A net worth built from a six-month-old balance is a number, not a fact — this one is that old in ${board.accountsStale === 1 ? 'one place' : `${String(board.accountsStale)} places`}.`;
 }
 
-function Figure({ label, value }: { readonly label: string; readonly value: string }): ReactNode {
-  return (
-    <Stack gap="1">
-      <Text role="caption" tone="tertiary">
-        {label}
-      </Text>
-      <Text role="metric-l" as="span">
-        {value}
-      </Text>
-    </Stack>
-  );
-}
 
 /** `['USD', 'AED']` → `'USD and AED'`. A sentence, not a comma-joined list. */
 function listCurrencies(codes: readonly string[]): string {

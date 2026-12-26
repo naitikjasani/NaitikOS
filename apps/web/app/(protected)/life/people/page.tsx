@@ -22,7 +22,7 @@ export default async function PeoplePage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="People"
-      description="Who have I not spoken to. Measured against a rhythm you set, and nothing else."
+      description="Who you have not spoken to, against a rhythm you set."
     >
       {board.ok ?
         <PeopleScreen board={board.value} zone={DEFAULT_PROFILE_ZONE} />

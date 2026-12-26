@@ -18,7 +18,7 @@ export default function TimelinePage(): ReactNode {
   return (
     <PageContainer
       title="Timeline"
-      description="Everything recorded, in order. Entries appear here as domains are added — no timeline code changes when they do."
+      description="Everything recorded, in order."
     >
       <TimelineList />
     </PageContainer>

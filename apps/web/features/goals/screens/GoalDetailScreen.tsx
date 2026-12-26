@@ -28,6 +28,7 @@ import {
 import { PageSections } from '@/components/page';
 import type { GoalDetail } from '@/lib/platform/goals';
 import { closeGoal } from '../services/goalClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/life/goals/:id` — the target, the trajectory, and the evidence.
@@ -82,8 +83,8 @@ export function GoalDetailScreen({ detail }: { readonly detail: GoalDetail }): R
               </Badge>
             </Inline>
             <Text role="caption" tone="tertiary">
-              {goal.startedAt === null ? '' : `Started ${goal.startedAt.slice(0, 10)}`}
-              {goal.horizonAt === null ? '' : ` · horizon ${goal.horizonAt.slice(0, 10)}`}
+              {goal.startedAt === null ? '' : `Started ${displayDay(goal.startedAt.slice(0, 10))}`}
+              {goal.horizonAt === null ? '' : ` · horizon ${displayDay(goal.horizonAt.slice(0, 10))}`}
             </Text>
             {goal.description !== null && (
               <Text role="body-sm" tone="secondary">

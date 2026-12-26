@@ -22,7 +22,7 @@ export default async function CalendarPage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Calendar"
-      description="The load, travel and meeting density that explains a bad week in every other domain."
+      description="Meetings, travel and how heavy the week was."
     >
       {board.ok ? (
         <CalendarScreen board={board.value} zone={DEFAULT_PROFILE_ZONE} />

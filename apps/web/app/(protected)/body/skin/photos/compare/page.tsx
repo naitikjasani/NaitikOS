@@ -36,7 +36,7 @@ export default async function PhotoComparePage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Compare"
-      description="Two photos from one series, with how each was taken stated next to it. If they were taken differently, that is the finding — not whatever you think you can see."
+      description="Two photos from one series. If they were taken differently, that is the finding."
     >
       {/* A signed URL per photograph, minted on every render. */}
       <Suspense fallback={<LoadingState rows={4} label="Loading the photo series" />}>

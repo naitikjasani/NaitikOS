@@ -31,7 +31,7 @@ export default async function MedicationDetailPage({
   if (!detail.ok) {
     return (
       <PageContainer title="Medication">
-        <ErrorState title="Could not read the medication" description="The medication, its dose and its full history are unchanged — nothing about a prescription is altered by opening a page. This is a read that failed." />
+        <ErrorState title="Could not read the medication" description="The dose over time, what was recorded, and what you suspected it of." />
       </PageContainer>
     );
   }

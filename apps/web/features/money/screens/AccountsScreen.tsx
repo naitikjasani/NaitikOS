@@ -19,11 +19,15 @@ import {
   TextField,
   ToggleField,
   CardGroup,
+  Metric,
+  Figures,
+  Disclosure,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { AccountRow, AccountsBoard } from '@/lib/platform/money';
 import { recordBalance, saveAccount } from '../services/moneyClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/money/accounts` — §4.9, and `docs/money.md` §4 and §5.
@@ -82,14 +86,15 @@ export function AccountsScreen({ board }: { readonly board: AccountsBoard }): Re
       <RecordBalance board={board} onSaved={refresh} />
       <AddAccount onSaved={refresh} />
 
-      <Inline gap="6" wrap>
-        <Figure label="Accounts" value={String(open.length)} />
-        <Figure
+      <Figures boxed>
+        <Metric size="sm" label="Accounts" value={String(open.length)} />
+        <Metric
+          size="sm"
           label={`Read more than ${String(board.staleThresholdDays)} days ago`}
           value={String(board.staleCount)}
         />
-        <Figure label="Never read" value={String(board.unreadCount)} />
-      </Inline>
+        <Metric size="sm" label="Never read" value={String(board.unreadCount)} />
+      </Figures>
       <Text role="caption" tone="tertiary">
         Stale means the last reading is older than {String(board.staleThresholdDays)} days — long
         enough that a monthly statement cycle plus a missed weekend does not trip it, short enough
@@ -140,7 +145,7 @@ function AccountCard({
     <Card variant="outlined">
       <CardBody>
         <Stack gap="2">
-          <Inline gap="3" align="center" justify="between">
+          <Inline gap="3" align="start" justify="between" wrap={false}>
             <Stack gap="1">
               <Text role="body" as="span">
                 {account.name}
@@ -148,8 +153,8 @@ function AccountCard({
               <Text role="caption" tone="tertiary">
                 {account.kindLabel}
                 {account.institution === null ? '' : ` · ${account.institution}`} · {account.currency}
-                {account.openedOn === null ? '' : ` · opened ${account.openedOn}`}
-                {account.closedOn === null ? '' : ` · closed ${account.closedOn}`}
+                {account.openedOn === null ? '' : ` · opened ${displayDay(account.openedOn)}`}
+                {account.closedOn === null ? '' : ` · closed ${displayDay(account.closedOn)}`}
               </Text>
             </Stack>
             <Inline gap="2">
@@ -204,21 +209,9 @@ function describeReading(account: AccountRow, threshold: number): string {
   const suffix = account.isStale
     ? ` — past ${String(threshold)} days, so every figure built on it is that old too`
     : '';
-  return `As at ${account.asOfDayKey}, ${age}${suffix}.`;
+  return `As at ${displayDay(account.asOfDayKey)}, ${age}${suffix}.`;
 }
 
-function Figure({ label, value }: { readonly label: string; readonly value: string }): ReactNode {
-  return (
-    <Stack gap="1">
-      <Text role="caption" tone="tertiary">
-        {label}
-      </Text>
-      <Text role="metric-m" as="span">
-        {value}
-      </Text>
-    </Stack>
-  );
-}
 
 /** What the wire accepts: a decimal string in major units, never a `number`. */
 const AMOUNT_PATTERN = /^-?\d+(\.\d+)?$/u;
@@ -270,12 +263,8 @@ function RecordBalance({
   const usable = selected !== null && AMOUNT_PATTERN.test(amount.trim());
 
   return (
-    <Card variant="raised">
-      <CardBody>
+    <Disclosure title="Record a balance" defaultOpen={board.accounts.every((account) => account.asOfDayKey === null)}>
         <Stack gap="3">
-          <Text role="title-3" as="h2">
-            Record a balance
-          </Text>
           <Text role="caption" tone="tertiary">
             A number read off the account, not one this system worked out. Nothing here rolls
             transactions forward into a balance, and there is no wire kind that asks it to.
@@ -340,8 +329,7 @@ function RecordBalance({
             </Button>
           </Inline>
         </Stack>
-      </CardBody>
-    </Card>
+    </Disclosure>
   );
 }
 

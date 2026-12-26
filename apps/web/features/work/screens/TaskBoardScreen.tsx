@@ -7,7 +7,6 @@ import { uuidV7 } from '@naitikos/shared';
 import { TASK_BUCKET_LABELS, TASK_STATUS_LABELS, systemClock } from '@naitikos/core';
 import type { Task, TaskBucketKey } from '@naitikos/core';
 import {
-  Badge,
   Button,
   Card,
   CardBody,
@@ -18,6 +17,8 @@ import {
   Text,
   TextField,
   CardGroup,
+  ListGroup,
+  ListRow,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -114,7 +115,7 @@ export function TaskBoardScreen({ board, zone }: { readonly board: TaskBoard; re
                 <Card key={task.id} variant="outlined">
                   <CardBody>
                     <Stack gap="2">
-                      <Inline gap="3" align="center" justify="between">
+                      <Inline gap="3" align="center" justify="between" wrap={false}>
                         <Stack gap="1">
                           <Text role="body" as="span">
                             {task.title}
@@ -123,7 +124,7 @@ export function TaskBoardScreen({ board, zone }: { readonly board: TaskBoard; re
                             {describeContext(task, board)}
                           </Text>
                         </Stack>
-                        <Inline gap="2">
+                        <Inline gap="2" wrap={false}>
                           <Button
                             size="sm"
                             variant="primary"
@@ -201,40 +202,31 @@ export function TaskBoardScreen({ board, zone }: { readonly board: TaskBoard; re
           <Text role="title-3" as="h2">
             Closed
           </Text>
-          <CardGroup>{board.recentlyClosed.map((task) => (
-            <Card key={task.id} variant="flat">
-              <CardBody>
-                <Inline gap="3" align="center" justify="between">
-                  <Stack gap="1">
-                    <Text role="body-sm" tone="secondary" as="span">
-                      {task.title}
-                    </Text>
-                    {task.droppedReason !== null && (
-                      <Text role="caption" tone="tertiary">
-                        {task.droppedReason}
-                      </Text>
-                    )}
-                  </Stack>
-                  <Inline gap="2" align="center">
-                    <Badge tone={task.status === 'done' ? 'positive' : 'neutral'}>
-                      {TASK_STATUS_LABELS[task.status]}
-                      {task.completedDayKey === null ? '' : ` · ${displayDay(task.completedDayKey)}`}
-                    </Badge>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      disabled={reopen.isPending}
-                      onClick={() => {
-                        reopen.mutate(task.id);
-                      }}
-                    >
-                      Reopen
-                    </Button>
-                  </Inline>
-                </Inline>
-              </CardBody>
-            </Card>
-          ))}</CardGroup>
+          <ListGroup label="Closed tasks">
+            {board.recentlyClosed.map((task) => (
+              <ListRow
+                key={task.id}
+                title={task.title}
+                detail={[
+                  TASK_STATUS_LABELS[task.status],
+                  ...(task.completedDayKey === null ? [] : [displayDay(task.completedDayKey)]),
+                  ...(task.droppedReason === null ? [] : [task.droppedReason]),
+                ].join(' · ')}
+                actions={
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={reopen.isPending}
+                    onClick={() => {
+                      reopen.mutate(task.id);
+                    }}
+                  >
+                    Reopen
+                  </Button>
+                }
+              />
+            ))}
+          </ListGroup>
         </Stack>
       )}
     </PageSections>
@@ -243,7 +235,7 @@ export function TaskBoardScreen({ board, zone }: { readonly board: TaskBoard; re
 
 function describeContext(task: Task, board: TaskBoard): string {
   const parts: string[] = [];
-  if (task.dueDayKey !== null) parts.push(`due ${task.dueDayKey}`);
+  if (task.dueDayKey !== null) parts.push(`due ${displayDay(task.dueDayKey)}`);
   const project = board.projects.find((entry) => entry.id === task.projectId);
   if (project !== undefined) parts.push(project.name);
   if (task.linkedEntityType !== null) parts.push(`linked to a ${task.linkedEntityType.replace(/_/gu, ' ')}`);

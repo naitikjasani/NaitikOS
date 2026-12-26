@@ -22,6 +22,7 @@ import { PageSections } from '@/components/page';
 
 import { CrisisCard } from '../components/CrisisCard';
 import { fetchMindOverview, logEpisode } from '../services/mindClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/mind/anxiety` — episodes and what the operator named as triggers.
@@ -273,7 +274,7 @@ export function AnxietyScreen({
                   <Stack gap="1">
                     <Inline justify="between" align="center">
                       <Text role="body-sm" as="span">
-                        {episode.startedAt.slice(0, 10)}
+                        {displayDay(episode.startedAt.slice(0, 10))}
                       </Text>
                       <Text role="mono" as="span">
                         {episode.intensity === null ? '—' : `${String(episode.intensity)} / 5`}

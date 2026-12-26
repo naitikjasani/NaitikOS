@@ -52,10 +52,10 @@ export function DemoBanner(): ReactNode {
   return (
     <div className="demo-banner" role="note" aria-label="Demo">
       <Badge tone="neutral">Demo</Badge>
-      <Text role="body-sm" tone="secondary" className="demo-banner__text">
-        Sample data for a fictional person. Try anything; nothing is kept.{' '}
+      <Text role="caption" tone="secondary" className="demo-banner__text">
+        Sample data. Changes aren&apos;t kept.{' '}
         <a href={SOURCE_URL} target="_blank" rel="noreferrer" className="nos-inline-link">
-          See how it&apos;s built
+          Source
         </a>
       </Text>
       <IconButton icon="nav.close" label="Hide this notice" size="sm" onClick={dismiss} />

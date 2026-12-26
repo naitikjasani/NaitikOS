@@ -19,6 +19,8 @@ import {
   Inline,
   Stack,
   Text,
+  Metric,
+  Meter,
 } from '@naitikos/design-system';
 
 import { PageSections, SectionLinks } from '@/components/page';
@@ -109,20 +111,28 @@ export function NutritionOverviewScreen({ overview }: NutritionOverviewScreenPro
                 const nutrient = nutrientForMetricKey(evaluation.metricKey);
                 return (
                   <Stack key={evaluation.metricKey} gap="1">
-                    <Text role="caption" tone="tertiary">
-                      {nutrient?.displayName ?? evaluation.metricKey}
-                    </Text>
-                    {/* `metric-m` rather than `title-3`: §8.3 assigns that role
-                        to "secondary metric value" and carries tabular figures
-                        with it, so a column of macros does not jitter as the
-                        day fills in. */}
-                    <Text role="metric-m" as="span">
-                      {evaluation.actual === null
-                        ? '—'
-                        : `${formatMeasured(toQuantityString(evaluation.actual))} ${evaluation.unit}`}
-                    </Text>
-                    {/* The status is a word, in the default tone. See the
-                        header: a macro short of target is not an alert. */}
+                    {evaluation.actual === null || ratioOf(evaluation.target) <= 0 ? (
+                      <Metric
+                        size="sm"
+                        label={nutrient?.displayName ?? evaluation.metricKey}
+                        value={
+                          evaluation.actual === null
+                            ? null
+                            : formatMeasured(toQuantityString(evaluation.actual))
+                        }
+                        unit={evaluation.unit}
+                        absent="nothing logged yet"
+                      />
+                    ) : (
+                      <Meter
+                        label={nutrient?.displayName ?? evaluation.metricKey}
+                        value={Math.min(ratioOf(evaluation.actual), ratioOf(evaluation.target))}
+                        max={ratioOf(evaluation.target)}
+                        figure={`${formatMeasured(toQuantityString(evaluation.actual))} ${evaluation.unit}`}
+                      />
+                    )}
+                    {/* The status is a word, in the default tone: a macro short of
+                        target is not an alert (§8.2). */}
                     <Text role="caption" tone="tertiary">
                       {TARGET_STATUS_LABELS[evaluation.status]} of{' '}
                       {formatMeasured(toQuantityString(evaluation.target))} {evaluation.unit}
@@ -140,16 +150,15 @@ export function NutritionOverviewScreen({ overview }: NutritionOverviewScreenPro
         <CardHeader as="h2" title="Today" />
         <CardBody>
           <Grid gap="4" minColumnWidth="10rem">
-            <Figure
+            <Metric
+              size="sm"
               label="Meals logged"
               value={String(overview.mealsToday)}
-              detail={
-                overview.mealsToday === 0
-                  ? 'Nothing logged today. A day with no meals in it is a day nobody typed into, not a day nobody ate on.'
-                  : null
-              }
+              {...(overview.mealsToday === 0
+              ? { hint: 'Nothing logged today. A day with no meals in it is a day nobody typed into, not a day nobody ate on.' }
+              : {})}
             />
-            <Figure label="Water" value={`${overview.waterMl.toFixed(0)} ml`} detail={null} />
+            <Metric size="sm" label="Water" value={`${overview.waterMl.toFixed(0)} ml`}  />
           </Grid>
         </CardBody>
       </Card>
@@ -181,7 +190,7 @@ export function NutritionOverviewScreen({ overview }: NutritionOverviewScreenPro
                   <Text role="body-sm" as="span">
                     {sourceLabel(entry.metricKey)}
                   </Text>
-                  <Text role="mono" as="span">
+                  <Text role="body-sm" as="span" className="nos-list-row__value">
                     {entry.grams.toFixed(1)} g
                   </Text>
                 </Inline>
@@ -206,31 +215,10 @@ export function NutritionOverviewScreen({ overview }: NutritionOverviewScreenPro
   );
 }
 
-/** One figure and, where the number needs one, the sentence that reads it. */
-function Figure({
-  label,
-  value,
-  detail,
-}: {
-  readonly label: string;
-  readonly value: string;
-  readonly detail: string | null;
-}): ReactNode {
-  return (
-    <Stack gap="1">
-      <Text role="caption" tone="tertiary">
-        {label}
-      </Text>
-      <Text role="metric-m" as="span">
-        {value}
-      </Text>
-      {detail !== null && (
-        <Text role="caption" tone="tertiary">
-          {detail}
-        </Text>
-      )}
-    </Stack>
-  );
+
+/** Lossy, and only for the length of a bar. Every printed figure stays exact. */
+function ratioOf(amount: Parameters<typeof toQuantityString>[0]): number {
+  return Number(toQuantityString(amount));
 }
 
 function sourceLabel(metricKey: string): string {

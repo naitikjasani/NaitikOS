@@ -21,6 +21,7 @@ import {
 import { PageSections } from '@/components/page';
 
 import { fetchMindOverview, logPractice } from '../services/mindClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/mind/practices` — meditation, breathwork, grounding.
@@ -220,9 +221,9 @@ export function PracticesScreen({
                 <CardBody>
                   <Inline justify="between" align="center">
                     <Text role="body-sm" as="span">
-                      {PRACTICE_KIND_LABELS[practice.kind]} · {practice.startedAt.slice(0, 10)}
+                      {PRACTICE_KIND_LABELS[practice.kind]} · {displayDay(practice.startedAt.slice(0, 10))}
                     </Text>
-                    <Text role="mono" as="span">
+                    <Text role="body-sm" tone="secondary" as="span" className="nos-list-row__value">
                       {practice.durationMinutes === null ? '—' : `${String(practice.durationMinutes)} min`}
                       {/*
                         A gap, not a zero, and both ends rather than the

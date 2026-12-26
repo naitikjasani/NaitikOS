@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, type ReactNode } from 'react';
-import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import {
   DEFAULT_TREND_WINDOW_DAYS,
@@ -16,16 +15,13 @@ import {
   type Observation,
 } from '@naitikos/core';
 import {
-  Badge,
-  Card,
-  CardBody,
   EmptyState,
   ErrorState,
-  Inline,
   LoadingState,
-  Stack,
   Text,
   TrendChart,
+  PageHero,
+  Metric,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -127,7 +123,6 @@ export function CompositionScreen({ todayDayKey }: { readonly todayDayKey: strin
   if (samples.length === 0) {
     return (
       <PageSections>
-        <PhotosLink />
         <EmptyState
           icon="data.chart"
           title="No bodyweight recorded"
@@ -146,56 +141,38 @@ export function CompositionScreen({ todayDayKey }: { readonly todayDayKey: strin
 
   return (
     <PageSections>
-      <PhotosLink />
 
-      <Card variant="flat">
-        <CardBody>
-          <Inline justify="between" align="center">
-            <Stack gap="1">
-              <Text role="caption" tone="tertiary">
-                Seven-day trend
-              </Text>
-              <Text role="metric-l" as="p">
-                {summary.latest === null ? '—' : summary.latest.toFixed(1)}
-                <Text role="body-sm" tone="tertiary" as="span">
-                  {' '}
-                  kg
-                </Text>
-              </Text>
-              {/*
-                The trend is absent until the window has enough days, and saying
-                so is better than showing the raw number in the trend's place —
-                which is the raw number wearing a trend line's clothes.
-              */}
-              {summary.latest === null && (
-                <Text role="caption" tone="tertiary">
+      {/* Absent until the window has enough days: the raw number in the trend's
+          place would be the raw number wearing a trend line's clothes. The
+          change is a sign and a figure, never a colour (§8.2). */}
+      <PageHero
+        label="Seven-day trend"
+        figure={summary.latest === null ? '—' : summary.latest.toFixed(1)}
+        context="kg"
+      >
+        {summary.change !== null && summary.changeFromDayKey !== null && (
+          <Metric
+            size="sm"
+            label={`Since ${displayDay(summary.changeFromDayKey)}`}
+            value={`${summary.change >= 0 ? '+' : ''}${summary.change.toFixed(2)}`}
+            unit="kg"
+          />
+        )}
+        <Metric
+          size="sm"
+          label="Latest reading"
+          value={inWindow.at(-1)?.value ?? null}
+          unit="kg"
+          precision={1}
+          {...(inWindow.at(-1) === undefined ? {} : { hint: displayDay(inWindow.at(-1)?.dayKey ?? '') })}
+        />
+      </PageHero>
+      {summary.latest === null && (
+        <Text role="caption" tone="tertiary">
                   {String(summary.sampleDays)} of {String(DEFAULT_TREND_WINDOW_DAYS)} days recorded — not enough
                   for a trend yet.
                 </Text>
-              )}
-            </Stack>
-
-            {summary.change !== null && summary.changeFromDayKey !== null && (
-              <Stack gap="1">
-                <Text role="caption" tone="tertiary">
-                  Since {displayDay(summary.changeFromDayKey)}
-                </Text>
-                <Inline gap="1" align="center">
-                  {/*
-                    A badge with a direction word, never a colour alone. §8.2:
-                    colour never encodes valence — and gaining weight is neither
-                    good nor bad without knowing what the operator is doing.
-                  */}
-                  <Badge tone="neutral" icon={summary.change >= 0 ? 'data.trend-up' : 'data.trend-down'}>
-                    {summary.change >= 0 ? '+' : ''}
-                    {summary.change.toFixed(2)} kg
-                  </Badge>
-                </Inline>
-              </Stack>
-            )}
-          </Inline>
-        </CardBody>
-      </Card>
+      )}
 
       <TrendChart
         title="Bodyweight"
@@ -237,20 +214,3 @@ export function CompositionScreen({ todayDayKey }: { readonly todayDayKey: strin
   );
 }
 
-/**
- * The other half of §4.6's composition: the photographs.
- *
- * Rendered in the empty state as well as the populated one, because the gallery
- * is worth reaching on a day nobody stepped on the scales.
- */
-function PhotosLink(): ReactNode {
-  return (
-    <Inline gap="2" wrap>
-      <Link className="nos-inline-link" href="/body/composition/photos">
-        <Text role="body-sm" as="span">
-          Physique photos
-        </Text>
-      </Link>
-    </Inline>
-  );
-}

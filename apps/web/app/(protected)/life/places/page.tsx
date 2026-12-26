@@ -22,7 +22,7 @@ export default async function PlacesPage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Places"
-      description="Where you were, and for how long — the record that stops a fortnight abroad reading as a finding."
+      description="Where you were, and for how long."
     >
       {board.ok ?
         <PlacesScreen board={board.value} />

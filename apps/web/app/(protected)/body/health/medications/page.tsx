@@ -36,7 +36,7 @@ export default async function MedicationsPage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Medications"
-      description="Every medication on record, with adherence shown beside the days that have no record either way."
+      description="Everything you take, with adherence and the days that have no record."
     >
       <MedicationScreen
         dayKey={dayKeyInZone(now, DEFAULT_PROFILE_ZONE)}

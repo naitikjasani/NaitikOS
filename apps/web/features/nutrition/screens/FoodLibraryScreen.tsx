@@ -17,6 +17,7 @@ import {
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/body/nutrition/foods` — the register behind the log.
@@ -88,7 +89,7 @@ export function FoodLibraryScreen({ foods }: FoodLibraryScreenProps): ReactNode 
                       {food.timesEaten === 0
                         ? 'never logged'
                         : `logged ${String(food.timesEaten)} ${food.timesEaten === 1 ? 'time' : 'times'}`}
-                      {food.lastEatenAt === null ? '' : ` · last ${food.lastEatenAt.slice(0, 10)}`}
+                      {food.lastEatenAt === null ? '' : ` · last ${displayDay(food.lastEatenAt.slice(0, 10))}`}
                     </Text>
                   </Stack>
                   <Inline gap="2" align="center" wrap>

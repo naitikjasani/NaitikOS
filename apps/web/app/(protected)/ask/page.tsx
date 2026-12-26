@@ -26,7 +26,7 @@ export default async function AskPage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Ask"
-      description="For the question you cannot express as a filter. One question at a time, answered from your own records."
+      description="One question at a time, answered from your own records."
     >
       {board.ok && <ThreadListScreen board={board.value} />}
       <AskScreen />

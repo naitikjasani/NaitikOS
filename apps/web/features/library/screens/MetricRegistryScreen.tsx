@@ -13,6 +13,7 @@ import type { MetricDefinition, MetricDomain } from '@naitikos/core';
 
 import { PageSections } from '@/components/page';
 import type { MetricRegistryBoard } from '@/lib/platform/library';
+import { displayDecimal } from '@/lib/format/decimal';
 
 /**
  * `/library/metrics` — the metric registry (§3.2, §9.2).
@@ -149,7 +150,8 @@ function Fact({ label, value }: { readonly label: string; readonly value: string
  * fact about the metric.
  */
 function rangeOf(definition: MetricDefinition): string {
-  const { minValue, maxValue } = definition;
+  const minValue = definition.minValue === null ? null : displayDecimal(definition.minValue);
+  const maxValue = definition.maxValue === null ? null : displayDecimal(definition.maxValue);
   if (minValue === null && maxValue === null) return 'Unbounded';
   if (minValue === null) return `up to ${maxValue ?? ''}`;
   if (maxValue === null) return `from ${minValue}`;

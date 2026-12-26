@@ -18,6 +18,7 @@ import {
 
 import { PageSections } from '@/components/page';
 import type { MedicalTimeline, TimelineEntry } from '@/lib/platform/medical-timeline';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/timeline/medical` — §10.7's clinical view.
@@ -166,7 +167,7 @@ function Section({ title, entries }: { readonly title: string; readonly entries:
                 */}
                 {entry.recordedFrom.slice(0, 10) !== entry.validFrom.slice(0, 10) && (
                   <Text role="caption" tone="tertiary">
-                    Recorded {entry.recordedFrom.slice(0, 10)}, backdated to {entry.validFrom.slice(0, 10)}.
+                    Recorded {displayDay(entry.recordedFrom.slice(0, 10))}, backdated to {displayDay(entry.validFrom.slice(0, 10))}.
                   </Text>
                 )}
               </Stack>
@@ -179,9 +180,9 @@ function Section({ title, entries }: { readonly title: string; readonly entries:
 }
 
 function when(entry: TimelineEntry): string {
-  const from = entry.validFrom.slice(0, 10);
+  const from = displayDay(entry.validFrom.slice(0, 10));
   if (entry.shape === 'point') return from;
   /* An open interval says "since", never "from X to today". The second would
    * assert an end date nobody recorded. */
-  return entry.validTo === null ? `since ${from}` : `${from} to ${entry.validTo.slice(0, 10)}`;
+  return entry.validTo === null ? `since ${from}` : `${from} to ${displayDay(entry.validTo.slice(0, 10))}`;
 }

@@ -12,6 +12,7 @@ import type { ConsultationPackDocument, PackSection } from '@naitikos/core';
 import { Button, Divider, Inline, Stack, Text } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
+import { capitalise } from '@/lib/format/words';
 
 /**
  * `/timeline/medical/pack` — §10.7's Consultation Pack.
@@ -69,7 +70,7 @@ export function ConsultationPackScreen({ pack }: ConsultationPackScreenProps): R
                   router.push(`/timeline/medical/pack?${next.toString()}`);
                 }}
               >
-                {option}
+                {capitalise(option)}
               </Button>
             ))}
           </Inline>

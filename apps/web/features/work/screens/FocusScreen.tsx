@@ -18,6 +18,8 @@ import {
   Text,
   TextField,
   type BarDatum,
+  Metric,
+  Figures,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -90,10 +92,10 @@ export function FocusScreen({ board, zone }: { readonly board: FocusBoard; reado
         <OpenSession session={open} onEnded={refresh} />
       )}
 
-      <Inline gap="6" wrap>
-        <Figure label="Recorded deep work" value={formatMinutes(board.totalMinutes)} />
-        <Figure label="Sessions" value={String(board.sessions.length)} />
-      </Inline>
+      <Figures boxed>
+        <Metric size="sm" label="Recorded deep work" value={formatMinutes(board.totalMinutes)} />
+        <Metric size="sm" label="Sessions" value={String(board.sessions.length)} />
+      </Figures>
 
       {bars.length === 0 ? (
         <EmptyState
@@ -114,15 +116,16 @@ export function FocusScreen({ board, zone }: { readonly board: FocusBoard; reado
           <Text role="title-3" as="h2">
             The hours with the most recorded deep work
           </Text>
-          <Inline gap="4" wrap>
+          <Figures boxed>
             {board.busiest.map((band) => (
-              <Figure
+              <Metric
+                size="sm"
                 key={band.hour}
                 label={formatHour(band.hour)}
                 value={formatMinutes(band.minutes)}
               />
             ))}
-          </Inline>
+          </Figures>
           {/* The distinction the whole page turns on. */}
           <Text role="caption" tone="tertiary">
             Recorded, not peak. These are the hours you logged the most deep work in — a morning that
@@ -159,18 +162,6 @@ export function FocusScreen({ board, zone }: { readonly board: FocusBoard; reado
   );
 }
 
-function Figure({ label, value }: { readonly label: string; readonly value: string }): ReactNode {
-  return (
-    <Stack gap="1">
-      <Text role="caption" tone="tertiary">
-        {label}
-      </Text>
-      <Text role="metric-m" as="span">
-        {value}
-      </Text>
-    </Stack>
-  );
-}
 
 /* ======================================================================
  * Running

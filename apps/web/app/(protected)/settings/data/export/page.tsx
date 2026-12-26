@@ -19,7 +19,7 @@ export default async function ExportPage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Export"
-      description="Everything, as files a person can read without this application. P2 makes the record yours; this is what makes that true rather than stated."
+      description="Everything, as files you can read without this app."
     >
       <ExportBuilderScreen />
     </PageContainer>

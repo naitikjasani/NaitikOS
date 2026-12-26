@@ -8,6 +8,7 @@ import { Card, CardBody, ErrorState, Inline, LoadingState, Stack, Text } from '@
 import { PageSections } from '@/components/page';
 
 import { fetchJournalEntry } from '../services/mindClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/mind/journal/:id` — one entry, with its words.
@@ -70,7 +71,7 @@ export function JournalEntryScreen({ entryId }: { readonly entryId: string }): R
         </Text>
         <Inline gap="2" align="center">
           <Text role="caption" tone="tertiary" as="span">
-            {data.writtenAt.slice(0, 10)}
+            {displayDay(data.writtenAt.slice(0, 10))}
           </Text>
           {mood !== null && (
             <Text role="caption" tone="tertiary" as="span">

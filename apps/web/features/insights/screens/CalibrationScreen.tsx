@@ -14,6 +14,8 @@ import {
   Stack,
   Text,
   CardGroup,
+  Metric,
+  Figures,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -78,14 +80,15 @@ export function CalibrationScreen({ board }: { readonly board: CalibrationBoard 
               {report.verdict}
             </Text>
 
-            <Inline gap="4" wrap>
-              <Figure label="Inside the interval" value={String(report.withinInterval)} />
-              <Figure label="Outside" value={String(misses)} />
+            <Figures>
+              <Metric size="sm" label="Inside the interval" value={String(report.withinInterval)} />
+              <Metric size="sm" label="Outside" value={String(misses)} />
               {/* Named "unscorable", not "missing" — the distinction is the
                   point, and a vaguer word would let it be read as a failure. */}
-              <Figure label="Unscorable" value={String(report.unresolvable)} />
-              <Figure label="Still open" value={String(report.pending)} />
-              <Figure
+              <Metric size="sm" label="Unscorable" value={String(report.unresolvable)} />
+              <Metric size="sm" label="Still open" value={String(report.pending)} />
+              <Metric
+                size="sm"
                 label="Hit rate"
                 value={
                   report.hitRate === null
@@ -93,7 +96,8 @@ export function CalibrationScreen({ board }: { readonly board: CalibrationBoard 
                     : `${String(Math.round(report.hitRate * 100))}%`
                 }
               />
-              <Figure
+              <Metric
+                size="sm"
                 label="Mean error"
                 value={
                   report.meanAbsoluteError === null
@@ -101,7 +105,7 @@ export function CalibrationScreen({ board }: { readonly board: CalibrationBoard 
                     : report.meanAbsoluteError.toFixed(2)
                 }
               />
-            </Inline>
+            </Figures>
           </Stack>
         </CardBody>
       </Card>
@@ -229,15 +233,3 @@ function verdictLabel(withinInterval: boolean | null): string {
   return withinInterval ? 'Inside' : 'Outside';
 }
 
-function Figure({ label, value }: { readonly label: string; readonly value: string }): ReactNode {
-  return (
-    <Stack gap="1">
-      <Text role="caption" tone="tertiary">
-        {label}
-      </Text>
-      <Text role="metric-m" as="span">
-        {value}
-      </Text>
-    </Stack>
-  );
-}

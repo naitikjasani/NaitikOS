@@ -23,7 +23,7 @@ export default async function TreatmentsPage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Treatments"
-      description="Courses run, and how much has been taken across all of them. The total, not a dose per kilogram and not a figure measured against a threshold."
+      description="Courses run, and the total taken across them. Not a dose per kilogram, and not measured against a threshold."
     >
       {board.ok ?
         <TreatmentsScreen board={board.value} />

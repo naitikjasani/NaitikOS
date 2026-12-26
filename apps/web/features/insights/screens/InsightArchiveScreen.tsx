@@ -6,6 +6,7 @@ import { Badge, Inline, Stack, Text } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { InsightRow } from '@/lib/platform/insights';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/insights/archive` — everything ever surfaced.
@@ -43,7 +44,7 @@ export function InsightArchiveScreen({ insights }: { readonly insights: readonly
               </Link>
               <Text role="caption" tone="tertiary">
                 {insight.method}
-                {insight.surfacedAt === null ? '' : ` · ${insight.surfacedAt.slice(0, 10)}`}
+                {insight.surfacedAt === null ? '' : ` · ${displayDay(insight.surfacedAt.slice(0, 10))}`}
                 {insight.dismissReason === null ? '' : ` · “${insight.dismissReason}”`}
               </Text>
             </Stack>

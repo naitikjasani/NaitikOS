@@ -9,20 +9,25 @@ import type { SpendCategory } from '@naitikos/core';
 import {
   Badge,
   Button,
-  Card,
-  CardBody,
   EmptyState,
   FileField,
   Inline,
   Stack,
   Text,
-  CardGroup,
+  Metric,
+  Figures,
+  Disclosure,
+  ListGroup,
+  ListRow,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { TransactionsBoard } from '@/lib/platform/money';
 import { importTransactions, setCategory, type ImportRow } from '../services/moneyClient';
 import { displayDay } from '@/lib/format/day';
+
+/** Rows drawn at a time. A quarter's statement is several hundred. */
+const PAGE_ROWS = 50;
 
 /**
  * `/money/transactions` — §4.9's "import over entry, absolutely (P1)".
@@ -86,6 +91,7 @@ export function TransactionsScreen({
 }): ReactNode {
   const router = useRouter();
   const [categorising, setCategorising] = useState<string | null>(null);
+  const [shown, setShown] = useState(PAGE_ROWS);
   const [problem, setProblem] = useState<string | null>(null);
 
   const refresh = (): void => {
@@ -110,17 +116,12 @@ export function TransactionsScreen({
     <PageSections>
       <Import board={board} zone={zone} onImported={refresh} />
 
-      <Stack gap="1">
-        <Inline gap="6" wrap>
-          <Figure label="Rows in this window" value={String(board.transactions.length)} />
-          <Figure label="Waiting for a category" value={String(board.uncategorised)} />
-        </Inline>
-        <Text role="caption" tone="tertiary">
-          {board.uncategorised === 0
+      <Figures boxed footer={board.uncategorised === 0
             ? `${displayDay(board.fromDayKey)} to ${displayDay(board.toDayKey)}. Everything imported in this window is categorised.`
-            : `${displayDay(board.fromDayKey)} to ${displayDay(board.toDayKey)}. An uncategorised row is in no category total, so every budget on the next page understates itself by these ${String(board.uncategorised)}.`}
-        </Text>
-      </Stack>
+            : `${displayDay(board.fromDayKey)} to ${displayDay(board.toDayKey)}. An uncategorised row is in no category total, so every budget on the next page understates itself by these ${String(board.uncategorised)}.`}>
+        <Metric size="sm" label="Transactions" value={board.transactions.length} />
+        <Metric size="sm" label="Waiting for a category" value={board.uncategorised} />
+      </Figures>
 
       {problem !== null && (
         <Text role="body-sm" tone="critical">
@@ -134,62 +135,34 @@ export function TransactionsScreen({
           description="Export a CSV from your bank and drop it above. Import is the path this pillar is built around; typing rows in is not."
         />
       ) : (
-        <CardGroup>
-          {board.transactions.map((txn) => (
-            <Card key={txn.id} variant="outlined">
-              <CardBody>
-                <Stack gap="2">
-                  <Inline gap="3" align="center" justify="between">
-                    <Stack gap="1">
-                      <Text role="body" as="span">
-                        {txn.merchant ?? txn.rawDescription ?? 'No description on the statement'}
-                      </Text>
-                      <Text role="caption" tone="tertiary">
-                        {displayDay(txn.dayKey)}
-                        {txn.accountName === null ? '' : ` · ${txn.accountName}`}
-                        {txn.merchant !== null && txn.rawDescription !== null
-                          ? ` · ${txn.rawDescription}`
-                          : ''}
-                      </Text>
-                    </Stack>
-                    <Stack gap="1" align="end">
-                      <Text role="metric-m" as="span">
-                        {txn.amount}
-                      </Text>
-                      <Text role="caption" tone="tertiary">
-                        {txn.isOutflow ? 'out' : 'in'} · {txn.currency}
-                      </Text>
-                    </Stack>
-                  </Inline>
-
-                  <Inline gap="2" align="center" wrap>
-                    {txn.categoryLabel === null ? (
-                      <Badge tone="caution">Uncategorised</Badge>
-                    ) : (
-                      /*
-                        A confirmed category and an imported guess are drawn
-                        differently on purpose. `is_category_confirmed` is what
-                        lets a re-import refine its own guesses without
-                        overwriting a human decision (P5), and a reader deciding
-                        whether to trust a total needs to see which is which.
-                      */
-                      <Badge tone={txn.isCategoryConfirmed ? 'accent' : 'neutral'}>
-                        {txn.categoryLabel}
-                        {txn.isCategoryConfirmed ? '' : ' · guessed'}
-                      </Badge>
-                    )}
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => {
-                        setCategorising(categorising === txn.id ? null : txn.id);
-                      }}
-                    >
-                      {categorising === txn.id ? 'Close' : 'Categorise'}
-                    </Button>
-                  </Inline>
-
-                  {categorising === txn.id && (
+        <Stack gap="4">
+          <ListGroup label="Transactions, newest first">
+            {board.transactions.slice(0, shown).map((txn) => (
+              <ListRow
+                key={txn.id}
+                title={txn.merchant ?? txn.rawDescription ?? 'No description on the statement'}
+                detail={[
+                  displayDay(txn.dayKey),
+                  ...(txn.accountName === null ? [] : [txn.accountName]),
+                  ...(txn.categoryLabel === null
+                    ? []
+                    : [txn.isCategoryConfirmed ? txn.categoryLabel : `${txn.categoryLabel}, guessed`]),
+                  ...(txn.isOutflow ? [] : ['money in']),
+                ].join(' · ')}
+                value={txn.amount}
+                expanded={categorising === txn.id}
+                onSelect={() => {
+                  setCategorising(categorising === txn.id ? null : txn.id);
+                }}
+              >
+                {categorising === txn.id ? (
+                  <Stack gap="3">
+                    <Text role="caption" tone="secondary">
+                      {txn.merchant !== null && txn.rawDescription !== null
+                        ? `On the statement: ${txn.rawDescription}. `
+                        : ''}
+                      In {txn.currency}. Choose a category.
+                    </Text>
                     <Inline gap="2" wrap>
                       {SPEND_CATEGORIES.map((category) => (
                         <Button
@@ -206,29 +179,33 @@ export function TransactionsScreen({
                         </Button>
                       ))}
                     </Inline>
-                  )}
-                </Stack>
-              </CardBody>
-            </Card>
-          ))}
-        </CardGroup>
+                  </Stack>
+                ) : txn.categoryLabel === null ? (
+                  <Inline gap="2">
+                    <Badge tone="caution">Uncategorised</Badge>
+                  </Inline>
+                ) : null}
+              </ListRow>
+            ))}
+          </ListGroup>
+          {board.transactions.length > shown && (
+            <Button
+              variant="secondary"
+              fullWidth
+              onClick={() => {
+                setShown(shown + PAGE_ROWS);
+              }}
+            >
+              Show {String(Math.min(PAGE_ROWS, board.transactions.length - shown))} more of{' '}
+              {String(board.transactions.length)}
+            </Button>
+          )}
+        </Stack>
       )}
     </PageSections>
   );
 }
 
-function Figure({ label, value }: { readonly label: string; readonly value: string }): ReactNode {
-  return (
-    <Stack gap="1">
-      <Text role="caption" tone="tertiary">
-        {label}
-      </Text>
-      <Text role="metric-m" as="span">
-        {value}
-      </Text>
-    </Stack>
-  );
-}
 
 /* ======================================================================
  * The import
@@ -300,12 +277,8 @@ function Import({
   });
 
   return (
-    <Card variant="raised">
-      <CardBody>
+    <Disclosure title="Import a statement" defaultOpen={board.transactions.length === 0}>
         <Stack gap="3">
-          <Text role="title-3" as="h2">
-            Import a statement
-          </Text>
           <Text role="caption" tone="tertiary">
             Re-importing a statement you have already imported is a no-op, not a double count. That
             is the normal case, and the counts below say how much of a run was new.
@@ -460,8 +433,7 @@ function Import({
             queue above is honest about what has not been looked at.
           </Text>
         </Stack>
-      </CardBody>
-    </Card>
+    </Disclosure>
   );
 }
 

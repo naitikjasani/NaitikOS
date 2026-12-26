@@ -14,9 +14,10 @@ import {
   Inline,
   Stack,
   Text,
+  About,
 } from '@naitikos/design-system';
 
-import { PageSections } from '@/components/page';
+import { PageSections, SectionLinks } from '@/components/page';
 import type { InsightRow } from '@/lib/platform/insights';
 import { setDisposition } from '../services/insightClient';
 
@@ -104,7 +105,7 @@ export function InsightInboxScreen({
         <EmptyState
           icon="data.chart"
           title="Nothing here"
-          description="An empty inbox is the expected state, most nights. A finding only appears after it has survived a minimum sample size, a correction across the whole night's tests, a hypothesis registered in advance, and confirmation in a second independent window."
+          description="Most nights nothing is found, and that is the expected state."
         />
       ) : (
         <Stack gap="3">
@@ -214,34 +215,21 @@ export function InsightInboxScreen({
       </Card>
 
       {/* 5 — Doors. */}
-      <Card variant="flat">
-        <CardHeader as="h2" title="Where else to look" />
-        <CardBody>
-          <Inline gap="3" wrap>
-            {/* §4.13 pairs the two surfaces: the inbox is what the system
-                noticed, Ask is for what it did not. */}
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/ask">Ask something the inbox did not raise</Link>
-            </Button>
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/insights/archive">Everything ever surfaced</Link>
-            </Button>
-            {/*
-              §10.9's calibration surface. It had no inbound link from anywhere in
-              the application until the inbox moved up beside it — an orphaned
-              route, reachable only by typing the URL.
-
-              It belongs here rather than anywhere else, because calibration is
-              the answer to the question this page provokes: *should I believe
-              any of this?* A system that surfaces findings and hides its own
-              track record is asking for trust it has not shown the working for.
-            */}
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/insights/calibration">How well its predictions have held up</Link>
-            </Button>
-          </Inline>
-        </CardBody>
-      </Card>
+      <SectionLinks
+        title="Where else to look"
+        items={[
+          { href: '/ask', title: 'Ask', description: 'Something the inbox did not raise.' },
+          { href: '/insights/archive', title: 'Archive', description: 'Everything ever surfaced.' },
+          {
+            href: '/insights/calibration',
+            title: 'Calibration',
+            description: 'How well its predictions have held up.',
+          },
+        ]}
+      />
+      <About topic="insights">
+        <p>A finding appears only after it passes a minimum sample size, a correction across the whole night&rsquo;s tests, a hypothesis registered in advance, and a second independent window.</p>
+      </About>
     </PageSections>
   );
 }

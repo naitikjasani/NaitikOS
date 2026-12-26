@@ -31,7 +31,7 @@ export default async function NotificationsSettingsPage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Notifications"
-      description="Opt-in only, and currently silent. What is stored, and what would have to exist before anything arrives."
+      description="Opt-in only, and currently silent."
     >
       {stored.ok ? (
         <NotificationsSettingsScreen stored={stored.value} />

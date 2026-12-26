@@ -15,7 +15,7 @@ export default async function AppearanceSettingsPage(): Promise<ReactNode> {
   if (!authorized.ok) return <PermissionRevoked title="Appearance" permission="settings:write" />;
 
   return (
-    <PageContainer title="Appearance" description="Theme, density and motion — and an honest account of which of the three this application actually acts on.">
+    <PageContainer title="Appearance" description="Theme, section colours, density and motion.">
       <AppearanceSettingsScreen />
     </PageContainer>
   );

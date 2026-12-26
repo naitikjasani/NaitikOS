@@ -22,6 +22,7 @@ import { PageSections } from '@/components/page';
 import type { ThreadDetail, ThreadTurn } from '@/lib/platform/enquiry';
 import { askQuestion, deleteTurn } from '../services/askClient';
 import { AnsweredParagraph, UnresolvedNote } from '../components/AnsweredParagraph';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/ask/:threadId` — §3.2's "a saved line of enquiry".
@@ -164,7 +165,7 @@ function Turn({ turn, onRemove }: { readonly turn: ThreadTurn; readonly onRemove
               {turn.question}
             </Text>
             <Inline gap="2" align="center">
-              <Badge tone="neutral">{turn.askedAt.slice(0, 10)}</Badge>
+              <Badge tone="neutral">{displayDay(turn.askedAt.slice(0, 10))}</Badge>
               <Button size="sm" variant="ghost" onClick={onRemove}>
                 Remove
               </Button>

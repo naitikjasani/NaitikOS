@@ -21,6 +21,7 @@ import { PageSections } from '@/components/page';
 import { MedicationRegisterForm } from '@/features/registers';
 
 import { fetchMedications, logDose } from '../services/mindClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * The medication register, and its psychiatric lens.
@@ -210,7 +211,7 @@ export function MedicationScreen({
 
                 {medication.stoppedAt !== null ? (
                   <Text role="body-sm" tone="secondary">
-                    Stopped on {medication.stoppedAt.slice(0, 10)}. Kept on record, and marked on every chart.
+                    Stopped on {displayDay(medication.stoppedAt.slice(0, 10))}. Kept on record, and marked on every chart.
                   </Text>
                 ) : (
                   <>

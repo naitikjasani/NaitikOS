@@ -17,11 +17,15 @@ import {
   Text,
   TextField,
   CardGroup,
+  Metric,
+  Figures,
+  Disclosure,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { ShoppingBoard, ShoppingRow } from '@/lib/platform/money';
 import { markPurchased, saveShoppingItem } from '../services/moneyClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/money/shopping` — §3.2's "shopping list & purchase history".
@@ -76,15 +80,17 @@ export function ShoppingScreen({
     <PageSections>
       <AddItem board={board} onSaved={refresh} />
 
-      <Inline gap="6" wrap>
-        <Figure
+      <Figures boxed>
+        <Metric
+          size="sm"
           label={`On the list, in ${board.currency}`}
           /* Never zero: an unpriced list is not a free one. */
-          value={board.wantedTotal ?? 'Nothing on the list carries a price'}
+          value={board.wantedTotal}
+          absent="Nothing on the list carries a price"
         />
-        <Figure label="Items wanted" value={String(board.wanted.length)} />
-        <Figure label="Of those, unpriced" value={String(board.wantedUnpriced)} />
-      </Inline>
+        <Metric size="sm" label="Items wanted" value={String(board.wanted.length)} />
+        <Metric size="sm" label="Of those, unpriced" value={String(board.wantedUnpriced)} />
+      </Figures>
 
       {board.wantedUnpriced > 0 && (
         <Text role="caption" tone="tertiary">
@@ -122,7 +128,7 @@ export function ShoppingScreen({
             <Card key={item.id} variant="outlined">
               <CardBody>
                 <Stack gap="2">
-                  <Inline gap="3" align="center" justify="between">
+                  <Inline gap="3" align="center" justify="between" wrap={false}>
                     <Stack gap="1">
                       <Text role="body" as="span">
                         {item.name}
@@ -177,14 +183,14 @@ export function ShoppingScreen({
           <CardGroup>{board.purchased.map((item) => (
             <Card key={item.id} variant="outlined">
               <CardBody>
-                <Inline gap="3" align="center" justify="between">
+                <Inline gap="3" align="center" justify="between" wrap={false}>
                   <Stack gap="1">
                     <Text role="body" as="span">
                       {item.name}
                     </Text>
                     <Text role="caption" tone="tertiary">
                       {describeItem(item)}
-                      {item.purchasedAt === null ? '' : ` · bought ${item.purchasedAt.slice(0, 10)}`}
+                      {item.purchasedAt === null ? '' : ` · bought ${displayDay(item.purchasedAt.slice(0, 10))}`}
                       {/* Whether the purchase found its transaction. Said out
                           loud because the join is the point of this table. */}
                       {item.transactionId === null ? ' · not matched to a transaction' : ' · matched'}
@@ -211,7 +217,7 @@ export function ShoppingScreen({
             <Card key={item.id} variant="outlined">
               <CardBody>
                 <Stack gap="1">
-                  <Inline gap="3" align="center" justify="between">
+                  <Inline gap="3" align="center" justify="between" wrap={false}>
                     <Text role="body" as="span">
                       {item.name}
                     </Text>
@@ -243,18 +249,6 @@ function describeItem(item: ShoppingRow): string {
   return parts.join(' · ');
 }
 
-function Figure({ label, value }: { readonly label: string; readonly value: string }): ReactNode {
-  return (
-    <Stack gap="1">
-      <Text role="caption" tone="tertiary">
-        {label}
-      </Text>
-      <Text role="metric-m" as="span">
-        {value}
-      </Text>
-    </Stack>
-  );
-}
 
 /** `['USD', 'AED']` → `'USD and AED'`. A sentence, not a comma-joined list. */
 function listCurrencies(codes: readonly string[]): string {
@@ -417,11 +411,10 @@ function AddItem({
   });
 
   return (
-    <Card variant="raised">
-      <CardBody>
+    <Disclosure title="Add to the list" defaultOpen={board.wanted.length === 0}>
         <Stack gap="3">
           <TextField
-            label="Add to the list"
+            label="What"
             placeholder="Niacinamide serum"
             value={name}
             onChange={(event) => {
@@ -490,7 +483,6 @@ function AddItem({
             </Button>
           </Inline>
         </Stack>
-      </CardBody>
-    </Card>
+    </Disclosure>
   );
 }

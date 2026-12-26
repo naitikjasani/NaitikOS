@@ -19,7 +19,7 @@ export default async function MoodPage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Mood and energy"
-      description="Six months of both, with medication changes marked. The markers say when something changed, and nothing about what it did."
+      description="Six months of both. Markers show when a medication changed, not what it did."
       width="wide"
     >
       <MoodScreen

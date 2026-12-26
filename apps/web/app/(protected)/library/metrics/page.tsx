@@ -21,7 +21,7 @@ export default async function MetricRegistryPage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Metrics"
-      description="Units, ranges, aggregation and meaning. What every number in this system is a number of."
+      description="Units, ranges and what each number means."
     >
       {board.ok ? (
         <MetricRegistryScreen board={board.value} />

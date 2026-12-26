@@ -74,7 +74,7 @@ export default async function InsightInboxPage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Insights"
-      description="Findings that survived a minimum sample size, a correction across the whole night's tests, a registered hypothesis, and a second independent window."
+      description="Findings that held up twice, in two separate windows."
     >
       <Suspense fallback={<LoadingState rows={5} label="Loading insights" />}>
         <InsightInbox />

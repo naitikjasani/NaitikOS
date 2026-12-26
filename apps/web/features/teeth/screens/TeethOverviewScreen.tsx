@@ -73,7 +73,7 @@ export function TeethOverviewScreen({ overview }: { readonly overview: TeethOver
           title="Nothing on file yet"
           description="Procedures, a hygiene routine and dental appointments appear here. This is the record no practice keeps for you across a move."
         />
-        <Inline gap="3" justify="center" wrap>
+        <Inline gap="3" wrap>
           <Button asChild variant="primary">
             <Link href="/body/teeth/procedures">Add a procedure</Link>
           </Button>

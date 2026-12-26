@@ -8,11 +8,15 @@
  *   hairlines, instead of one card each. Twenty-five nights are one list, not
  *   twenty-five boxes.
  * - `CardGroup`: the same surface for records too rich for a row.
+ * - `Figures`: a few small readings side by side, on a card of their own or
+ *   inside one.
+ * - `Disclosure`: a form or a long explanation that opens in place, so a page
+ *   leads with what is recorded rather than with a blank form.
  * - `About`: what a page measures and what it cannot tell you, at the bottom,
  *   after the readings.
  */
 
-import { createElement, type ReactNode } from 'react';
+import { createElement, useState, type ReactNode } from 'react';
 
 import { Icon } from '../icons/Icon';
 import type { IconName } from '../icons/registry';
@@ -125,6 +129,8 @@ export type ListRowProps = {
   /** Makes the row a button. With `href` it runs as the link is followed. */
   readonly onSelect?: () => void;
   readonly selected?: boolean;
+  /** For a row that opens something below itself. */
+  readonly expanded?: boolean;
   /**
    * Controls at the end of the row. They sit beside the row's own link rather
    * than inside it, so a button is never nested in an anchor.
@@ -144,6 +150,7 @@ export function ListRow({
   href,
   onSelect,
   selected,
+  expanded,
   actions,
   children,
   className,
@@ -195,6 +202,7 @@ export function ListRow({
             className={mainClass}
             onClick={onSelect}
             {...(selected === undefined ? {} : { 'aria-pressed': selected })}
+            {...(expanded === undefined ? {} : { 'aria-expanded': expanded })}
           >
             {content}
           </button>
@@ -241,6 +249,88 @@ export function CardGroup({
     >
       {children}
     </Component>
+  );
+}
+
+/* =========================================================================
+ * Figures
+ * ====================================================================== */
+
+export type FiguresProps = {
+  /** `Metric` elements at `size="sm"`. */
+  readonly children: ReactNode;
+  /** A quiet line under the readings: the window they cover, what is left out. */
+  readonly footer?: ReactNode;
+  /** Draws a card around them. Leave off inside one. */
+  readonly boxed?: boolean;
+  readonly className?: string;
+};
+
+/** Two or three to a row on a phone; the column width is theirs, not the page's. */
+export function Figures({ children, footer, boxed = false, className }: FiguresProps): ReactNode {
+  return (
+    <div className={cn('nos-figures', boxed && 'nos-figures--boxed', className)}>
+      <div className="nos-figures__grid">{children}</div>
+      {footer !== undefined && footer !== null && (
+        <Text role="body-sm" tone="secondary" as="div">
+          {footer}
+        </Text>
+      )}
+    </div>
+  );
+}
+
+/* =========================================================================
+ * Disclosure
+ * ====================================================================== */
+
+export type DisclosureProps = {
+  readonly title: ReactNode;
+  readonly icon?: IconName;
+  /** Whether it starts open. After that it belongs to the person. */
+  readonly defaultOpen?: boolean;
+  readonly children: ReactNode;
+  readonly className?: string;
+};
+
+/**
+ * A native `details`, so it works before hydration, the browser's find-in-page
+ * can open it, and what was typed inside survives closing it.
+ */
+export function Disclosure({
+  title,
+  icon = 'action.add',
+  defaultOpen = false,
+  children,
+  className,
+}: DisclosureProps): ReactNode {
+  // Held, not derived: a page that opens its form because nothing is recorded
+  // yet must not snap it shut the moment the first record is saved.
+  const [open, setOpen] = useState(defaultOpen);
+
+  return (
+    <details
+      className={cn('nos-disclosure', className)}
+      open={open}
+      onToggle={(event) => {
+        // `toggle` from a nested `details` does not bubble in browsers, but
+        // React delegates it; ignore any that is not this element's own.
+        if (event.target === event.currentTarget) setOpen(event.currentTarget.open);
+      }}
+    >
+      <summary className="nos-disclosure__summary">
+        <span className="nos-list-row__icon" aria-hidden="true">
+          <Icon name={icon} label={null} size="sm" />
+        </span>
+        <Text role="title-3" as="h2" className="nos-disclosure__title">
+          {title}
+        </Text>
+        <span className="nos-disclosure__chevron" aria-hidden="true">
+          <Icon name="nav.expand" label={null} size="sm" />
+        </span>
+      </summary>
+      <div className="nos-disclosure__body">{children}</div>
+    </details>
   );
 }
 

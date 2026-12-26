@@ -27,6 +27,7 @@ import {
 import { PageSections } from '@/components/page';
 import type { AiSettings } from '@/lib/platform/settings';
 import { saveAiSettings } from '../services/settingsClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/settings/ai` — §3.2's "model tier, consent scopes, spend cap".
@@ -244,7 +245,7 @@ function SpendBreakdown({
 
       {spend.calls === 0 ? (
         <Text role="caption" tone="tertiary">
-          No calls have been made since {settings.monthStartIso.slice(0, 10)}.
+          No calls have been made since {displayDay(settings.monthStartIso.slice(0, 10))}.
         </Text>
       ) : (
         <Stack gap="1">

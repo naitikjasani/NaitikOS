@@ -1564,6 +1564,11 @@
   padding: var(--space-8) var(--space-4);
 }
 .nos-state--sm { padding: var(--space-5) var(--space-3); }
+/* Inside a card the heading above has already said what this is, so the empty
+   state is a note under it rather than a second focal point. */
+.nos-card .nos-state {
+  padding: var(--space-3) 0;
+}
 
 /*
  * The icon needs actual presence, and this is not a cosmetic point.
@@ -1633,6 +1638,23 @@
   /* §8.9(7): "Charts are readable at 360px wide. Mobile is not a degraded
      case; it is the common case." Nothing here has a min-width. */
   min-width: 0;
+}
+
+/* A chart that stands on the page gets the card every other reading has. One
+   already inside a card draws nothing of its own: no box in a box. */
+.nos-chart:not(:is(.nos-card, .nos-hero, .nos-disclosure) *) {
+  padding: var(--card-padding);
+  border: var(--border-width-hairline) solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
+}
+
+/* A chart's notices are sentences, and a sentence on a phone needs two lines. */
+.nos-chart .nos-badge {
+  align-self: flex-start;
+  border-radius: var(--radius-md);
+  white-space: normal;
 }
 
 .nos-chart__header {
@@ -2039,14 +2061,25 @@
    edge; using it inline pulls the row out of the card. Separate class rather
    than a modifier, because they are different things that happen to be links. */
 .nos-inline-link {
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-color: var(--color-border-strong);
+  color: var(--color-pillar-strong);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
   text-underline-offset: 3px;
   border-radius: var(--radius-sm);
 }
 
 .nos-inline-link:hover {
+  text-decoration: underline;
+}
+
+/* In running text colour alone does not mark a link (WCAG 1.4.1). */
+p .nos-inline-link {
+  font-weight: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentcolor 40%, transparent);
+}
+
+p .nos-inline-link:hover {
   text-decoration-color: currentcolor;
 }
 
@@ -2853,7 +2886,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-  padding: var(--space-6);
+  padding: var(--card-padding);
   border-radius: var(--card-radius);
   border: var(--border-width-hairline) solid var(--card-border);
   background: var(--card-bg);
@@ -2893,10 +2926,18 @@
   letter-spacing: 0;
   color: var(--color-text-secondary);
 }
-.nos-hero__support {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: var(--space-4) var(--space-6);
+/* Wrapping flex, not a grid: a figure never shrinks below its own digits, so a
+   row of counts sits three across on a phone and a row of rupees two. */
+.nos-hero__support,
+.nos-figures__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+.nos-hero__support > *,
+.nos-figures__grid > * {
+  flex: 1 1 5.5rem;
+  min-inline-size: min-content;
 }
 
 /* ==========================================================================
@@ -3219,6 +3260,72 @@
   border-radius: 0;
   background: transparent;
   box-shadow: none;
+}
+
+/* Fields in a row share it. Without this each keeps the browser's default
+   input width and leaves half a phone empty. */
+.nos-inline > .nos-field {
+  flex: 1 1 10rem;
+}
+
+.nos-figures {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.nos-figures--boxed {
+  padding: var(--card-padding);
+  border: var(--border-width-hairline) solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
+}
+
+.nos-disclosure {
+  border: var(--border-width-hairline) solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
+}
+.nos-disclosure__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: var(--size-touch-target);
+  padding: var(--space-3) var(--card-padding);
+  border-radius: inherit;
+  cursor: pointer;
+  list-style: none;
+}
+.nos-disclosure__summary::-webkit-details-marker {
+  display: none;
+}
+@media (hover: hover) {
+  .nos-disclosure__summary:hover {
+    background: color-mix(in oklab, var(--color-text-primary) 3%, transparent);
+  }
+}
+.nos-disclosure__summary:active {
+  background: color-mix(in oklab, var(--color-text-primary) var(--nos-press-tint), transparent);
+}
+.nos-disclosure__summary:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+.nos-disclosure__title {
+  flex: 1;
+  min-width: 0;
+}
+.nos-disclosure__chevron {
+  display: inline-flex;
+  color: var(--color-text-tertiary);
+  transition: transform var(--motion-duration-fast) var(--motion-ease-out);
+}
+.nos-disclosure[open] > .nos-disclosure__summary .nos-disclosure__chevron {
+  transform: rotate(180deg);
+}
+.nos-disclosure__body {
+  padding: var(--space-2) var(--card-padding) var(--card-padding);
 }
 
 .nos-about {

@@ -188,7 +188,7 @@ export function LifeTimelineScreen({
                       <div
                         key={event.id}
                         className="nos-life-event"
-                        title={`${event.title} · ${event.occurredAt.slice(0, 10)}`}
+                        title={`${event.title} · ${displayDay(event.occurredAt.slice(0, 10))}`}
                         style={{ left: `${String(event.at * 100)}%` }}
                       />
                     ))}
@@ -254,8 +254,8 @@ export function LifeTimelineScreen({
                       {span.title}
                     </Text>
                     <Text role="caption" tone="tertiary">
-                      {span.startedAt.slice(0, 10)} —{' '}
-                      {span.endedAt === null ? 'still going' : span.endedAt.slice(0, 10)}
+                      {displayDay(span.startedAt.slice(0, 10))} —{' '}
+                      {span.endedAt === null ? 'still going' : displayDay(span.endedAt.slice(0, 10))}
                     </Text>
                     {span.description !== null && (
                       <Text role="caption" tone="tertiary">

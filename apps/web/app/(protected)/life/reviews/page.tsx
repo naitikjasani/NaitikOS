@@ -22,7 +22,7 @@ export default async function ReviewsPage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Reviews"
-      description="What actually happened, drafted from the record. The draft is the labour saved; the editing is the point."
+      description="What actually happened, drafted from the record for you to edit."
     >
       {board.ok ? (
         <ReviewsScreen board={board.value} zone={DEFAULT_PROFILE_ZONE} />

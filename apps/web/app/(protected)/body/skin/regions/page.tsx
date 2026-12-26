@@ -24,7 +24,7 @@ export default async function SkinRegionsPage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Regions"
-      description="Face, chest and back as three separate lines — because they move independently, which is the whole reason they are recorded separately."
+      description="Face, chest and back as separate lines, because they move independently."
     >
       {view.ok ?
         <SkinRegionsScreen view={view.value} />

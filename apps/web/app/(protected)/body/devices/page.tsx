@@ -21,7 +21,7 @@ export default async function DevicesPage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Devices"
-      description="What a wearable has put in the record, and how to put more of it there."
+      description="What a wearable has put in the record."
     >
       {board.ok ?
         <DevicesScreen board={board.value} />

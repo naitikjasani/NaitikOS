@@ -3,6 +3,7 @@ import { Badge, Card, CardBody, EmptyState, Inline, Stack, Text } from '@naitiko
 
 import { PageSections } from '@/components/page';
 import type { TreatmentsBoard, TreatmentView } from '@/lib/platform/treatments';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/body/skin/treatments` — treatment courses, and the cumulative dose.
@@ -155,6 +156,6 @@ function TreatmentRow({ entry }: { readonly entry: TreatmentView }): ReactNode {
  * say the same thing without implying anything.
  */
 function describePeriod(startedAt: string | null, endedAt: string | null): string {
-  if (startedAt === null) return endedAt === null ? 'no dates recorded' : `until ${endedAt.slice(0, 10)}`;
-  return endedAt === null ? `since ${startedAt.slice(0, 10)}` : `${startedAt.slice(0, 10)} to ${endedAt.slice(0, 10)}`;
+  if (startedAt === null) return endedAt === null ? 'no dates recorded' : `until ${displayDay(endedAt.slice(0, 10))}`;
+  return endedAt === null ? `since ${displayDay(startedAt.slice(0, 10))}` : `${displayDay(startedAt.slice(0, 10))} to ${displayDay(endedAt.slice(0, 10))}`;
 }

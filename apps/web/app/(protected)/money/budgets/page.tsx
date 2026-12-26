@@ -22,7 +22,7 @@ export default async function BudgetsPage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Budgets"
-      description="A budget owns no spending. What was spent is summed from transactions, every time."
+      description="What you allowed, against what was spent."
     >
       {board.ok ? (
         <BudgetsScreen board={board.value} />

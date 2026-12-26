@@ -6,6 +6,7 @@ import { Badge, Card, CardBody, Divider, Inline, Stack, Text } from '@naitikos/d
 
 import { PageSections } from '@/components/page';
 import type { InsightEvidenceRow, InsightRow } from '@/lib/platform/insights';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/insights/:id` — §3.2's "evidence, method, confidence".
@@ -77,11 +78,11 @@ export function InsightDetailScreen({ insight, evidence }: InsightDetailScreenPr
               <Row label="Confidence" value={Number(insight.confidence).toFixed(3)} />
             )}
             {insight.surfacedAt !== null && (
-              <Row label="Surfaced" value={insight.surfacedAt.slice(0, 10)} />
+              <Row label="Surfaced" value={displayDay(insight.surfacedAt.slice(0, 10))} />
             )}
-            {insight.actedOnAt !== null && <Row label="Acted on" value={insight.actedOnAt.slice(0, 10)} />}
+            {insight.actedOnAt !== null && <Row label="Acted on" value={displayDay(insight.actedOnAt.slice(0, 10))} />}
             {insight.dismissedAt !== null && (
-              <Row label="Dismissed" value={insight.dismissedAt.slice(0, 10)} />
+              <Row label="Dismissed" value={displayDay(insight.dismissedAt.slice(0, 10))} />
             )}
             {insight.dismissReason !== null && <Row label="Reason given" value={insight.dismissReason} />}
           </Stack>

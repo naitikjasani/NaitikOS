@@ -23,7 +23,7 @@ export default async function InsightArchivePage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Insight history"
-      description="Everything ever surfaced, including what you dismissed. A surface that hid its own misses would report a hit rate of 100%."
+      description="Everything ever surfaced, including what you dismissed."
     >
       <Suspense fallback={<LoadingState rows={5} label="Loading the insight history" />}>
         <BudgetedRead

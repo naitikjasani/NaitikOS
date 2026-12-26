@@ -21,7 +21,7 @@ export default async function SubscriptionsPage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Subscriptions"
-      description="Recurring commitments. The question is not what you pay for — it is what you have stopped noticing."
+      description="What you pay for again and again, and may have stopped noticing."
     >
       {board.ok ? (
         <SubscriptionsScreen board={board.value} />

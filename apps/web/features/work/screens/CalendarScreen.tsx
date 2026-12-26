@@ -16,6 +16,8 @@ import {
   Text,
   ToggleField,
   CardGroup,
+  Metric,
+  Figures,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -96,24 +98,27 @@ export function CalendarScreen({
     <PageSections>
       <Import zone={zone} onImported={refresh} />
 
-      <Inline gap="6" wrap>
-        <Figure
+      <Figures boxed>
+        <Metric
+          size="sm"
           label="An average meeting day"
           /* Never `0`. A window with nothing imported has no average, and
            * printing zero would state that the operator had no meetings —
            * a claim about their month rather than about the data. */
           value={
             board.meanMeetingMinutes === null
-              ? 'Not enough imported to say'
+              ? null
               : formatMinutes(Math.round(board.meanMeetingMinutes))
           }
+          absent="not enough imported yet"
         />
-        <Figure label="Travel days" value={String(board.travelDays)} />
-        <Figure
+        <Metric size="sm" label="Travel days" value={String(board.travelDays)} />
+        <Metric
+          size="sm"
           label={`Days over ${formatMinutes(board.heavyThreshold)} of meetings`}
           value={String(heavyDays)}
         />
-      </Inline>
+      </Figures>
 
       <AdherenceGrid
         title={`Meeting minutes — last ${String(board.days.length)} days`}
@@ -148,18 +153,6 @@ export function CalendarScreen({
   );
 }
 
-function Figure({ label, value }: { readonly label: string; readonly value: string }): ReactNode {
-  return (
-    <Stack gap="1">
-      <Text role="caption" tone="tertiary">
-        {label}
-      </Text>
-      <Text role="metric-m" as="span">
-        {value}
-      </Text>
-    </Stack>
-  );
-}
 
 /* ======================================================================
  * The import

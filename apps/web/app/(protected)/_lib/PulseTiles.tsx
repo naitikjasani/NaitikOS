@@ -23,7 +23,15 @@ import {
   type MetricDefinition,
   type Observation,
 } from '@naitikos/core';
-import { Grid, LiveTile } from '@naitikos/design-system';
+import {
+  ColumnChart,
+  Grid,
+  LiveTile,
+  SectionHeader,
+  Stack,
+  TrendChart,
+  type SeriesPoint,
+} from '@naitikos/design-system';
 
 import { fetchSessions } from '@/features/gym/services/gymClient';
 import { useHydrated } from '@/lib/hooks/useHydrated';
@@ -51,13 +59,8 @@ function seriesFor(response: ObservationsResponse | undefined, key: string): rea
     .map((day) => day.value);
 }
 
-export function PulseTiles({
-  todayDayKey,
-  tiles,
-}: {
-  readonly todayDayKey: string;
-  readonly tiles: readonly PulseTile[];
-}): ReactNode {
+/** The last month of weight, sleep and mood. One request, shared by the tiles and the charts. */
+function useReadings() {
   const params = useMemo(
     () => ({
       metricKeys: `${WEIGHT},${SLEEP},${MOOD}`,
@@ -67,7 +70,7 @@ export function PulseTiles({
     [],
   );
 
-  const readings = useQuery({
+  return useQuery({
     queryKey: queryKeys.observations(params),
     queryFn: async (): Promise<ObservationsResponse> => {
       const query = new URLSearchParams({
@@ -83,6 +86,16 @@ export function PulseTiles({
       return (await response.json()) as ObservationsResponse;
     },
   });
+}
+
+export function PulseTiles({
+  todayDayKey,
+  tiles,
+}: {
+  readonly todayDayKey: string;
+  readonly tiles: readonly PulseTile[];
+}): ReactNode {
+  const readings = useReadings();
   const sessions = useQuery({ queryKey: queryKeys.gymSessions(), queryFn: fetchSessions });
   const hydrated = useHydrated();
 
@@ -161,8 +174,80 @@ export function PulseTiles({
   };
 
   return (
-    <Grid gap="3" minColumnWidth="10rem">
-      {tiles.map((tile) => rendered[tile])}
-    </Grid>
+    <div className="pulse-tiles">{tiles.map((tile) => rendered[tile])}</div>
+  );
+}
+
+/** `null` where a day has no record, so a chart shows the gap (§8.9). */
+function byDay(
+  response: ObservationsResponse | undefined,
+  key: string,
+  todayDayKey: string,
+  days: number,
+): readonly SeriesPoint[] {
+  const metric = response?.metrics[key];
+  if (response === undefined || metric === undefined) return [];
+  const own = response.observations.filter((observation) => observation.metricKey === key);
+  const values = new Map(dailyRollup(own, metric).map((day) => [day.dayKey, day.value]));
+  return Array.from({ length: days }, (_, index) => {
+    const at = shiftDayKey(todayDayKey, index - days + 1) ?? todayDayKey;
+    return { at, value: values.get(at) ?? null };
+  });
+}
+
+const TREND_NIGHTS = 14;
+
+/** Too few to be a shape rather than a dot. */
+const MIN_TREND_POINTS = 3;
+
+/**
+ * Sleep and weight drawn at a readable size, below the tiles that name them.
+ *
+ * Renders nothing until there is something to draw: it is the last thing on
+ * Today, so appearing late moves nothing the person is reading.
+ */
+export function TodayTrends({ todayDayKey }: { readonly todayDayKey: string }): ReactNode {
+  const readings = useReadings();
+  const hydrated = useHydrated();
+  const data = hydrated ? readings.data : undefined;
+
+  const nights = byDay(data, SLEEP, todayDayKey, TREND_NIGHTS);
+  const weights = byDay(data, WEIGHT, todayDayKey, WINDOW_DAYS);
+  const recorded = (points: readonly SeriesPoint[]): number =>
+    points.filter((point) => point.value !== null).length;
+  const hasNights = recorded(nights) >= MIN_TREND_POINTS;
+  const hasWeights = recorded(weights) >= MIN_TREND_POINTS;
+  if (!hasNights && !hasWeights) return null;
+
+  return (
+    <Stack gap="3">
+      <SectionHeader title="Trends" />
+      <Grid gap="3" minColumnWidth="20rem">
+        {hasNights && (
+          <div data-pillar="sleep" className="today-trend">
+            <ColumnChart
+              title="Sleep"
+              description={`Hours asleep, last ${String(TREND_NIGHTS)} nights`}
+              label="Hours asleep"
+              unit="h"
+              points={nights}
+            />
+          </div>
+        )}
+        {hasWeights && (
+          <div data-pillar="body" className="today-trend">
+            <TrendChart
+              title="Weight"
+              description={`Daily reading, last ${String(WINDOW_DAYS)} days`}
+              height={200}
+              data={{
+                series: [{ id: 'weight', label: 'Weight', slot: 1, unit: 'kg', points: weights }],
+                yAxis: { zeroBaseline: false, unit: 'kg' },
+              }}
+            />
+          </div>
+        )}
+      </Grid>
+    </Stack>
   );
 }

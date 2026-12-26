@@ -24,7 +24,7 @@ export default async function NetWorthPage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Net worth"
-      description="Built from balances that were read, never from balances that were computed."
+      description="Built only from balances you read off an account."
     >
       <Suspense fallback={<LoadingState rows={5} label="Loading net worth" />}>
         <BudgetedRead

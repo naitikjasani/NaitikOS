@@ -21,6 +21,7 @@ import {
 import { PageSections } from '@/components/page';
 import type { LearningBoard } from '@/lib/platform/learning';
 import { addLearningNote } from '../services/learningClient';
+import { displayDay } from '@/lib/format/day';
 
 /*
  * Re-declared rather than imported. The row shape lives in `@naitikos/db`, and
@@ -123,7 +124,7 @@ export function LearningNotesScreen({ board }: { readonly board: LearningBoard }
                         {entry.content}
                       </Text>
                       <Text role="caption" tone="tertiary">
-                        {entry.createdAt.slice(0, 10)}
+                        {displayDay(entry.createdAt.slice(0, 10))}
                       </Text>
                     </Stack>
                   </CardBody>

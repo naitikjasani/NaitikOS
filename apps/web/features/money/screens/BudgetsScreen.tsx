@@ -25,6 +25,10 @@ import {
   Text,
   TextField,
   CardGroup,
+  Metric,
+  Figures,
+  Meter,
+  About,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
@@ -82,10 +86,10 @@ export function BudgetsScreen({ board }: { readonly board: BudgetsBoard }): Reac
     <PageSections>
       <SaveBudget board={board} onSaved={refresh} />
 
-      <Inline gap="6" wrap>
-        <Figure label="In force today" value={String(board.activeCount)} />
-        <Figure label="Recorded" value={String(board.budgets.length)} />
-      </Inline>
+      <Figures boxed>
+        <Metric size="sm" label="In force today" value={String(board.activeCount)} />
+        <Metric size="sm" label="Recorded" value={String(board.budgets.length)} />
+      </Figures>
 
       {board.budgets.length === 0 ? (
         <EmptyState
@@ -114,6 +118,9 @@ export function BudgetsScreen({ board }: { readonly board: BudgetsBoard }): Reac
           ))}</CardGroup>
         </Stack>
       )}
+      <About topic="budgets">
+        <p>A budget holds no spending of its own. What was spent is summed from your transactions each time this page opens.</p>
+      </About>
     </PageSections>
   );
 }
@@ -125,14 +132,14 @@ function BudgetCard({ budget }: { readonly budget: BudgetRow }): ReactNode {
     <Card variant="outlined">
       <CardBody>
         <Stack gap="2">
-          <Inline gap="3" align="center" justify="between">
+          <Inline gap="3" align="start" justify="between" wrap={false}>
             <Stack gap="1">
               <Text role="body" as="span">
                 {budget.categoryLabel}
               </Text>
               <Text role="caption" tone="tertiary">
-                {budget.periodLabel} · {budget.amount} · from {budget.effectiveFrom}
-                {budget.effectiveTo === null ? '' : ` to ${budget.effectiveTo}`}
+                {budget.periodLabel} · {budget.amount} · from {displayDay(budget.effectiveFrom)}
+                {budget.effectiveTo === null ? '' : ` to ${displayDay(budget.effectiveTo)}`}
               </Text>
             </Stack>
             {/*
@@ -140,23 +147,33 @@ function BudgetCard({ budget }: { readonly budget: BudgetRow }): ReactNode {
               operator, so it is a caution badge and nothing more. Nothing on
               this page tells anyone what to do about it (P5).
             */}
-            {percent !== null && percent > 100 ? (
-              <Badge tone="caution">{String(percent)}% of the allowance</Badge>
-            ) : percent !== null ? (
-              <Badge tone="neutral">{String(percent)}% of the allowance</Badge>
-            ) : (
+            {percent === null ? (
               <Badge tone="neutral">No ratio</Badge>
-            )}
+            ) : percent > 100 ? (
+              <Badge tone="caution">Over by {String(percent - 100)}%</Badge>
+            ) : null}
           </Inline>
 
-          <Inline gap="6" wrap>
-            <Figure label="Spent" value={budget.spent ?? 'Not enough to say'} />
-            <Figure label="Remaining" value={budget.remaining ?? 'Not enough to say'} />
-            <Figure label="Transactions" value={String(budget.transactions)} />
-          </Inline>
+          {percent !== null && (
+            <Meter
+              label="Allowance used"
+              value={Math.min(percent, 100)}
+              max={100}
+              figure={`${String(percent)}%`}
+            />
+          )}
+          <Figures>
+            <Metric size="sm" label="Spent" value={budget.spent}
+              absent="Not enough to say"
+            />
+            <Metric size="sm" label="Remaining" value={budget.remaining}
+              absent="Not enough to say"
+            />
+          </Figures>
 
           <Text role="caption" tone="tertiary">
-            Summed over {displayDay(budget.periodFromDayKey)} to {displayDay(budget.periodToDayKey)}.
+            {String(budget.transactions)} {budget.transactions === 1 ? 'transaction' : 'transactions'},{' '}
+            {displayDay(budget.periodFromDayKey)} to {displayDay(budget.periodToDayKey)}.
           </Text>
 
           {/*
@@ -192,18 +209,6 @@ function explainMissingRatio(budget: BudgetRow): string {
   return 'The allowance is zero, so there is no proportion to compute. Division by it would be an infinity, and an infinity renders as a percentage on a page.';
 }
 
-function Figure({ label, value }: { readonly label: string; readonly value: string }): ReactNode {
-  return (
-    <Stack gap="1">
-      <Text role="caption" tone="tertiary">
-        {label}
-      </Text>
-      <Text role="metric-m" as="span">
-        {value}
-      </Text>
-    </Stack>
-  );
-}
 
 /* ======================================================================
  * Setting a budget

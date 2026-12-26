@@ -66,7 +66,7 @@ export function MedicationDetailScreen({ detail }: { readonly detail: Medication
               )}
               {medication.startedAt !== null && (
                 <Text role="caption" tone="tertiary">
-                  Started {medication.startedAt.slice(0, 10)}
+                  Started {displayDay(medication.startedAt.slice(0, 10))}
                 </Text>
               )}
               {medication.stoppedAt !== null && (
@@ -77,7 +77,7 @@ export function MedicationDetailScreen({ detail }: { readonly detail: Medication
                     precisely so a later prescriber does not have to guess, and
                     a page that dropped it would waste the record.
                   */}
-                  Stopped {medication.stoppedAt.slice(0, 10)}
+                  Stopped {displayDay(medication.stoppedAt.slice(0, 10))}
                   {medication.stopReason === null ? '' : ` — ${medication.stopReason.replaceAll('_', ' ')}`}
                 </Text>
               )}
@@ -198,8 +198,8 @@ export function MedicationDetailScreen({ detail }: { readonly detail: Medication
                         {effect.effect}
                       </Text>
                       <Text role="caption" tone="tertiary">
-                        {effect.onsetAt === null ? 'onset not recorded' : `from ${effect.onsetAt.slice(0, 10)}`}
-                        {effect.resolvedAt === null ? ' · ongoing' : ` to ${effect.resolvedAt.slice(0, 10)}`}
+                        {effect.onsetAt === null ? 'onset not recorded' : `from ${displayDay(effect.onsetAt.slice(0, 10))}`}
+                        {effect.resolvedAt === null ? ' · ongoing' : ` to ${displayDay(effect.resolvedAt.slice(0, 10))}`}
                       </Text>
                     </Stack>
                     {!effect.reportedToPrescriber && (

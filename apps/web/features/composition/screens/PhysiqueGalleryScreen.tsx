@@ -5,6 +5,7 @@ import { Badge, Card, CardBody, Divider, EmptyState, Icon, Inline, Stack, Text }
 
 import { PageSections } from '@/components/page';
 import type { PhysiquePlate, PhysiqueSeries, PhysiqueGallery } from '@/lib/platform/physique';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/body/composition/photos` — the physique progress gallery (§3.2, §4.6, §9.8).
@@ -343,11 +344,11 @@ function describeSpan(series: PhysiqueSeries): string {
   const count =
     series.plates.length === 1 ? '1 plate' : `${String(series.plates.length)} plates`;
   if (series.firstDayKey === null || series.lastDayKey === null) return count;
-  if (series.firstDayKey === series.lastDayKey) return `${count} · ${series.firstDayKey}`;
+  if (series.firstDayKey === series.lastDayKey) return `${count} · ${displayDay(series.firstDayKey)}`;
 
   const cadence =
     series.medianIntervalDays === null
       ? ''
       : ` · typically ${String(Math.round(series.medianIntervalDays))} days apart`;
-  return `${count} · ${series.firstDayKey} to ${series.lastDayKey}${cadence}`;
+  return `${count} · ${displayDay(series.firstDayKey)} to ${displayDay(series.lastDayKey)}${cadence}`;
 }

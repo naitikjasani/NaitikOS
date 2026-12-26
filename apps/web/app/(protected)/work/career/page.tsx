@@ -45,7 +45,7 @@ export default async function CareerPage({
   return (
     <PageContainer
       title="Career log"
-      description="One line on the day it ships. So that November is not spent reconstructing March."
+      description="One line on the day it ships."
     >
       {board.ok ? (
         <CareerScreen board={board.value} zone={DEFAULT_PROFILE_ZONE} />

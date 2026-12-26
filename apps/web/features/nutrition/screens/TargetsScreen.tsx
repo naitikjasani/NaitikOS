@@ -30,6 +30,7 @@ import {
 import { PageSections } from '@/components/page';
 
 import { setTarget } from '../services/nutritionClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/body/nutrition/targets` — what a day is measured against.
@@ -135,8 +136,8 @@ function TargetCard({ target }: { readonly target: NutritionTarget }): ReactNode
               {nutrient?.displayName ?? target.metricKey} · {formatMeasured(target.targetValue)} {target.unit}
             </Text>
             <Text role="caption" tone="tertiary">
-              from {target.effectiveFrom.slice(0, 10)}
-              {target.effectiveTo === null ? '' : ` to ${target.effectiveTo.slice(0, 10)}`} · {band}
+              from {displayDay(target.effectiveFrom.slice(0, 10))}
+              {target.effectiveTo === null ? '' : ` to ${displayDay(target.effectiveTo.slice(0, 10))}`} · {band}
             </Text>
           </Stack>
           {target.phase !== null && <Badge tone="neutral">{target.phase}</Badge>}

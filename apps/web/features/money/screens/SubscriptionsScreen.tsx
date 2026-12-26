@@ -25,11 +25,14 @@ import {
   TextAreaField,
   TextField,
   CardGroup,
+  Metric,
+  Figures,
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
 import type { SubscriptionRow, SubscriptionsBoard } from '@/lib/platform/money';
 import { cancelSubscription, markSubscriptionReviewed, saveSubscription } from '../services/moneyClient';
+import { displayDay } from '@/lib/format/day';
 
 /**
  * `/money/subscriptions` — §3.2's "recurring commitments".
@@ -125,15 +128,18 @@ export function SubscriptionsScreen({ board }: { readonly board: SubscriptionsBo
     <PageSections>
       <AddSubscription board={board} onSaved={refresh} />
 
-      <Inline gap="6" wrap>
-        <Figure
-          label={`Committed per year, in ${board.currency}`}
+      <Figures boxed>
+        <Metric
+          size="sm"
+          label="Committed a year"
+          unit={board.currency}
           /* Never zero. Nothing recorded is not a year that costs nothing. */
-          value={board.annualisedTotal ?? 'Nothing recorded yet'}
+          value={board.annualisedTotal}
+          absent="Nothing recorded yet"
         />
-        <Figure label="Active commitments" value={String(board.active.length)} />
-        <Figure label="Never reviewed" value={String(board.neverReviewed)} />
-      </Inline>
+        <Metric size="sm" label="Active commitments" value={String(board.active.length)} />
+        <Metric size="sm" label="Never reviewed" value={String(board.neverReviewed)} />
+      </Figures>
 
       {board.excludedCurrencies.length > 0 && (
         <Text role="body-sm" tone="secondary">
@@ -160,7 +166,7 @@ export function SubscriptionsScreen({ board }: { readonly board: SubscriptionsBo
             <Card key={row.id} variant="outlined">
               <CardBody>
                 <Stack gap="2">
-                  <Inline gap="3" align="center" justify="between">
+                  <Inline gap="3" align="start" justify="between" wrap={false}>
                     <Stack gap="1">
                       <Text role="body" as="span">
                         {row.name}
@@ -168,8 +174,8 @@ export function SubscriptionsScreen({ board }: { readonly board: SubscriptionsBo
                       <Text role="caption" tone="tertiary">
                         {row.amount} {cadenceAdverb(row.cadence)}
                         {row.categoryLabel === null ? '' : ` · ${row.categoryLabel}`}
-                        {row.nextDueOn === null ? '' : ` · next due ${row.nextDueOn}`}
-                        {row.startedOn === null ? '' : ` · since ${row.startedOn}`}
+                        {row.nextDueOn === null ? '' : ` · next due ${displayDay(row.nextDueOn)}`}
+                        {row.startedOn === null ? '' : ` · since ${displayDay(row.startedOn)}`}
                       </Text>
                     </Stack>
                     <Stack gap="1" align="end">
@@ -244,11 +250,11 @@ export function SubscriptionsScreen({ board }: { readonly board: SubscriptionsBo
             <Card key={row.id} variant="outlined">
               <CardBody>
                 <Stack gap="1">
-                  <Inline gap="3" align="center" justify="between">
+                  <Inline gap="3" align="start" justify="between" wrap={false}>
                     <Text role="body" as="span">
                       {row.name}
                     </Text>
-                    <Badge tone="neutral">Cancelled {row.cancelledOn ?? ''}</Badge>
+                    <Badge tone="neutral">Cancelled{row.cancelledOn === null ? '' : ` ${displayDay(row.cancelledOn)}`}</Badge>
                   </Inline>
                   <Text role="caption" tone="tertiary">
                     {row.annualised} a year while it ran, in {row.currency}.
@@ -308,18 +314,6 @@ function describeReview(row: SubscriptionRow): string {
   return `Not reviewed for ${String(row.daysSinceReviewed)} days`;
 }
 
-function Figure({ label, value }: { readonly label: string; readonly value: string }): ReactNode {
-  return (
-    <Stack gap="1">
-      <Text role="caption" tone="tertiary">
-        {label}
-      </Text>
-      <Text role="metric-m" as="span">
-        {value}
-      </Text>
-    </Stack>
-  );
-}
 
 /** `['USD', 'AED']` → `'USD and AED'`. A sentence, not a comma-joined list. */
 function listCurrencies(codes: readonly string[]): string {

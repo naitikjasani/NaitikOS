@@ -8,7 +8,6 @@ import {
   Card,
   CardBody,
   CardHeader,
-  Grid,
   Inline,
   Metric,
   PageHero,
@@ -16,6 +15,7 @@ import {
   Text,
   axisLabel,
   dayIndex,
+  Figures,
 } from '@naitikos/design-system';
 import type { BarDatum } from '@naitikos/design-system';
 
@@ -215,15 +215,6 @@ export function MoneyOverviewScreen({
                 unit={overview.currency}
               />
 
-              <Grid gap="4" minColumnWidth="10rem">
-                <Figure
-                  label="Categorised spend"
-                  value={overview.monthSpent ?? 'Nothing categorised yet'}
-                />
-                <Figure label="Transactions in the month" value={String(overview.monthTransactions)} />
-                <Figure label="Waiting to be categorised" value={String(overview.uncategorised)} />
-              </Grid>
-
               {overview.spendByCategory.length > bars.length && (
                 <Stack gap="1">
                   {overview.spendByCategory.slice(bars.length).map((slice) => (
@@ -233,8 +224,7 @@ export function MoneyOverviewScreen({
                     </Text>
                   ))}
                   <Text role="caption" tone="tertiary">
-                    Listed rather than plotted: the palette holds eight colours and a ninth bar would
-                    repeat one.
+                    The smallest categories, listed rather than plotted.
                   </Text>
                 </Stack>
               )}
@@ -254,15 +244,19 @@ export function MoneyOverviewScreen({
           }
         />
         <CardBody>
-          <Grid gap="4" minColumnWidth="10rem">
-            <Figure
+          <Figures>
+            <Metric
+              size="sm"
               label={`Latest, in ${overview.currency}`}
               /* Never zero. No reading is not a balance of nothing. */
-              value={overview.netWorth ?? 'No balance readings yet'}
+              value={overview.netWorth}
+              absent="No balance readings yet"
             />
-            <Figure label="As at" value={overview.netWorthAsOfDayKey ?? 'Nothing read'} />
-            <Figure label="Accounts counted" value={String(overview.netWorthAccountsCounted)} />
-          </Grid>
+            <Metric size="sm" label="As at" value={overview.netWorthAsOfDayKey === null ? null : displayDay(overview.netWorthAsOfDayKey)}
+              absent="nothing read"
+            />
+            <Metric size="sm" label="Accounts counted" value={String(overview.netWorthAccountsCounted)} />
+          </Figures>
         </CardBody>
       </Card>
 
@@ -324,18 +318,6 @@ function MoneyHero({ overview }: { readonly overview: MoneyOverview }): ReactNod
   );
 }
 
-function Figure({ label, value }: { readonly label: string; readonly value: string }): ReactNode {
-  return (
-    <Stack gap="1">
-      <Text role="caption" tone="tertiary">
-        {label}
-      </Text>
-      <Text role="metric-m" as="span">
-        {value}
-      </Text>
-    </Stack>
-  );
-}
 
 /** `['USD', 'AED']` → `'USD and AED'`. A sentence, not a comma-joined list. */
 function listCurrencies(codes: readonly string[]): string {

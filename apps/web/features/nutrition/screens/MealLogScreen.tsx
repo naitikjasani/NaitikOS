@@ -33,6 +33,7 @@ import { recordMealLogDuration } from '@/lib/telemetry/client';
 import type { LogSurface, SuggestionView } from '@/lib/platform/nutrition';
 import { deleteMeal, logMeal, type MealItemDraft } from '../services/nutritionClient';
 import { QuantitySheet } from '../components/QuantitySheet';
+import { capitalise } from '@/lib/format/words';
 
 /**
  * `/body/nutrition/log` — the ten-second surface.
@@ -207,7 +208,7 @@ export function MealLogScreen({ surface, zone }: MealLogScreenProps): ReactNode 
               setSlot(option);
             }}
           >
-            {option}
+            {capitalise(option)}
           </Button>
         ))}
       </Inline>

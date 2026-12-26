@@ -21,7 +21,7 @@ export default async function ProductLibraryPage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Products"
-      description="What is registered, what is in the routine, and how long each has been there. Read-only."
+      description="What is registered, what is in the routine, and since when."
     >
       {board.ok ? (
         <ProductLibraryScreen board={board.value} />

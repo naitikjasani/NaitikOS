@@ -22,7 +22,7 @@ export default async function SleepPage(): Promise<ReactNode> {
   return (
     <PageContainer
       title="Sleep"
-      description="Am I recovering? Duration, quality, timing, consistency and disturbances — and nothing about why."
+      description="Duration, timing and consistency."
     >
       {board.ok ? (
         <SleepScreen board={board.value} zone={DEFAULT_PROFILE_ZONE} />

@@ -33,7 +33,7 @@ import { greetingTitle } from '@/lib/profile/greeting';
 import { DEFAULT_PROFILE_ZONE } from '@/lib/platform/context';
 import { loadInsights, topFinding } from '@/lib/platform/insights';
 import { withinBudget } from '@/app/(protected)/_lib/read-budget';
-import { PulseTiles } from '@/app/(protected)/_lib/PulseTiles';
+import { PulseTiles, TodayTrends } from '@/app/(protected)/_lib/PulseTiles';
 
 export const metadata = { title: 'Today · Ekayu' };
 export const dynamic = 'force-dynamic';
@@ -190,6 +190,7 @@ async function TodaySummary(): Promise<ReactNode> {
           </CardBody>
         </Card>
       )}
+      <TodayTrends todayDayKey={dayKey} />
     </Stack>
   );
 }
