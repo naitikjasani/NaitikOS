@@ -26,7 +26,7 @@
 import { z } from 'zod';
 
 import { instantSchema, uuidSchema, zoneSchema } from './timeline';
-import { offlineEnvelopeSchema } from './observations';
+import { nestedEnvelopeSchema } from './observations';
 
 /** A decimal string. §5.3 keeps floats off the path a measured quantity travels. */
 const decimalSchema = z.string().regex(/^\d+(\.\d+)?$/u, 'A decimal number.');
@@ -57,7 +57,7 @@ export const mealItemRequestSchema = z.object({
   parsedFromText: z.string().max(200).nullish(),
 });
 
-export const logMealRequestSchema = offlineEnvelopeSchema.extend({
+export const logMealRequestSchema = nestedEnvelopeSchema.extend({
   id: uuidSchema,
   eatenAt: instantSchema,
   zone: zoneSchema,
@@ -147,7 +147,7 @@ export const setTargetRequestSchema = z.object({
  * ====================================================================== */
 
 export const nutritionWriteSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('meal'), meal: logMealRequestSchema }),
+  z.object({ kind: z.literal('meal'), idempotencyKey: uuidSchema, meal: logMealRequestSchema }),
   z.object({ kind: z.literal('meal_delete'), meal: deleteMealRequestSchema }),
   z.object({ kind: z.literal('food'), food: createFoodRequestSchema }),
   z.object({ kind: z.literal('food_version'), version: addFoodVersionRequestSchema }),

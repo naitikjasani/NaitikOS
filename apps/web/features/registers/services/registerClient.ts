@@ -20,6 +20,7 @@
 
 import type { CrisisPlan } from '@naitikos/core';
 import { sendWrite } from '@/lib/http/csrf';
+import { deviceId } from '@/lib/offline/device';
 
 export class HttpError extends Error {
   readonly status: number;
@@ -68,7 +69,7 @@ export async function defineRoutine(input: {
       // §5.7's envelope is required by the contract even here, where nothing
       // queues: the idempotency key still makes a double-submit one write.
       idempotencyKey: crypto.randomUUID(),
-      deviceId: 'browser',
+      deviceId: deviceId(),
     },
   });
 }
@@ -99,7 +100,7 @@ export async function registerMedication(input: {
       ...(input.strength === null ? {} : { strength: input.strength }),
       ...(input.strengthUnit === null ? {} : { strengthUnit: input.strengthUnit }),
       idempotencyKey: crypto.randomUUID(),
-      deviceId: 'browser',
+      deviceId: deviceId(),
     },
   });
 }
@@ -130,7 +131,7 @@ export async function saveCrisisPlan(input: {
         ...(contact.phone === null ? {} : { phone: contact.phone }),
       })),
       idempotencyKey: crypto.randomUUID(),
-      deviceId: 'browser',
+      deviceId: deviceId(),
     },
   });
   return body.plan;

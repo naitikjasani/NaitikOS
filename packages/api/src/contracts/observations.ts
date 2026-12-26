@@ -130,6 +130,15 @@ export const offlineEnvelopeSchema = z.object({
 });
 
 /**
+ * The envelope inside a `{ kind, … }` request, without the idempotency key.
+ *
+ * The outbox writes the key at the top level of every body it queues, so that
+ * is where these requests declare it. Asking for it on the nested object meant
+ * every queued meal, vital and symptom was refused.
+ */
+export const nestedEnvelopeSchema = offlineEnvelopeSchema.omit({ idempotencyKey: true });
+
+/**
  * A batch write.
  *
  * Capped at 100. A Daily Close is seven, a workout is perhaps sixty, and a

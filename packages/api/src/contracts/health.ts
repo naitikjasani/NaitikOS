@@ -23,7 +23,7 @@
 import { z } from 'zod';
 
 import { instantSchema, uuidSchema, zoneSchema } from './timeline';
-import { offlineEnvelopeSchema } from './observations';
+import { nestedEnvelopeSchema } from './observations';
 
 /* =========================================================================
  * Vitals
@@ -37,7 +37,7 @@ import { offlineEnvelopeSchema } from './observations';
  * domain rule and §5.0 puts domain rules below the transport. This schema's job
  * is to reject a *shape*; `planVitalReading` rejects a *reading*.
  */
-export const vitalReadingRequestSchema = offlineEnvelopeSchema.extend({
+export const vitalReadingRequestSchema = nestedEnvelopeSchema.extend({
   id: uuidSchema,
   observedAt: instantSchema,
   observedZone: zoneSchema,
@@ -90,7 +90,7 @@ export const conditionStatusChangeSchema = z.object({
  * Symptoms and side effects
  * ====================================================================== */
 
-export const symptomRequestSchema = offlineEnvelopeSchema.extend({
+export const symptomRequestSchema = nestedEnvelopeSchema.extend({
   id: uuidSchema,
   name: z.string().min(1).max(120),
   bodySite: z.string().max(120).nullish(),
@@ -251,10 +251,10 @@ export const labPanelRequestSchema = z.object({
  * ====================================================================== */
 
 export const healthWriteSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('vitals'), reading: vitalReadingRequestSchema }),
+  z.object({ kind: z.literal('vitals'), idempotencyKey: uuidSchema, reading: vitalReadingRequestSchema }),
   z.object({ kind: z.literal('condition'), condition: conditionRequestSchema }),
   z.object({ kind: z.literal('condition_status'), change: conditionStatusChangeSchema }),
-  z.object({ kind: z.literal('symptom'), symptom: symptomRequestSchema }),
+  z.object({ kind: z.literal('symptom'), idempotencyKey: uuidSchema, symptom: symptomRequestSchema }),
   z.object({ kind: z.literal('symptom_end'), end: symptomEndSchema }),
   z.object({ kind: z.literal('side_effect'), sideEffect: sideEffectRequestSchema }),
   z.object({ kind: z.literal('side_effect_reported'), reported: sideEffectReportedSchema }),
