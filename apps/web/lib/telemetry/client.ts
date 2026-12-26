@@ -18,9 +18,9 @@
  * and a real one. Events accumulate in memory and flush on a timer, on page
  * hide, and when the buffer fills.
  *
- * `sendBeacon` on hide, `fetch` otherwise. A `fetch` in a `visibilitychange`
- * handler is cancelled when the tab goes away, which loses precisely the events
- * at the end of a session — the ones that carry the session's length.
+ * `fetch` with `keepalive`, which finishes after the page is hidden or closed.
+ * `sendBeacon` cannot be used: it cannot set the CSRF header, so the server
+ * refuses it.
  *
  * ## Never a populated path
  *
@@ -30,6 +30,7 @@
  */
 
 import type { TelemetryEvent, TelemetryName } from '@naitikos/api';
+import { sendWrite } from '@/lib/http/csrf';
 
 /** Flush cadence. Long enough to batch a burst of navigation, short enough to survive a crash. */
 const FLUSH_INTERVAL_MS = 15_000;
@@ -90,7 +91,7 @@ function bindListeners(): void {
    * primary device would make the counter-metric systematically short.
    */
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') flush({ beacon: true });
+    if (document.visibilityState === 'hidden') flush();
   });
 }
 
@@ -117,7 +118,7 @@ export function record(name: TelemetryName, value?: number, route?: string): voi
   }
 }
 
-export function flush(options: { readonly beacon?: boolean } = {}): void {
+export function flush(): void {
   if (timer !== null) {
     clearTimeout(timer);
     timer = null;
@@ -129,19 +130,13 @@ export function flush(options: { readonly beacon?: boolean } = {}): void {
 
   const body = JSON.stringify(batch);
 
-  if (options.beacon === true && typeof navigator.sendBeacon === 'function') {
-    navigator.sendBeacon('/api/telemetry', new Blob([body], { type: 'application/json' }));
-    return;
-  }
-
   /*
    * Failures are swallowed on purpose. Telemetry that surfaces an error is
    * telemetry that interrupts the thing it is measuring, and the metrics are
    * medians over thirty days — a dropped batch is noise, not a defect.
    */
-  void fetch('/api/telemetry', {
+  void sendWrite('/api/telemetry', {
     method: 'POST',
-    credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' },
     body,
     keepalive: true,

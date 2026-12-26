@@ -15,6 +15,7 @@
  */
 
 import type { DentalProcedure } from '@naitikos/core';
+import { sendWrite } from '@/lib/http/csrf';
 
 export class HttpError extends Error {
   readonly status: number;
@@ -41,7 +42,7 @@ export type ProcedureDraft = {
 };
 
 export async function recordProcedure(draft: ProcedureDraft): Promise<{ readonly procedure: DentalProcedure }> {
-  const response = await fetch('/api/health', {
+  const response = await sendWrite('/api/health', {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },

@@ -2,8 +2,8 @@
 
 import { useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { CSRF_COOKIE_NAME, CSRF_HEADER_NAME } from '@naitikos/api';
 import { AlertDialog, Badge, Button, Card, CardBody, Inline, Stack, Text } from '@naitikos/design-system';
+import { sendWrite } from '@/lib/http/csrf';
 
 /**
  * §5.2's manual trigger — "manually triggerable from `/settings/developer`".
@@ -75,21 +75,6 @@ type Phase =
   | { readonly kind: 'failed'; readonly message: string };
 
 /**
- * Read the double-submit CSRF token from the cookie.
- *
- * Readable by script by design — the scheme requires it and the token is not a
- * credential; `CSRF_COOKIE_OPTIONS` in `packages/api` carries the full argument.
- * Duplicated from the auth client rather than imported, because that helper is
- * private to the auth feature and §7.4 R1 forbids reaching into it.
- */
-function csrfToken(): string | null {
-  if (typeof document === 'undefined') return null;
-
-  const match = document.cookie.split('; ').find((entry) => entry.startsWith(`${CSRF_COOKIE_NAME}=`));
-  return match === undefined ? null : decodeURIComponent(match.slice(CSRF_COOKIE_NAME.length + 1));
-}
-
-/**
  * Narrow the response body.
  *
  * The endpoint returns `JobRunSummary`, and this could import that type and
@@ -142,16 +127,10 @@ export function NightlyRunTrigger(): ReactNode {
   async function run(): Promise<void> {
     setPhase({ kind: 'running' });
 
-    const headers = new Headers({ 'Content-Type': 'application/json', Accept: 'application/json' });
-    const token = csrfToken();
-    if (token !== null) headers.set(CSRF_HEADER_NAME, token);
-
     try {
-      const response = await fetch('/api/jobs/nightly', {
+      const response = await sendWrite('/api/jobs/nightly', {
         method: 'POST',
-        headers,
-        /* Cookies are the session. Without this the request looks signed out. */
-        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         cache: 'no-store',
         /*
          * `{}` rather than no body at all: the handler parses the body before

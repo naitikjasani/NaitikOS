@@ -11,8 +11,9 @@
  * a way that looks like a server bug.
  */
 
-import { CSRF_COOKIE_NAME, CSRF_HEADER_NAME } from '@naitikos/api';
+import { CSRF_HEADER_NAME } from '@naitikos/api';
 import type { SessionEnvelope } from '@naitikos/api';
+import { readCsrfToken } from '@/lib/http/csrf';
 
 /** A failure the UI can render. Never carries provider detail. */
 export type AuthClientError = {
@@ -34,22 +35,6 @@ export type AuthClientError = {
    */
   readonly traceId?: string;
 };
-
-/**
- * Read the CSRF token from the cookie.
- *
- * Readable by script by design — the double-submit scheme requires it, and the
- * token is not a credential. See `CSRF_COOKIE_OPTIONS` for the full argument.
- */
-function readCsrfToken(): string | null {
-  if (typeof document === 'undefined') return null;
-
-  const match = document.cookie
-    .split('; ')
-    .find((entry) => entry.startsWith(`${CSRF_COOKIE_NAME}=`));
-
-  return match === undefined ? null : decodeURIComponent(match.slice(CSRF_COOKIE_NAME.length + 1));
-}
 
 async function authFetch(path: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers);

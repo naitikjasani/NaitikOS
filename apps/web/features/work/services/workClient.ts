@@ -16,6 +16,7 @@
  */
 
 import type { CareerEntry, CareerEntryKind, ProjectStatus, Task, WorkProject } from '@naitikos/core';
+import { sendWrite } from '@/lib/http/csrf';
 
 export class HttpError extends Error {
   readonly status: number;
@@ -28,7 +29,7 @@ export class HttpError extends Error {
 }
 
 async function post<T>(body: unknown): Promise<T> {
-  const response = await fetch('/api/work', {
+  const response = await sendWrite('/api/work', {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },

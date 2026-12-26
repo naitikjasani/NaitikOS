@@ -19,6 +19,7 @@
  * request and handling the failure is the only reliable test.
  */
 
+import { sendWrite } from '../http/csrf';
 import { rememberHlc } from './device';
 import {
   type EnqueueInput,
@@ -65,7 +66,7 @@ async function send(entry: OutboxEntry): Promise<'sent' | 'failed'> {
 
   let response: Response;
   try {
-    response = await fetch(entry.endpoint, {
+    response = await sendWrite(entry.endpoint, {
       method: entry.method,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(entry.body),

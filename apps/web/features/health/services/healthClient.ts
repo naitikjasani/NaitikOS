@@ -31,6 +31,7 @@ import type {
 
 import { newIdempotencyKey, offlineEnvelope } from '@/lib/offline/device';
 import { queueAndDrain } from '@/lib/offline/drain';
+import { sendWrite } from '@/lib/http/csrf';
 
 export class HttpError extends Error {
   readonly status: number;
@@ -43,7 +44,7 @@ export class HttpError extends Error {
 }
 
 async function post<T>(body: unknown): Promise<T> {
-  const response = await fetch('/api/health', {
+  const response = await sendWrite('/api/health', {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },

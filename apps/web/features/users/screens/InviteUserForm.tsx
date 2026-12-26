@@ -1,15 +1,9 @@
 'use client';
 
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { CSRF_COOKIE_NAME, CSRF_HEADER_NAME, invitationRequestSchema } from '@naitikos/api';
+import { invitationRequestSchema } from '@naitikos/api';
 import { Button, Card, CardBody, Stack, Text, TextField } from '@naitikos/design-system';
-
-function csrfToken(): string | null {
-  if (typeof document === 'undefined') return null;
-  const prefix = `${CSRF_COOKIE_NAME}=`;
-  const cookie = document.cookie.split('; ').find((part) => part.startsWith(prefix));
-  return cookie === undefined ? null : decodeURIComponent(cookie.slice(prefix.length));
-}
+import { readCsrfToken, sendWrite } from '@/lib/http/csrf';
 
 export function InviteUserForm(): ReactNode {
   const [email, setEmail] = useState('');
@@ -31,18 +25,16 @@ export function InviteUserForm(): ReactNode {
       return;
     }
 
-    const token = csrfToken();
-    if (token === null) {
+    if (readCsrfToken() === null) {
       setProblem('Reload this page, then create the link again.');
       return;
     }
 
     setBusy(true);
     try {
-      const response = await fetch('/api/auth/invitations', {
+      const response = await sendWrite('/api/auth/invitations', {
         method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'content-type': 'application/json', [CSRF_HEADER_NAME]: token },
+        headers: { 'content-type': 'application/json' },
         body: JSON.stringify(parsed.data),
       });
       const body = (await response.json()) as {

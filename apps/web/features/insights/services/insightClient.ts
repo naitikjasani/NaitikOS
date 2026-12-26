@@ -10,6 +10,8 @@
  * same reason: the outbox replays in queue order, not causal order.
  */
 
+import { sendWrite } from '@/lib/http/csrf';
+
 export class HttpError extends Error {
   readonly status: number;
 
@@ -25,7 +27,7 @@ export async function setDisposition(input: {
   readonly disposition: 'seen' | 'acted_on' | 'dismissed';
   readonly reason: string | null;
 }): Promise<void> {
-  const response = await fetch('/api/insights', {
+  const response = await sendWrite('/api/insights', {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },

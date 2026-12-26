@@ -11,6 +11,7 @@
  */
 
 import type { AiPreferences } from '@naitikos/core';
+import { sendWrite } from '@/lib/http/csrf';
 
 export class HttpError extends Error {
   readonly status: number;
@@ -23,7 +24,7 @@ export class HttpError extends Error {
 }
 
 export async function saveAiSettings(next: AiPreferences): Promise<void> {
-  const response = await fetch('/api/settings', {
+  const response = await sendWrite('/api/settings', {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },

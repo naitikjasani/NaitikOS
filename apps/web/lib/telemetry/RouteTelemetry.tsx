@@ -44,7 +44,7 @@ export function RouteTelemetry(): ReactNode {
    */
   useEffect(() => {
     return () => {
-      flush({ beacon: true });
+      flush();
     };
   }, []);
 

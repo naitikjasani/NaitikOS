@@ -21,6 +21,7 @@
  */
 
 import type { CandidateLabResult, DocumentKind, VaultDocument } from '@naitikos/core';
+import { sendWrite } from '@/lib/http/csrf';
 
 export class HttpError extends Error {
   readonly status: number;
@@ -33,7 +34,7 @@ export class HttpError extends Error {
 }
 
 async function send<T>(path: string, body: unknown): Promise<T> {
-  const response = await fetch(path, {
+  const response = await sendWrite(path, {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },

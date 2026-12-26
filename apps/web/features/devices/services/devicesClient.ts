@@ -38,6 +38,7 @@
 
 import { MAX_SAMPLE_BATCH } from '@naitikos/api';
 import type { WearablePlatform } from '@naitikos/core';
+import { sendWrite } from '@/lib/http/csrf';
 
 export class HttpError extends Error {
   readonly status: number;
@@ -92,7 +93,7 @@ async function postChunk(
   importerVersion: string,
   rows: readonly RawSampleRow[],
 ): Promise<ChunkOutcome> {
-  const response = await fetch('/api/samples', {
+  const response = await sendWrite('/api/samples', {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },

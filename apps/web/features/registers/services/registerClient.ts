@@ -19,6 +19,7 @@
  */
 
 import type { CrisisPlan } from '@naitikos/core';
+import { sendWrite } from '@/lib/http/csrf';
 
 export class HttpError extends Error {
   readonly status: number;
@@ -31,7 +32,7 @@ export class HttpError extends Error {
 }
 
 async function post<T>(body: Record<string, unknown>): Promise<T> {
-  const response = await fetch('/api/registers', {
+  const response = await sendWrite('/api/registers', {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' },
