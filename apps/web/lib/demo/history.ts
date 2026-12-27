@@ -14,12 +14,12 @@ import type { Database } from '@naitikos/db';
 import {
   createExerciseRepository,
   createMoneyRepository,
+  createProgramWriter,
   createSleepRepository,
   createWorkRepository,
   registerMedication,
 } from '@naitikos/db';
 import type { ImportedTransaction } from '@naitikos/db';
-import { uuidV7 } from '@naitikos/shared';
 import type { ObservationInput } from '@naitikos/core';
 import {
   dayKeyInZone,
@@ -28,95 +28,66 @@ import {
   systemClock,
   validateAccount,
   validateBudget,
+  validateProgram,
+  validateProgramBlock,
   validateProject,
   validateSleepNight,
   validateTask,
   type SpendCategory,
 } from '@naitikos/core';
 
-import { captureObservations, recordDailyClose, type OfflineEnvelope } from '../platform/capture';
+import { captureObservations, recordDailyClose } from '../platform/capture';
 import { closeWorkoutSession, logWorkoutSet, startWorkoutSession } from '../platform/gym';
 import { logPracticeSession, writeJournal } from '../platform/mind';
-
-const ZONE = 'Asia/Kolkata';
-const ZONE_OFFSET_MINUTES = 330; // IST has no daylight saving.
-const DAY_MS = 86_400_000;
-const ENVELOPE: OfflineEnvelope = { deviceId: 'demo-phone' };
-
-/* ------------------------------------------------------------------ */
-/* Deterministic helpers                                               */
-/* ------------------------------------------------------------------ */
-
-/** mulberry32: small, fast, and the same sequence on every instance. */
-function generator(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
-  };
-}
-
-type Clock = {
-  /** The instant `daysAgo` days before today, at hh:mm IST. Null if in the future. */
-  at(daysAgo: number, hour: number, minute?: number): number | null;
-  /** The IST calendar day `daysAgo` days before today, as YYYY-MM-DD. */
-  dayKey(daysAgo: number): string;
-  /** The IST ISO weekday (Monday = 1 … Sunday = 7) `daysAgo` days before today. */
-  weekday(daysAgo: number): number;
-};
-
-function clockFrom(now: Date): Clock {
-  const offset = ZONE_OFFSET_MINUTES * 60_000;
-  const todayStartUtc = Math.floor((now.getTime() + offset) / DAY_MS) * DAY_MS - offset;
-  return {
-    at(daysAgo, hour, minute = 0) {
-      const instant = todayStartUtc - daysAgo * DAY_MS + (hour * 60 + minute) * 60_000;
-      return instant <= now.getTime() ? instant : null;
-    },
-    dayKey(daysAgo) {
-      return isoFromMillis(todayStartUtc - daysAgo * DAY_MS + offset).slice(0, 10);
-    },
-    weekday(daysAgo) {
-      // 1970-01-01 was a Thursday (ISO 4).
-      const epochDay = Math.floor((todayStartUtc - daysAgo * DAY_MS + offset) / DAY_MS);
-      return ((epochDay + 3) % 7) + 1;
-    },
-  };
-}
-
-function must<T>(result: { ok: true; value: T } | { ok: false; error: { message: string } }, what: string): T {
-  if (!result.ok) throw new Error(`Demo seed failed at ${what}: ${result.error.message}`);
-  return result.value;
-}
-
-const id = (): string => uuidV7(systemClock.nowMillis());
-const clamp = (value: number, low: number, high: number): number => Math.min(high, Math.max(low, value));
-const fixed = (value: number, digits = 1): string => value.toFixed(digits);
+import { seedDevices, seedHealth, seedNutrition, seedRoutines, seedSkin } from './body';
+import { createEventLog, publishTimeline, type EventLog } from './events';
+import { ENVELOPE, ZONE, clamp, clockFrom, fixed, generator, id, must, tripSaturday, type Clock } from './kit';
+import { seedGoals, seedLife, seedQuestions, seedReviews, seedShopping, seedSupport, seedWorkLife } from './life';
+import { seedNights } from './nights';
 
 /* ------------------------------------------------------------------ */
 /* The story                                                           */
 /* ------------------------------------------------------------------ */
 
+/** How far back the timeline goes. The record itself goes further. */
+const TIMELINE_DAYS = 45;
+
 export async function seedDemoHistory(db: Database, now: Date): Promise<void> {
   const random = generator(20_261_226);
   const clock = clockFrom(now);
 
-  await seedBodyMetrics(db, clock, random);
+  const log = createEventLog();
+
+  await seedBodyMetrics(db, clock, random, log);
   const supplementId = await seedMedication(db, clock);
-  await seedDailyCloses(db, clock, random, supplementId);
-  await seedGym(db, clock, random);
+  await seedDailyCloses(db, clock, random, log, supplementId);
+  await seedGym(db, clock, random, log);
   await seedMind(db, clock, random);
   // Last, and from its own generator, so adding it changed none of the data
   // above: the earlier sections draw the same numbers they always did.
   await seedMoney(db, clock, generator(20_261_227));
   await seedWork(db, clock);
+
+  /* Everything else, topic by topic. Goals and reviews read what came before,
+   * and the nights read all of it. */
+  await seedNutrition(db, clock, generator(20_261_228));
+  const { acneId } = await seedHealth(db, clock, generator(20_261_229));
+  await seedRoutines(db, clock, generator(20_261_230));
+  await seedSkin(db, clock, generator(20_261_231), acneId);
+  await seedDevices(db, clock, generator(20_261_232));
+  await seedSupport(db, clock);
+  await seedLife(db, clock);
+  await seedWorkLife(db, clock, generator(20_261_233));
+  await seedShopping(db, clock);
+  await seedGoals(db, clock);
+  await seedReviews(db, clock);
+  await seedQuestions(db, clock);
+  await seedNights(db, clock);
+  await publishTimeline(db, log, clock.on(TIMELINE_DAYS, 0));
 }
 
 /** Ninety mornings of weight, plus steps and resting heart rate. */
-async function seedBodyMetrics(db: Database, clock: Clock, random: () => number): Promise<void> {
+async function seedBodyMetrics(db: Database, clock: Clock, random: () => number, log: EventLog): Promise<void> {
   const inputs: ObservationInput[] = [];
   for (let daysAgo = 89; daysAgo >= 0; daysAgo -= 1) {
     const morning = clock.at(daysAgo, 7, 10 + Math.floor(random() * 30));
@@ -152,7 +123,7 @@ async function seedBodyMetrics(db: Database, clock: Clock, random: () => number)
       });
     }
   }
-  must(await captureObservations(db, inputs, ENVELOPE), 'body metrics');
+  log.observations(must(await captureObservations(db, inputs, ENVELOPE), 'body metrics').observations);
 }
 
 /** One daily supplement, so the medication register and adherence have something to show. */
@@ -189,13 +160,14 @@ async function seedDailyCloses(
   db: Database,
   clock: Clock,
   random: () => number,
+  log: EventLog,
   supplementId: string,
 ): Promise<void> {
   const notes = new Map<number, string>([
     [2, 'Long day at work, but the evening walk helped.'],
     [9, 'Slept badly before the presentation. Went fine in the end.'],
     [17, 'Great leg session. Knees felt solid.'],
-    [31, 'Weekend trip, no gym. Lots of walking instead.'],
+    [tripSaturday(clock), 'Up in the hills for the weekend. No gym, lots of walking.'],
     [44, 'Started the vitamin D routine properly this week.'],
   ]);
   const sleep = createSleepRepository(db);
@@ -218,9 +190,11 @@ async function seedDailyCloses(
       ...(note === undefined ? [] : [{ kind: 'note' as const, text: note }]),
     ];
 
-    must(
-      await recordDailyClose(db, { dayKey: clock.dayKey(daysAgo), zone: ZONE, answers }, ENVELOPE),
-      `close ${clock.dayKey(daysAgo)}`,
+    log.close(
+      must(
+        await recordDailyClose(db, { dayKey: clock.dayKey(daysAgo), zone: ZONE, answers }, ENVELOPE),
+        `close ${clock.dayKey(daysAgo)}`,
+      ),
     );
 
     // The same night on the sleep log, so /body/sleep agrees with the Close.
@@ -252,7 +226,7 @@ async function seedDailyCloses(
 }
 
 /** Eight weeks of a push / pull / legs split, three mornings a week, slowly progressing. */
-async function seedGym(db: Database, clock: Clock, random: () => number): Promise<void> {
+async function seedGym(db: Database, clock: Clock, random: () => number, log: EventLog): Promise<void> {
   const exercises = must(await createExerciseRepository(db).all(), 'exercise library');
   const byName = new Map(exercises.map((exercise) => [exercise.name, exercise.id]));
   const exercise = (name: string): string => {
@@ -267,6 +241,54 @@ async function seedGym(db: Database, clock: Clock, random: () => number): Promis
     { title: 'Legs', lifts: [['Back Squat', 70], ['Romanian Deadlift', 60], ['Standing Calf Raise', 40]] },
   ] as const;
 
+  /* The plan those sessions follow, and an older one it replaced. */
+  const writer = createProgramWriter(db);
+  const program = async (name: string, description: string, from: number, to: number | null): Promise<string> =>
+    must(
+      await writer.saveProgram(
+        must(
+          validateProgram({
+            id: id(),
+            name,
+            description,
+            startedAt: clock.on(from, 6),
+            endedAt: to === null ? null : clock.on(to, 6),
+            targetFrequency: 3,
+          }),
+          `program ${name}`,
+        ),
+      ),
+      `program ${name}`,
+    ).id;
+  await program('Full body, twice a week', 'Getting back into it.', 150, 60);
+  const programId = await program('Push, pull, legs', 'Three mornings a week. Add a little when every rep is clean.', 58, null);
+  must(await writer.activate(programId, clock.on(58, 6)), 'active program');
+  const blockIds: string[] = [];
+  for (const [orderIndex, day] of days.entries()) {
+    const block = must(
+      await writer.saveBlock(
+        must(
+          validateProgramBlock({
+            id: id(),
+            programId,
+            name: day.title,
+            orderIndex,
+            prescription: day.lifts.map(([name]) => ({
+              exerciseId: exercise(name),
+              sets: 3,
+              repRange: '6-8',
+              targetRpe: '8',
+              notes: null,
+            })),
+          }),
+          `block ${day.title}`,
+        ),
+      ),
+      `block ${day.title}`,
+    );
+    blockIds.push(block.id);
+  }
+
   let sessionIndex = 0;
   for (let daysAgo = 56; daysAgo >= 0; daysAgo -= 1) {
     if (![1, 3, 5].includes(clock.weekday(daysAgo))) continue; // Mon, Wed, Fri.
@@ -275,20 +297,22 @@ async function seedGym(db: Database, clock: Clock, random: () => number): Promis
 
     const day = days[sessionIndex % days.length];
     if (day === undefined) continue;
+    const programBlockId = blockIds[sessionIndex % days.length] ?? null;
     const week = Math.floor(sessionIndex / days.length);
     sessionIndex += 1;
 
     const session = must(
-      await startWorkoutSession(db, { id: id(), startedAt: isoFromMillis(startedAt), zone: ZONE, title: day.title }),
+      await startWorkoutSession(db, { id: id(), startedAt: isoFromMillis(startedAt), zone: ZONE, title: day.title, programId, programBlockId }),
       'gym session',
     );
+    log.workoutStarted(session);
 
     let order = 0;
     for (const [name, base] of day.lifts) {
       const load = base + week * 2.5;
       for (let set = 0; set < 3; set += 1) {
         const performedAt = isoFromMillis(startedAt + (order + 1) * 4 * 60_000);
-        must(
+        const logged = must(
           await logWorkoutSet(db, {
             sessionId: session.id,
             performedAt,
@@ -306,18 +330,21 @@ async function seedGym(db: Database, clock: Clock, random: () => number): Promis
           }, ENVELOPE),
           'gym set',
         );
+        log.setLogged(logged);
         order += 1;
       }
     }
 
-    must(
+    const endedAt = isoFromMillis(startedAt + 55 * 60_000);
+    const closed = must(
       await closeWorkoutSession(db, {
         sessionId: session.id,
-        endedAt: isoFromMillis(startedAt + 55 * 60_000),
+        endedAt,
         perceivedEffort: 7 + Math.round(random()),
       }, ENVELOPE),
       'gym session close',
     );
+    log.workoutCompleted(closed, endedAt);
   }
 }
 
@@ -577,13 +604,13 @@ async function seedMoney(db: Database, clock: Clock, random: () => number): Prom
 async function seedWork(db: Database, clock: Clock): Promise<void> {
   const work = createWorkRepository(db);
 
-  const project = async (name: string, description: string): Promise<string> => {
-    const valid = must(validateProject({ id: id(), name, description }), `project ${name}`);
+  const project = async (name: string, context: string, description: string): Promise<string> => {
+    const valid = must(validateProject({ id: id(), name, context, description }), `project ${name}`);
     return must(await work.createProject(valid), `project ${name}`).id;
   };
-  const api = await project('Payments API v2', 'Idempotent charges and a cleaner refund flow.');
-  const tracker = await project('Habit tracker side project', 'A small app to learn React Native properly.');
-  const talk = await project('Team tech talk', 'Twenty minutes on caching strategies.');
+  const api = await project('Payments API v2', 'Work', 'Idempotent charges and a cleaner refund flow.');
+  const tracker = await project('Habit tracker side project', 'Side project', 'A small app to learn React Native properly.');
+  const talk = await project('Team tech talk', 'Work', 'Twenty minutes on caching strategies.');
 
   /* [project, title, closed days ago or null when open, due in days when open] */
   const TASKS: readonly (readonly [string, string, number | null, number | null])[] = [
