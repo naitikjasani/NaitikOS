@@ -201,7 +201,12 @@ export function createInsightRepository(db: Database): InsightRepository {
          * it forever would let one dismissal silence a signal permanently.
          */
         const open = await tx
-          .select({ signature: insight.detectorVersion })
+          .select({
+            id: insight.id,
+            signature: insight.detectorVersion,
+            disposition: insight.disposition,
+            surfacedAt: insight.surfacedAt,
+          })
           .from(insight)
           .where(
             and(
@@ -209,33 +214,55 @@ export function createInsightRepository(db: Database): InsightRepository {
               sql`${insight.disposition} in ('new', 'seen', 'archived')`,
             ),
           );
-        const seen = new Set(open.flatMap((row) => (row.signature === null ? [] : [row.signature])));
+
+        /*
+         * A held row is not a shown one, so the two are kept apart.
+         *
+         * Counting it as already present is what a confirmation must not do:
+         * every confirmed finding was held first, so none would ever reach the
+         * inbox. The held row is promoted instead of joined by a second one.
+         */
+        const waiting = new Map<string, string>();
+        const seen = new Set<string>();
+        for (const row of open) {
+          if (row.signature === null) continue;
+          if (row.disposition === 'archived' && row.surfacedAt === null) waiting.set(row.signature, row.id);
+          else seen.add(row.signature);
+        }
 
         for (const finding of input.surfaced) {
           if (seen.has(finding.signature)) continue;
           seen.add(finding.signature);
-          const inserted = await tx
-            .insert(insight)
-            .values({
-              id: input.newId(),
-              method: finding.detector,
-              detectorVersion: finding.signature,
-              title: finding.headline,
-              /* `narrative` stays null. It is model-authored prose (§10.10) and
-               * no model has run — writing the detector's own `detail` into it
-               * would make a deterministic sentence indistinguishable from a
-               * generated one in the audit trail. */
-              narrative: null,
-              limitations: finding.doesNotProve,
-              confidence: finding.pValue === null ? null : (1 - finding.pValue).toFixed(4),
-              pValue: finding.pValue === null ? null : finding.pValue.toFixed(6),
-              effectSize: numericEffect(finding.effect),
-              disposition: 'new',
-              surfacedAt: input.nowIso,
-            })
-            .returning({ id: insight.id });
 
-          const row = inserted[0];
+          const heldId = waiting.get(finding.signature);
+          waiting.delete(finding.signature);
+
+          const values = {
+            method: finding.detector,
+            detectorVersion: finding.signature,
+            title: finding.headline,
+            /* `narrative` stays null. It is model-authored prose (§10.10) and
+             * no model has run — writing the detector's own `detail` into it
+             * would make a deterministic sentence indistinguishable from a
+             * generated one in the audit trail. */
+            narrative: null,
+            limitations: finding.doesNotProve,
+            confidence: finding.pValue === null ? null : (1 - finding.pValue).toFixed(4),
+            pValue: finding.pValue === null ? null : finding.pValue.toFixed(6),
+            effectSize: numericEffect(finding.effect),
+            disposition: 'new' as const,
+            surfacedAt: input.nowIso,
+          };
+          const written =
+            heldId === undefined
+              ? await tx.insert(insight).values({ id: input.newId(), ...values }).returning({ id: insight.id })
+              : await tx
+                  .update(insight)
+                  .set({ ...values, updatedAt: sql`now()` })
+                  .where(eq(insight.id, heldId))
+                  .returning({ id: insight.id });
+
+          const row = written[0];
           if (row === undefined) continue;
           surfaced += 1;
 
@@ -255,6 +282,17 @@ export function createInsightRepository(db: Database): InsightRepository {
         for (const finding of input.held) {
           if (seen.has(finding.signature)) continue;
           seen.add(finding.signature);
+
+          /* Held again means the earlier hold fell outside the window, so it
+           * can no longer confirm anything. Retire it, or it would block this
+           * signature for good. */
+          const expiredId = waiting.get(finding.signature);
+          if (expiredId !== undefined) {
+            await tx
+              .update(insight)
+              .set({ deletedAt: input.nowIso, deleteReason: 'Held again after the confirmation window passed.' })
+              .where(eq(insight.id, expiredId));
+          }
 
           const inserted = await tx
             .insert(insight)

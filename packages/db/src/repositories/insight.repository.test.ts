@@ -155,6 +155,27 @@ suite('insight repository', () => {
     expect(evidence[0]?.['n']).toBe(1);
   });
 
+  it('moves a held finding into the inbox once a later night confirms it', async () => {
+    if (db === undefined) return;
+    const insights = createInsightRepository(db);
+
+    await insights.recordNight({ surfaced: [], held: [finding()], nowIso: '2026-12-01T22:00:00.000Z', newId });
+    const confirmed = await insights.recordNight({
+      surfaced: [finding({ confidence: 'confirmed' })],
+      held: [],
+      nowIso: '2026-12-02T22:00:00.000Z',
+      newId,
+    });
+    expect(confirmed).toMatchObject({ value: { surfaced: 1, held: 0 } });
+
+    /* One row for the finding, not a hidden one beside a shown one. */
+    const inbox = await insights.inbox();
+    const all = await insights.all();
+    if (!isOk(inbox) || !isOk(all)) throw new Error('the inbox could not be read');
+    expect(inbox.value).toHaveLength(1);
+    expect(all.value).toHaveLength(1);
+  });
+
   it('does not duplicate an insight when the nightly job is re-run', async () => {
     if (db === undefined) return;
     const insights = createInsightRepository(db);
