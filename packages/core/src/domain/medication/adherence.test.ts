@@ -55,6 +55,10 @@ describe('medicationLabel', () => {
     expect(medicationLabel(venlafaxine)).toBe('Venlafaxine XR 150 mg');
   });
 
+  it('drops the trailing zeros a stored strength comes back with', () => {
+    expect(medicationLabel({ ...venlafaxine, strength: '37.500000' })).toBe('Venlafaxine XR 37.5 mg');
+  });
+
   it('falls back to the substance and omits an absent strength', () => {
     expect(
       medicationLabel({ ...venlafaxine, brandName: null, strength: null, strengthUnit: null }),

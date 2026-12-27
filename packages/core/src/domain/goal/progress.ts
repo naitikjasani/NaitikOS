@@ -32,6 +32,7 @@ import type { LinearFit, ProjectedPoint } from '../../statistics/trend';
 import { MAX_PROJECTION_DAYS, MIN_TREND_POINTS, linearTrend, projectForward, trendBand } from '../../statistics/trend';
 import type { DailyBand } from '../../statistics/types';
 import { dayKeyIndex, shiftDayKey } from '../../temporal/instant';
+import { formatDay } from '../health/appointment';
 import type { GoalTarget } from './target';
 
 /** Days in a week. Named because a rate is quoted per week, never per day. */
@@ -252,6 +253,6 @@ export function explainProgress(progress: GoalProgress, target: GoalTarget): str
     return `Fitted slope is ${rate} ${target.unit}/week over ${n}.`;
   }
 
-  const arrival = progress.projectedAt === null ? 'The line does not reach it.' : `Line reaches it around ${progress.projectedAt}.`;
+  const arrival = progress.projectedAt === null ? 'The line does not reach it.' : `Line reaches it around ${formatDay(progress.projectedAt) ?? progress.projectedAt}.`;
   return `${arrival} Fitted over ${n}.`;
 }

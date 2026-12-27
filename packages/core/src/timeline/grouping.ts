@@ -29,6 +29,29 @@ import {
 import type { TimelineEntry, TimelineGroup, TimelineGrouping } from './types';
 
 /**
+ * One day formatter per zone, kept.
+ *
+ * Building an `Intl.DateTimeFormat` costs far more than using one, and
+ * {@link dayKeyInZone} runs once per row per day in the adherence windows. The
+ * formatter carries no state between calls, and an unknown zone throws before
+ * anything is stored.
+ */
+const DAY_FORMATTERS = new Map<string, Intl.DateTimeFormat>();
+
+function dayFormatter(zone: string): Intl.DateTimeFormat {
+  const kept = DAY_FORMATTERS.get(zone);
+  if (kept !== undefined) return kept;
+  const built = new Intl.DateTimeFormat('en-CA', {
+    timeZone: zone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
+  DAY_FORMATTERS.set(zone, built);
+  return built;
+}
+
+/**
  * The `YYYY-MM-DD` a timestamp falls on in a given zone.
  *
  * Uses `Intl` rather than arithmetic on offsets, because an offset is not a
@@ -53,12 +76,7 @@ export function dayKeyInZone(instant: string, zone: string): string {
   if (parsed === null) return fallback;
 
   try {
-    return new Intl.DateTimeFormat('en-CA', {
-      timeZone: zone,
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).format(parsed);
+    return dayFormatter(zone).format(parsed);
   } catch {
     // An unrecognised IANA zone. `Intl` throws rather than falling back.
     return fallback;

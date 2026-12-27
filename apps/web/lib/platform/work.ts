@@ -179,7 +179,9 @@ export async function loadProjects(db: Database): Promise<Result<ProjectBoard, D
 
   const [projects, tasks, career] = await Promise.all([
     work.projects(),
-    work.tasks(),
+    // From the beginning: with no date it returns open tasks only, and every
+    // project then says it has finished none.
+    work.tasks('1970-01-01'),
     work.careerEntries(500),
   ]);
   if (!projects.ok) return projects;

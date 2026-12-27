@@ -29,6 +29,7 @@ import { PageSections } from '@/components/page';
 import type { GoalDetail } from '@/lib/platform/goals';
 import { closeGoal } from '../services/goalClient';
 import { displayDay } from '@/lib/format/day';
+import { metricName } from '@/lib/format/metric';
 
 /**
  * `/life/goals/:id` — the target, the trajectory, and the evidence.
@@ -207,13 +208,13 @@ function TargetSection({
   ];
 
   const data: ChartData = {
-    series: [{ id: target.id, label: target.metricKey, slot: 1, ...(target.unit === '' ? {} : { unit: target.unit }), points }],
+    series: [{ id: target.id, label: metricName(target.metricKey), slot: 1, ...(target.unit === '' ? {} : { unit: target.unit }), points }],
     /* The target as a horizontal reference is deliberately *not* an annotation:
        §8.9(2)'s annotations are events on the time axis (medication starts,
        travel), and a value line is a different object. It is stated in words
        above the chart instead of being drawn as one. */
     yAxis: {
-      label: target.metricKey,
+      label: metricName(target.metricKey),
       ...(target.unit === '' ? {} : { unit: target.unit }),
       zeroBaseline: false,
       ...(points.length === 0 ? {} : { min: Math.min(...points.map((point) => point.lower)) * 0.98 }),
@@ -224,7 +225,7 @@ function TargetSection({
     <Stack gap="3">
       <Inline justify="between" align="center" wrap>
         <Text role="body" as="span">
-          {target.metricKey} — {describeTarget(target)}
+          {metricName(target.metricKey)}: {describeTarget(target)}
         </Text>
         <Badge tone={progress.status === 'away' ? 'caution' : progress.status === 'met' || progress.status === 'on_track' ? 'accent' : 'neutral'}>
           {PROGRESS_STATUS_LABELS[progress.status]}
@@ -237,7 +238,7 @@ function TargetSection({
       </Text>
 
       {points.length >= 2 ? (
-        <TrendChart title={target.metricKey} data={data} caveat={TREND_CAVEAT} />
+        <TrendChart title={metricName(target.metricKey)} data={data} caveat={TREND_CAVEAT} />
       ) : (
         <Card variant="flat">
           <CardBody>

@@ -16,6 +16,7 @@ import {
 import { PageSections } from '@/components/page';
 import type { TimelineDay } from '@/lib/platform/timeline-day';
 import { displayDay } from '@/lib/format/day';
+import { entryTitle } from '../services/entries';
 
 /**
  * `/timeline/:date` — one day, fully expanded.
@@ -124,7 +125,7 @@ function Group({ group, zone }: { readonly group: TimelineGroup; readonly zone: 
                   <Text role="caption" tone="tertiary">
                     {timeOf(entry, zone)}
                   </Text>
-                  <Text role="body">{entry.title}</Text>
+                  <Text role="body">{entryTitle(entry)}</Text>
                   {/* §8.2 forbids colour as the only carrier of meaning, and
                       clinical is the one distinction here that matters. */}
                   {entry.clinical && <Badge tone="accent">Clinical</Badge>}

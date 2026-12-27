@@ -134,7 +134,7 @@ export function NutritionOverviewScreen({ overview }: NutritionOverviewScreenPro
                     {/* The status is a word, in the default tone: a macro short of
                         target is not an alert (§8.2). */}
                     <Text role="caption" tone="tertiary">
-                      {TARGET_STATUS_LABELS[evaluation.status]} of{' '}
+                      {TARGET_STATUS_LABELS[evaluation.status]} · target{' '}
                       {formatMeasured(toQuantityString(evaluation.target))} {evaluation.unit}
                       {evaluation.hasBand ? '' : ' · no band set'}
                     </Text>

@@ -79,6 +79,27 @@ export function isIanaZone(zone: string): boolean {
  * Local day boundaries
  * ---------------------------------------------------------------------- */
 
+/** One formatter per zone: building one costs far more than using it. */
+const WALL_CLOCK_FORMATTERS = new Map<string, Intl.DateTimeFormat>();
+
+function wallClockFormatter(zone: string): Intl.DateTimeFormat {
+  const kept = WALL_CLOCK_FORMATTERS.get(zone);
+  if (kept !== undefined) return kept;
+  // Throws `RangeError` for an unknown zone, before anything is stored.
+  const built = new Intl.DateTimeFormat('en-CA', {
+    timeZone: zone,
+    hour12: false,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+  WALL_CLOCK_FORMATTERS.set(zone, built);
+  return built;
+}
+
 /**
  * The zone's UTC offset at a given instant, in milliseconds.
  *
@@ -91,16 +112,7 @@ export function isIanaZone(zone: string): boolean {
 function zoneOffsetMs(zone: string, instant: Date): number | null {
   let parts: Intl.DateTimeFormatPart[];
   try {
-    parts = new Intl.DateTimeFormat('en-CA', {
-      timeZone: zone,
-      hour12: false,
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    }).formatToParts(instant);
+    parts = wallClockFormatter(zone).formatToParts(instant);
   } catch {
     return null;
   }

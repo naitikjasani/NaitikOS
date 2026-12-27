@@ -7,6 +7,7 @@ import { Badge, Card, CardBody, Divider, Inline, Stack, Text } from '@naitikos/d
 import { PageSections } from '@/components/page';
 import type { InsightEvidenceRow, InsightRow } from '@/lib/platform/insights';
 import { displayDay } from '@/lib/format/day';
+import { displayDecimal } from '@/lib/format/decimal';
 
 /**
  * `/insights/:id` — §3.2's "evidence, method, confidence".
@@ -70,7 +71,7 @@ export function InsightDetailScreen({ insight, evidence }: InsightDetailScreenPr
         <CardBody>
           <Stack gap="2">
             <Row label="Method" value={insight.method} />
-            {insight.effectSize !== null && <Row label="Effect size" value={insight.effectSize} />}
+            {insight.effectSize !== null && <Row label="Effect size" value={displayDecimal(insight.effectSize)} />}
             {insight.pValue !== null && (
               <Row label="p-value" value={Number(insight.pValue).toPrecision(3)} />
             )}

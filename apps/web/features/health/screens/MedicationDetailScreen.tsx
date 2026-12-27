@@ -5,6 +5,7 @@ import { AdherenceGrid, Badge, Card, CardBody, Inline, Stack, Text } from '@nait
 import { PageSections } from '@/components/page';
 import type { DosePeriod, MedicationDetail } from '@/lib/platform/medication';
 import { displayDay } from '@/lib/format/day';
+import { displayDecimal } from '@/lib/format/decimal';
 
 /**
  * `/body/health/medications/:id` — one medication, its dose history, and the
@@ -238,7 +239,7 @@ function DoseRow({ period }: { readonly period: DosePeriod }): ReactNode {
     <Inline gap="3" justify="between" align="baseline" as="li">
       <Stack gap="0">
         <Text role="body" as="span">
-          {period.dose} {period.doseUnit}
+          {displayDecimal(period.dose)} {period.doseUnit}
           <Text role="body-sm" tone="secondary" as="span">
             {' '}
             · {period.frequency.replaceAll('_', ' ')}

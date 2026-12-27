@@ -85,7 +85,10 @@ export type MedicationEvent = {
 export function medicationLabel(medication: Medication): string {
   const name = medication.brandName ?? medication.substance;
   if (medication.strength === null || medication.strengthUnit === null) return name;
-  return `${name} ${medication.strength} ${medication.strengthUnit}`;
+  // The column is NUMERIC, so 5 mg is stored, and read back, as `5.000000`.
+  const strength = parseDecimal(medication.strength);
+  const shown = strength === null ? medication.strength : formatDecimal(strength, { trim: true });
+  return `${name} ${shown} ${medication.strengthUnit}`;
 }
 
 /* -------------------------------------------------------------------------

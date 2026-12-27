@@ -19,6 +19,7 @@ import {
 
 import { PageSections, SectionLinks } from '@/components/page';
 import type { InsightRow } from '@/lib/platform/insights';
+import { displayDecimal } from '@/lib/format/decimal';
 import { setDisposition } from '../services/insightClient';
 
 /**
@@ -135,7 +136,7 @@ export function InsightInboxScreen({
                   <Inline gap="3" wrap>
                     {insight.effectSize !== null && (
                       <Text role="caption" tone="tertiary">
-                        effect {insight.effectSize}
+                        effect {displayDecimal(insight.effectSize)}
                       </Text>
                     )}
                     {insight.pValue !== null && (

@@ -15,6 +15,7 @@ import {
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
+import { metricName } from '@/lib/format/metric';
 import type { GoalReview } from '@/lib/platform/goals';
 
 /**
@@ -87,7 +88,7 @@ export function GoalReviewScreen({ review }: { readonly review: GoalReview }): R
                 </Inline>
 
                 <Text role="caption" tone="tertiary">
-                  {line.target.metricKey} — {describeTarget(line.target)}
+                  {metricName(line.target.metricKey)}: {describeTarget(line.target)}
                 </Text>
 
                 <Text role="body-sm" tone="secondary">

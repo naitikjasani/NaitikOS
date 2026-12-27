@@ -28,6 +28,7 @@ import {
 } from '@naitikos/design-system';
 
 import { PageSections } from '@/components/page';
+import { displayDay } from '@/lib/format/day';
 import type { PlacesBoard } from '@/lib/platform/social';
 import { savePlace, saveTrip, saveVisit } from '../services/socialClient';
 
@@ -100,7 +101,7 @@ export function PlacesScreen({ board }: { readonly board: PlacesBoard }): ReactN
             <Text role="caption" tone="tertiary">
               {current === null ?
                 'No visit covers today, so this system does not know where you are. A day with no record is not counted as travel either way.'
-              : `Since ${board.currentVisit?.arrivedOn ?? ''}. Days away are what other pages consult before calling a disrupted fortnight a finding.`
+              : `Since ${displayDay(board.currentVisit?.arrivedOn ?? '')}. Days away are what other pages consult before calling a disrupted fortnight a finding.`
               }
             </Text>
           </Stack>
@@ -117,9 +118,9 @@ export function PlacesScreen({ board }: { readonly board: PlacesBoard }): ReactN
               {board.overlaps.map((overlap) => (
                 <Text key={`${overlap.earlier.id}-${overlap.later.id}`} role="body-sm" tone="critical">
                   {byId.get(overlap.earlier.placeId)?.name ?? 'Somewhere'} (
-                  {overlap.earlier.arrivedOn}–{overlap.earlier.departedOn ?? 'open'}) overlaps{' '}
-                  {byId.get(overlap.later.placeId)?.name ?? 'somewhere'} ({overlap.later.arrivedOn}–
-                  {overlap.later.departedOn ?? 'open'}).
+                  {displayDay(overlap.earlier.arrivedOn)}–{overlap.earlier.departedOn === null ? 'open' : displayDay(overlap.earlier.departedOn)}) overlaps{' '}
+                  {byId.get(overlap.later.placeId)?.name ?? 'somewhere'} ({displayDay(overlap.later.arrivedOn)}–
+                  {overlap.later.departedOn === null ? 'open' : displayDay(overlap.later.departedOn)}).
                 </Text>
               ))}
               <Text role="caption" tone="tertiary">
@@ -204,8 +205,8 @@ export function PlacesScreen({ board }: { readonly board: PlacesBoard }): ReactN
                   <Stack gap="0">
                     <Text role="body">{trip.title}</Text>
                     <Text role="caption" tone="tertiary">
-                      {TRIP_PURPOSE_LABELS[trip.purpose]} · {trip.startedOn}
-                      {trip.endedOn === null ? ' — ongoing' : ` to ${trip.endedOn}`}
+                      {TRIP_PURPOSE_LABELS[trip.purpose]} · {displayDay(trip.startedOn)}
+                      {trip.endedOn === null ? ' — ongoing' : ` to ${displayDay(trip.endedOn)}`}
                     </Text>
                   </Stack>
                 </Inline>
@@ -226,12 +227,12 @@ function VisitRow({ visit, placeName }: { readonly visit: Visit; readonly placeN
       <Stack gap="0">
         <Text role="body">{placeName}</Text>
         <Text role="caption" tone="tertiary">
-          {visit.arrivedOn}
-          {visit.departedOn === null ? ' — still there' : ` to ${visit.departedOn}`}
+          {displayDay(visit.arrivedOn)}
+          {visit.departedOn === null ? ' — still there' : ` to ${displayDay(visit.departedOn)}`}
         </Text>
       </Stack>
       <Text role="body-sm" tone="secondary">
-        {nights === null ? 'open' : nights === 0 ? 'day trip' : `${String(nights)} nights`}
+        {nights === null ? 'open' : nights === 0 ? 'day trip' : `${String(nights)} night${nights === 1 ? '' : 's'}`}
       </Text>
     </Inline>
   );

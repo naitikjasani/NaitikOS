@@ -33,6 +33,7 @@ import { PageSections } from '@/components/page';
 import type { GoalsOverview } from '@/lib/platform/goals';
 import { createGoal, type GoalTargetDraft } from '../services/goalClient';
 import { displayDay } from '@/lib/format/day';
+import { metricName } from '@/lib/format/metric';
 
 /**
  * `/life/goals` — §4.10.
@@ -147,7 +148,7 @@ export function GoalsScreen({ overview }: { readonly overview: GoalsOverview }):
                         <Stack gap="1" key={target.id}>
                           <Inline justify="between" align="center" wrap>
                             <Text role="body-sm" as="span">
-                              {target.metricKey} — {describeTarget(target)}
+                              {metricName(target.metricKey)}: {describeTarget(target)}
                             </Text>
                             <Badge tone={toneFor(progress)}>{PROGRESS_STATUS_LABELS[progress.status]}</Badge>
                           </Inline>

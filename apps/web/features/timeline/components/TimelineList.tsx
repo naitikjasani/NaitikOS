@@ -22,18 +22,18 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import {
   Badge,
-  Card,
-  CardBody,
   EmptyState,
   ErrorState,
-  Inline,
+  ListGroup,
+  ListRow,
   LoadingState,
   Stack,
   Text,
-  CardGroup,
 } from '@naitikos/design-system';
 
+import { displayDay } from '@/lib/format/day';
 import { queryKeys } from '@/lib/query/QueryProvider';
+import { entryGlyph, entryTitle, withoutRepeats } from '../services/entries';
 
 type TimelineEntryView = {
   readonly eventId: string;
@@ -121,37 +121,28 @@ export function TimelineList({ grouping = 'day', limit = 50 }: TimelineListProps
           <Text role="title-3" as="h2">
             {grouping === 'day' ?
               <Link className="nos-inline-link" href={`/timeline/${group.key}`}>
-                {group.label}
+                {displayDay(group.key)}
               </Link>
             : group.label}
           </Text>
 
-          <CardGroup as="ul">
-            {group.entries.map((entry) => (
-              <Card key={entry.eventId} variant="outlined" as="li">
-                <CardBody>
-                  <Stack gap="1">
-                    <Inline gap="2">
-                      <Text role="body">{entry.title}</Text>
-                      {/*
-                        §8.2 forbids colour as the only carrier of meaning, and
-                        the clinical flag is the one distinction here that
-                        actually matters — so it is a labelled badge rather than
-                        a tint.
-                      */}
-                      {entry.clinical && <Badge tone="accent">Clinical</Badge>}
-                    </Inline>
-
-                    {entry.detail !== null && (
-                      <Text role="body-sm" tone="secondary">
-                        {entry.detail}
-                      </Text>
-                    )}
-                  </Stack>
-                </CardBody>
-              </Card>
-            ))}
-          </CardGroup>
+          <ListGroup label={group.label}>
+            {withoutRepeats(group.entries).map((entry) => {
+              const { icon, pillar } = entryGlyph(entry.eventType);
+              return (
+                <ListRow
+                  key={entry.eventId}
+                  icon={icon}
+                  {...(pillar === undefined ? {} : { pillar })}
+                  title={entryTitle(entry)}
+                  {...(entry.detail === null ? {} : { detail: entry.detail })}
+                  /* §8.2 forbids colour as the only carrier of meaning, so the
+                     clinical flag is a labelled badge rather than a tint. */
+                  {...(entry.clinical ? { value: <Badge tone="accent">Clinical</Badge> } : {})}
+                />
+              );
+            })}
+          </ListGroup>
         </Stack>
       ))}
 
