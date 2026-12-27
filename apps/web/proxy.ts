@@ -233,6 +233,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
  * The demo deployment's proxy (lib/demo/mode.ts): no session to refresh, no
  * sign-in to send anyone to. `/` and the auth pages go straight to Today, and
  * the routes that need a real account or service answer 403 with a reason.
+ * The sign-in page itself can be looked at; its form gets that same 403.
  * Security headers and the CSRF seed are the same as production's.
  */
 function demoProxy(request: NextRequest, nonce: string): NextResponse {
@@ -249,7 +250,7 @@ function demoProxy(request: NextRequest, nonce: string): NextResponse {
     );
   }
 
-  if (pathname === '/' || pathname.startsWith('/auth')) {
+  if (pathname === '/' || (pathname.startsWith('/auth') && pathname !== SIGN_IN_PATH)) {
     return withSecurity(NextResponse.redirect(new URL(DEFAULT_AUTHENTICATED_PATH, request.url)), nonce);
   }
 

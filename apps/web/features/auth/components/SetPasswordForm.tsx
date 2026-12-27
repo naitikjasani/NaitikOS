@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { passwordSchema } from '@naitikos/api';
-import { Button, Card, CardBody, Stack, Text, TextField } from '@naitikos/design-system';
+import { Button, Card, CardBody, Icon, Stack, Text, TextField } from '@naitikos/design-system';
 
 import { createBrowserSupabase } from '@/lib/supabase/clients';
 
@@ -39,16 +39,10 @@ export function SetPasswordForm(): ReactNode {
   }
 
   return (
-    <Card variant="raised">
+    <Card>
       <CardBody>
         <form onSubmit={(event) => void submit(event)}>
           <Stack gap="4">
-            <Text role="title-2" as="h1">
-              Set your password
-            </Text>
-            <Text role="body-sm" tone="secondary">
-              Your invitation is accepted. Choose a password so you can sign in again later.
-            </Text>
             <TextField
               label="Password"
               type="password"
@@ -64,15 +58,16 @@ export function SetPasswordForm(): ReactNode {
               onChange={(event) => setConfirmation(event.target.value)}
             />
             {problem !== null ? (
-              <div role="alert">
-                <Text role="body-sm">{problem}</Text>
+              <div role="alert" className="auth-alert">
+                <Icon name="status.error" label={null} size="md" />
+                <Text role="body-sm" className="auth-alert__body">
+                  {problem}
+                </Text>
               </div>
             ) : null}
-            <div>
-              <Button type="submit" disabled={busy}>
-                {busy ? 'Saving…' : 'Save password'}
-              </Button>
-            </div>
+            <Button type="submit" fullWidth isLoading={busy}>
+              {busy ? 'Saving…' : 'Save password'}
+            </Button>
           </Stack>
         </form>
       </CardBody>

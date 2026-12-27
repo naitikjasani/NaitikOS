@@ -13,8 +13,8 @@
  */
 
 import type { ReactNode } from 'react';
-import { Card, CardBody, Stack, Text } from '@naitikos/design-system';
 
+import { PublicShell } from '@/components/shell/PublicShell';
 import { ConfirmLinkButton } from './ConfirmLinkButton';
 
 export const metadata = { title: 'Finish setting up · Ekayu', robots: { index: false, follow: false } };
@@ -36,24 +36,15 @@ export default async function ConfirmLinkPage({
   const valid = tokenHash !== null && (type === 'invite' || type === 'magiclink');
 
   return (
-    <main className="auth-shell" id="main">
-      <Card className="auth-card">
-        <CardBody>
-          <Stack gap="6">
-            <Stack gap="2">
-              <Text role="title-1" as="h1">
-                {valid ? 'Finish setting up Ekayu' : 'Sign-in problem'}
-              </Text>
-              <Text role="body" tone="secondary">
-                {valid
-                  ? 'Continue to sign in and choose your password. This link works once.'
-                  : 'That link is incomplete. Ask the person who sent it for a new one.'}
-              </Text>
-            </Stack>
-            {valid ? <ConfirmLinkButton tokenHash={tokenHash} type={type} inviteToken={inviteToken} /> : null}
-          </Stack>
-        </CardBody>
-      </Card>
-    </main>
+    <PublicShell
+      title={valid ? 'Finish setting up Ekayu' : 'Sign-in problem'}
+      description={
+        valid
+          ? 'Continue to sign in and choose your password. This link works once.'
+          : 'That link is incomplete. Ask the person who sent it for a new one.'
+      }
+    >
+      {valid ? <ConfirmLinkButton tokenHash={tokenHash} type={type} inviteToken={inviteToken} /> : null}
+    </PublicShell>
   );
 }

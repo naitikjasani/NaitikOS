@@ -8,8 +8,9 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { Button, Card, CardBody, Stack, Text } from '@naitikos/design-system';
+import { Button } from '@naitikos/design-system';
 
+import { PublicShell } from '@/components/shell/PublicShell';
 import { SIGN_IN_PATH } from '@/lib/auth/routes';
 
 export const metadata = { title: 'Sign-in problem · Ekayu' };
@@ -36,33 +37,15 @@ export default async function AuthErrorPage({
       : 'Sign-in could not be completed.';
 
   return (
-    <main className="auth-shell" id="main">
-      <Card className="auth-card">
-        <CardBody>
-          <Stack gap="6">
-            <Stack gap="2">
-              <Text role="title-1" as="h1">
-                Sign-in problem
-              </Text>
-              {/* The ARIA role goes on the wrapper — `Text`'s `role` is typography. */}
-              <div role="alert">
-                <Text role="body" tone="secondary">
-                  {message}
-                </Text>
-              </div>
-            </Stack>
-
-            {/*
-              `asChild` so this stays an anchor. A `<button>` that navigates
-              breaks middle-click, "open in new tab", and the browser's own link
-              affordances — which is exactly why `Button` has the prop.
-            */}
-            <Button asChild variant="primary" fullWidth>
-              <Link href={SIGN_IN_PATH}>Back to sign in</Link>
-            </Button>
-          </Stack>
-        </CardBody>
-      </Card>
-    </main>
+    <PublicShell title="Sign-in problem" description={<span role="alert">{message}</span>}>
+      {/*
+        `asChild` so this stays an anchor. A `<button>` that navigates breaks
+        middle-click, "open in new tab", and the browser's own link affordances,
+        which is exactly why `Button` has the prop.
+      */}
+      <Button asChild variant="primary" fullWidth>
+        <Link href={SIGN_IN_PATH}>Back to sign in</Link>
+      </Button>
+    </PublicShell>
   );
 }

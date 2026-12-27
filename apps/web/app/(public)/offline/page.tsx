@@ -14,7 +14,9 @@
  */
 
 import type { ReactNode } from 'react';
-import { Card, CardBody, Stack, Text } from '@naitikos/design-system';
+import { Text } from '@naitikos/design-system';
+
+import { PublicShell } from '@/components/shell/PublicShell';
 
 export const metadata = { title: 'Offline · Ekayu' };
 
@@ -27,26 +29,14 @@ export const dynamic = 'force-static';
 
 export default function OfflinePage(): ReactNode {
   return (
-    <main className="auth-shell" id="main">
-      <Card className="auth-card">
-        <CardBody>
-          <Stack gap="4">
-            <Text role="title-1" as="h1">
-              No connection
-            </Text>
-
-            <Text role="body" tone="secondary">
-              Anything you recorded is stored on this device and will sync by itself. Nothing has
-              been lost.
-            </Text>
-
-            <Text role="body-sm" tone="tertiary">
-              This page is the only one available offline — the rest read your record, which lives
-              on the server.
-            </Text>
-          </Stack>
-        </CardBody>
-      </Card>
-    </main>
+    <PublicShell
+      title="No connection"
+      description="Anything you recorded is stored on this device and will sync by itself. Nothing has been lost."
+    >
+      <Text role="body-sm" tone="tertiary">
+        This is the only page that works offline. The rest read your record, which lives on the
+        server.
+      </Text>
+    </PublicShell>
   );
 }

@@ -25,7 +25,7 @@ import { useRouter } from 'next/navigation';
 import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { emailSchema, signInRequestSchema } from '@naitikos/api';
 import { AUTH_STRATEGIES, STRATEGY_REGISTRY, enabledStrategies } from '@naitikos/core';
-import { Button, IconButton, Stack, Text, TextField } from '@naitikos/design-system';
+import { Button, Icon, IconButton, Stack, Text, TextField } from '@naitikos/design-system';
 
 import { signIn, type AuthClientError } from '../services/authClient';
 
@@ -276,8 +276,9 @@ export function SignInForm({ redirectTo }: SignInFormProps): ReactNode {
            * forbids information by colour alone.
            */
           <div role="alert" id={errorId} className="auth-alert">
-            <Stack gap="2">
-              <Text role="body-sm" tone="critical">
+            <Icon name="status.error" label={null} size="md" />
+            <Stack gap="2" className="auth-alert__body">
+              <Text role="body-sm">
                 {failure.message}
               </Text>
 
@@ -400,28 +401,30 @@ export function SignInForm({ redirectTo }: SignInFormProps): ReactNode {
           anything else does.
         */}
         <details className="auth-recovery">
-          <summary className="auth-recovery__summary">Trouble signing in?</summary>
+          <summary className="auth-recovery__summary">
+            <Text role="body-sm" tone="inherit" as="span">
+              Trouble signing in?
+            </Text>
+          </summary>
 
           <Stack gap="3" className="auth-recovery__body">
             <Text role="body-sm" tone="secondary">
-              There is no password reset from this screen yet. Until there is, reset the password
-              from your auth provider&rsquo;s dashboard — the same place the account lives.
+              <strong>Same message twice?</strong> Reload the page, then try again. Sign-in can
+              expire while a tab is left open.
+            </Text>
+
+            <Text role="body-sm" tone="secondary">
+              <strong>Forgot your password?</strong> It can&rsquo;t be reset from this page yet.
+              Whoever runs this app can reset it from the dashboard where the accounts live.
             </Text>
 
             {pending.length > 0 && (
               <Text role="body-sm" tone="secondary">
+                <strong>Looking for another way in?</strong>{' '}
                 {pending.map((strategy) => strategy.label).join(' and ')}{' '}
-                {pending.length === 1 ? 'is' : 'are'} the intended way in and{' '}
-                {pending.length === 1 ? 'is' : 'are'} not enabled — both need configuration on the
-                auth provider that this deployment does not have.
+                {pending.length === 1 ? 'is' : 'are'} not switched on yet.
               </Text>
             )}
-
-            <Text role="body-sm" tone="tertiary">
-              If the page refuses you twice with the same message and you are certain of the
-              password, reload once before trying again: the most common cause is a sign-in token
-              that expired while the tab was open.
-            </Text>
           </Stack>
         </details>
       </Stack>
