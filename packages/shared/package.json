@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "description": "Universal utilities. Framework-free, domain-free, portable.",
   "exports": {
     ".": "./src/index.ts",

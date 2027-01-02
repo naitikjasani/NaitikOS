@@ -5,8 +5,6 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { passwordSchema } from '@naitikos/api';
 import { Button, Card, CardBody, Icon, Stack, Text, TextField } from '@naitikos/design-system';
 
-import { createBrowserSupabase } from '@/lib/supabase/clients';
-
 export function SetPasswordForm(): ReactNode {
   const router = useRouter();
   const [password, setPassword] = useState('');
@@ -28,6 +26,11 @@ export function SetPasswordForm(): ReactNode {
     }
 
     setBusy(true);
+    // Loaded on submit, not with the page. This is the only browser-side use of
+    // the Supabase client, and importing it at the top put the whole client
+    // (auth, realtime, storage: about 60 KB compressed) on every page that
+    // reaches `@/features/auth`, sign-in and the app shell included.
+    const { createBrowserSupabase } = await import('@/lib/supabase/clients');
     const { error } = await createBrowserSupabase().auth.updateUser({ password: parsed.data });
     setBusy(false);
     if (error !== null) {

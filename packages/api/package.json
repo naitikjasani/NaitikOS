@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "description": "Contracts and transport. Zod schemas imported by both sides, error mapping, middleware, guards.",
   "exports": {
     ".": "./src/index.ts",

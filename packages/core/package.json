@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "description": "The durable layer. Domain model, invariants, statistics. Zero framework imports.",
   "exports": {
     ".": "./src/index.ts",

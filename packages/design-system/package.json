@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "description": "Tokens, primitives, and components. Domain-agnostic: it renders values, it does not know what a medication is.",
   "exports": {
     ".": "./src/index.ts",
