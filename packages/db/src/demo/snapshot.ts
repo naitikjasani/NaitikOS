@@ -219,20 +219,32 @@ export async function shiftDemoDates(client: SnapshotQuerier, days: number): Pro
     throw new Error(`Demo snapshot: cannot shift by ${String(days)} days.`);
   if (days === 0) return;
 
+  // pg_catalog rather than information_schema: the same facts, and reading
+  // them through the information_schema views took as long as the rewrite.
   const columns = (
     await client.query<Column>(`
-      SELECT c.table_schema, c.table_name, c.column_name, c.data_type, c.is_generated, c.identity_generation
-      FROM information_schema.columns c
-      JOIN information_schema.tables t USING (table_schema, table_name)
-      WHERE t.table_type = 'BASE TABLE' AND c.table_schema NOT IN ('pg_catalog', 'information_schema')
+      SELECT n.nspname AS table_schema, c.relname AS table_name, a.attname AS column_name,
+             CASE base.typname
+               WHEN 'timestamptz' THEN 'timestamp with time zone'
+               WHEN 'timestamp' THEN 'timestamp without time zone'
+               WHEN 'varchar' THEN 'character varying'
+               ELSE base.typname
+             END AS data_type,
+             CASE WHEN a.attgenerated = 's' THEN 'ALWAYS' ELSE 'NEVER' END AS is_generated,
+             CASE a.attidentity WHEN 'a' THEN 'ALWAYS' WHEN 'd' THEN 'BY DEFAULT' END AS identity_generation
+      FROM pg_attribute a
+      JOIN pg_class c ON c.oid = a.attrelid
+      JOIN pg_namespace n ON n.oid = c.relnamespace
+      JOIN pg_type t ON t.oid = a.atttypid
+      JOIN pg_type base ON base.oid = CASE WHEN t.typtype = 'd' THEN t.typbasetype ELSE t.oid END
+      WHERE c.relkind IN ('r', 'p')
         -- A partition is rewritten through its parent, which routes each
         -- shifted row to the partition its new date belongs in. Rewriting it
         -- directly would shift its rows twice.
-        AND NOT EXISTS (
-          SELECT 1 FROM pg_inherits
-          WHERE inhrelid = format('%I.%I', c.table_schema, c.table_name)::regclass
-        )
-      ORDER BY c.table_schema, c.table_name, c.ordinal_position`)
+        AND NOT c.relispartition
+        AND n.nspname NOT IN ('pg_catalog', 'information_schema') AND n.nspname NOT LIKE 'pg\\_%'
+        AND a.attnum > 0 AND NOT a.attisdropped
+      ORDER BY n.nspname, c.relname, a.attnum`)
   ).rows;
 
   const tables = new Map<string, Column[]>();

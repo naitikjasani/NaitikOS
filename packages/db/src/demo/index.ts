@@ -54,7 +54,7 @@ export function bootDemoDatabase(
     const loaded = await fromSnapshot(options.snapshot, now);
     if (loaded !== null) {
       log.info('demo database loaded from snapshot', {
-        measurements: { durationMs: Math.round(performance.now() - started), shiftedDays: loaded.days },
+        measurements: { durationMs: Math.round(performance.now() - started), ...loaded.measurements },
       });
       return loaded.db;
     }
@@ -81,10 +81,13 @@ async function seeded(seedHistory: HistorySeeder | undefined, now: Date): Promis
 async function fromSnapshot(
   read: BootDemoOptions['snapshot'],
   now: Date,
-): Promise<{ db: Database; days: number } | null> {
+): Promise<{ db: Database; measurements: Record<string, number> } | null> {
   if (read === undefined) return null;
   try {
+    const mark = performance.now();
+    const elapsed = (since: number): number => Math.round(performance.now() - since);
     const snapshot = await read();
+    const readMs = elapsed(mark);
     if (snapshot === null) {
       log.warn('no demo snapshot; seeding instead', { code: 'demo_snapshot_missing' });
       return null;
@@ -93,11 +96,14 @@ async function fromSnapshot(
       log.warn('demo snapshot is for other migrations; seeding instead', { code: 'demo_snapshot_stale' });
       return null;
     }
+    const opening = performance.now();
     const demo = createDemoDatabase({ loadDataDir: snapshot.data });
     await demo.migrated;
-    const days = daysSince(snapshot.manifest.seededAt, now);
-    await demo.shiftDates(days);
-    return { db: demo.db, days };
+    const openMs = elapsed(opening);
+    const shifting = performance.now();
+    const shiftedDays = daysSince(snapshot.manifest.seededAt, now);
+    await demo.shiftDates(shiftedDays);
+    return { db: demo.db, measurements: { readMs, openMs, shiftMs: elapsed(shifting), shiftedDays } };
   } catch (error) {
     log.warn('demo snapshot could not be loaded; seeding instead', {
       code: 'demo_snapshot_failed',
