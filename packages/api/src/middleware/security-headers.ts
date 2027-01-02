@@ -137,6 +137,12 @@ export function buildSecurityHeaders(
      * `camera` is deliberately *not* denied — §4.2's photography protocol needs
      * it. Everything else is off, so a compromised dependency cannot quietly
      * open a microphone in a health app.
+     *
+     * `browsing-topics` stays: it opts every page out of Chrome's Topics API,
+     * and builds without that API (Chrome for Testing, some forks) only log an
+     * "unrecognized feature" warning. `interest-cohort` is gone: it switched
+     * off FLoC, which Chrome removed, so every browser logged it as unknown
+     * and it protected nothing.
      */
     'Permissions-Policy': [
       'accelerometer=()',
@@ -148,7 +154,6 @@ export function buildSecurityHeaders(
       'geolocation=()',
       'gyroscope=()',
       'idle-detection=()',
-      'interest-cohort=()',
       'magnetometer=()',
       'microphone=()',
       'midi=()',

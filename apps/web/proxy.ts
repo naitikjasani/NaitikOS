@@ -35,9 +35,11 @@ import {
   buildSecurityHeaders,
   generateCsrfToken,
   generateNonce,
+  type SecurityHeaderOptions,
 } from '@naitikos/api';
 
 import { csrfCookieAttributes } from './lib/auth/cookies';
+import { NONCE_HEADER, requestHeadersWithNonce } from './lib/http/request-security';
 import { clientEnv, isDevelopment } from './lib/env';
 import { SESSION_COOKIE_OPTIONS } from './lib/supabase/clients';
 import { DEMO_REFUSAL_MESSAGE, isDemoMode, isRefusedInDemo } from './lib/demo/mode';
@@ -49,9 +51,6 @@ import {
   isUnguarded,
   signInUrlFor,
 } from './lib/auth/routes';
-
-/** Header carrying the CSP nonce to the render layer. */
-const NONCE_HEADER = 'x-naitikos-nonce';
 
 /**
  * The request headers to forward onward, carrying the nonce.
@@ -68,11 +67,24 @@ const NONCE_HEADER = 'x-naitikos-nonce';
  * Rebuilt from `request.headers` at each call site rather than hoisted, because
  * `request.cookies.set()` mutates the underlying `cookie` header and the Supabase
  * refresh path needs the updated value forwarded.
+ *
+ * The request's `Content-Security-Policy` is forwarded too, because that is
+ * where Next looks for the nonce to put on its own scripts; see
+ * `lib/http/request-security.ts`.
  */
 function forwardedHeaders(request: NextRequest, nonce: string): Headers {
-  const headers = new Headers(request.headers);
-  headers.set(NONCE_HEADER, nonce);
-  return headers;
+  return requestHeadersWithNonce(request.headers, securityOptions(nonce));
+}
+
+/** The options both the forwarded request CSP and the response headers use. */
+function securityOptions(nonce: string): SecurityHeaderOptions {
+  return {
+    nonce,
+    // The only cross-origin destination this app may reach (§5.14: "Explicit
+    // allowlist for the model API endpoint and nothing else").
+    connectSources: [clientEnv.NEXT_PUBLIC_SUPABASE_URL],
+    development: isDevelopment(),
+  };
 }
 
 export async function proxy(request: NextRequest): Promise<NextResponse> {
@@ -141,13 +153,20 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 
   const isPublic = isPublicRoute(pathname);
 
-  if (pathname === '/') {
-    // No landing page distinct from Today (§3.2: "a separate landing page is a
-    // page whose question is 'where do I go?', which P8 forbids answering with
-    // navigation").
-    const target = hasSession ? DEFAULT_AUTHENTICATED_PATH : SIGN_IN_PATH;
-    return withSecurity(NextResponse.redirect(new URL(target, request.url)), nonce, response);
+  if (pathname === '/' && hasSession) {
+    // Signed in, `/` is Today. There is no landing page distinct from Today
+    // for the owner (§3.2: "a separate landing page is a page whose question
+    // is 'where do I go?', which P8 forbids answering with navigation").
+    return withSecurity(
+      NextResponse.redirect(new URL(DEFAULT_AUTHENTICATED_PATH, request.url)),
+      nonce,
+      response,
+    );
   }
+  // Signed out, `/` renders the public front page (`app/(public)/page.tsx`):
+  // what Ekayu is, with "Sign in" and "Try the demo". A visitor who follows a
+  // link here from a résumé or portfolio sees the product, not a bare form.
+  // It names no account, so it confirms nothing about who uses it (P7).
 
   if (!hasSession && !isPublic) {
     if (isApiRoute(pathname)) {
@@ -275,13 +294,7 @@ function withSecurity(
     }
   }
 
-  const headers = buildSecurityHeaders({
-    nonce,
-    // The only cross-origin destination this app may reach (§5.14: "Explicit
-    // allowlist for the model API endpoint and nothing else").
-    connectSources: [clientEnv.NEXT_PUBLIC_SUPABASE_URL],
-    development: isDevelopment(),
-  });
+  const headers = buildSecurityHeaders(securityOptions(nonce));
 
   for (const [name, value] of Object.entries(headers)) {
     target.headers.set(name, value);

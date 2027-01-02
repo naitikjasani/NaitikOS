@@ -62,7 +62,8 @@ export function isUnguarded(pathname: string): boolean {
 }
 
 export function isPublicRoute(pathname: string): boolean {
-  if (pathname === '/') return true; // redirects, decided by session state
+  // Signed out, `/` is the public front page; signed in, the proxy redirects it to Today.
+  if (pathname === '/') return true;
   return matches(pathname, PUBLIC_PREFIXES) || matches(pathname, PUBLIC_API_PREFIXES);
 }
 
