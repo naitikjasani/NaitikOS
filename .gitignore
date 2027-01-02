@@ -15,6 +15,9 @@ packages/design-system/src/tokens/generated/
 # Turbo
 .turbo/
 
+# The demo's prebuilt database: a build output (apps/web/scripts/build-demo-snapshot.ts)
+apps/web/demo-snapshot/
+
 # Test output
 coverage/
 playwright-report/

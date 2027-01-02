@@ -65,15 +65,20 @@ function database(): Database {
  * ---------------------------------------------------------------------- */
 
 async function demoDatabase(): Promise<Database> {
-  const [{ bootDemoDatabase }, { seedDemoHistory }] = await Promise.all([
+  const [{ bootDemoDatabase }, { seedDemoHistory }, { readDemoSnapshot }] = await Promise.all([
     import('@naitikos/db/demo'),
     import('../demo/history'),
+    import('../demo/snapshot'),
   ]);
   // Pages and route handlers are bundled separately, so a module-level cache
   // gives each its own database and what one writes the other never sees. The
   // process is the thing they share.
   const shared = globalThis as { ekayuDemoDatabase?: Promise<Database> };
-  shared.ekayuDemoDatabase ??= bootDemoDatabase(seedDemoHistory);
+  // The build's snapshot when there is one (a fraction of a second), else the
+  // full seed (seconds): see packages/db/src/demo/snapshot.ts.
+  shared.ekayuDemoDatabase ??= bootDemoDatabase(seedDemoHistory, systemClock.now(), {
+    snapshot: readDemoSnapshot,
+  });
   const db = await shared.ekayuDemoDatabase;
   cachedDb = db;
   return db;

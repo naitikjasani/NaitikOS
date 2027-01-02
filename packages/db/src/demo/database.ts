@@ -32,6 +32,7 @@ import { drizzle } from 'drizzle-orm/pglite';
 import type { Database } from '../client';
 import * as schema from '../schema';
 import { DEMO_MIGRATIONS } from './migrations.generated';
+import { shiftDemoDates } from './snapshot';
 
 /** The extensions production gets from its container image / Supabase. */
 const EXTENSIONS_SQL = [
@@ -72,8 +73,21 @@ function withArrayExecute<T extends object>(target: T): T {
 export type DemoDatabase = {
   /** Typed as the production database: the repositories accept it unchanged. */
   readonly db: Database;
-  /** Applies the extensions and every migration. Resolves once, then is cached. */
+  /**
+   * Applies the extensions and every migration. Resolves once, then is cached.
+   * When loaded from a dump, the dump already holds them: it only waits for
+   * the database to open.
+   */
   readonly migrated: Promise<void>;
+  /** The whole data directory as a gzipped tarball: what a snapshot stores. */
+  readonly dump: () => Promise<Blob>;
+  /** Moves every date forward by whole days (see ./snapshot.ts). */
+  readonly shiftDates: (days: number) => Promise<void>;
+};
+
+export type DemoDatabaseOptions = {
+  /** A data directory from {@link DemoDatabase.dump}, instead of migrating an empty one. */
+  readonly loadDataDir?: Blob;
 };
 
 /**
@@ -112,11 +126,20 @@ function withInt8AsString<T extends object>(querier: T): T {
   });
 }
 
-/** Create an empty in-memory Postgres and start migrating it. */
-export function createDemoDatabase(): DemoDatabase {
-  const client = new PGlite({ extensions: { vector, btree_gist, pg_trgm }, parsers: PARSERS });
+/** Create an in-memory Postgres: empty and migrating, or loaded from a dump. */
+export function createDemoDatabase(options: DemoDatabaseOptions = {}): DemoDatabase {
+  const { loadDataDir } = options;
+  const client = new PGlite({
+    extensions: { vector, btree_gist, pg_trgm },
+    parsers: PARSERS,
+    ...(loadDataDir === undefined ? {} : { loadDataDir }),
+  });
   const raw = drizzle(withInt8AsString(client), { schema, casing: 'snake_case' });
   const db = withArrayExecute(raw) as unknown as Database;
+  const dump = (): Promise<Blob> => client.dumpDataDir('gzip');
+  const shiftDates = (days: number): Promise<void> => shiftDemoDates(client, days);
+
+  if (loadDataDir !== undefined) return { db, migrated: client.waitReady, dump, shiftDates };
 
   const migrated = (async () => {
     await client.exec(EXTENSIONS_SQL);
@@ -127,5 +150,5 @@ export function createDemoDatabase(): DemoDatabase {
     }
   })();
 
-  return { db, migrated };
+  return { db, migrated, dump, shiftDates };
 }

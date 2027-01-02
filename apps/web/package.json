@@ -6,7 +6,8 @@
   "description": "The PWA. Routing only in app/; the application lives in features/.",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "pnpm run demo:snapshot && next build",
+    "demo:snapshot": "tsx --conditions=react-server --tsconfig tsconfig.json scripts/build-demo-snapshot.ts",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings=0",
@@ -43,6 +44,7 @@
     "eslint": "catalog:",
     "eslint-config-next": "catalog:",
     "fake-indexeddb": "^6.2.5",
+    "tsx": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

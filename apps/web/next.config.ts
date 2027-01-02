@@ -19,6 +19,15 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ['@electric-sql/pglite', '@electric-sql/pglite-pgvector'],
 
   /**
+   * The demo's prebuilt database (lib/demo/snapshot.ts), read with `fs` on a
+   * cold start, so it must ship with every function. Only the demo build
+   * writes the folder; elsewhere the pattern matches nothing.
+   */
+  outputFileTracingIncludes: {
+    '/**': ['./demo-snapshot/**'],
+  },
+
+  /**
    * Packages consumed as source (docs/adr/0003), so Next must transpile them
    * rather than expect prebuilt output.
    */
